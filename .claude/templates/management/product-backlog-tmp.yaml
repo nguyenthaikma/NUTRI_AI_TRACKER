@@ -1,0 +1,187 @@
+# Product Backlog Template
+
+# Used by: backlog skill
+
+# Output: docs/tasks/product-backlog.md
+
+metadata:
+  name: "Product Backlog Template"
+  version: "1.0"
+  description: "Template for product-backlog.md - flat ordered list of all User Stories with status tracking"
+
+# ============================================
+
+# PRODUCT BACKLOG TEMPLATE
+
+# ============================================
+
+product_backlog:
+  filename: "product-backlog.md"
+
+  header:
+    title: "Product Backlog"
+    meta:
+      - "> Source: docs/requirements/UserStories.md"
+      - "> Last synced: YYYY-MM-DD"
+
+  sections:
+    - name: "Summary"
+      required: true
+      tables:
+        - name: "Status Count"
+          columns:
+            - key: total
+              label: "Total"
+            - key: done
+              label: "✔️ Done"
+            - key: in_sprint
+              label: "🔄 In Sprint"
+            - key: ready
+              label: "🆕 Ready"
+            - key: blocked
+              label: "🚫 Blocked"
+            - key: not_started
+              label: "📋 Not Started"
+          rows:
+            - total: "N"
+              done: "N"
+              in_sprint: "N"
+              ready: "N"
+              blocked: "N"
+              not_started: "N"
+        - name: "Productivity"
+          description: "Aggregate từ tất cả sprint-tracking files. Chỉ tính US ✔️ Done."
+          tables:
+            - name: "Summary"
+              columns:
+                - key: metric
+                  label: "Metric"
+                - key: value
+                  label: "Value"
+              rows:
+                - metric: "Avg Est (h) — Traditional"
+                - metric: "Avg Actual (h) — With AI"
+                - metric: "**Avg Saving %**"
+                - metric: "Total Est (h) — Traditional"
+                  source: "Tổng Est (h) tất cả tasks của US Done"
+                - metric: "Total Actual (h) — With AI"
+                  source: "Tổng Actual (h) tất cả tasks của US Done"
+                - metric: "**Total Saving %**"
+                  formula: "(Total Est - Total Actual) / Total Est × 100"
+            - name: "By Task Type"
+              note: "Dòng 'Design Basic' = aggregate PRD+ARCH+DB+US+UIUX từ basic-design-tracking.md. Các dòng còn lại từ sprint-tracking."
+              columns:
+                - key: type
+                  label: "Type"
+                  note: "Design Basic / SPEC / API / BE / FE / TC / IT / E2E"
+                - key: count
+                  label: "Count"
+                - key: avg_est
+                  label: "Avg Est (h) — Traditional"
+                - key: avg_actual
+                  label: "Avg Actual (h) — With AI"
+                - key: avg_saving
+                  label: "Avg Saving %"
+                - key: why
+                  label: "Why?"
+                  filled_by: "AI tự draft khi aggregate — PM review/refine nếu cần"
+                  logic: |
+                    Saving % cao → rule-based, AI gen tốt
+                    Saving % thấp + task phức tạp → cần human judgment (logic, UX, security)
+                    Saving % 30–60% → mixed: AI hỗ trợ một phần, phần còn lại cần human
+            - name: "AI Calibration by Task Type"
+              note: "Chỉ tính AI tasks (Mode = AI). < 3 tasks cùng type → ghi 'Chưa đủ data'."
+              columns:
+                - key: type
+                  label: "Type"
+                  note: "Design Basic / SPEC / API / BE / FE / TC / IT / E2E"
+                - key: avg_ai_confidence
+                  label: "Avg AI Confidence %"
+                  source: "Sprint-tracking (per US tasks) hoặc basic-design-tracking (Design Basic)"
+                  filled_by: "Tính tự động khi aggregate"
+                - key: pass_rate
+                  label: "Pass Rate %"
+                  formula: "count(pass_first) / total tasks × 100"
+                  source: "Từ cột Review Result"
+                - key: calibration_gap
+                  label: "Calibration Gap"
+                  formula: "Avg AI Confidence % - Pass Rate %"
+                  note: "Âm = AI overconfident | Dương = AI underconfident | ~0 = tốt"
+
+    - name: "Backlog"
+      required: true
+      description: "Flat ordered list. Thứ tự = thứ tự tạo US. KHÔNG thay đổi thứ tự sau khi đã tạo."
+      table:
+        columns:
+          - key: "#"
+            label: "#"
+            note: "Sequential, append-only"
+          - key: us_id
+            label: "US-ID"
+            note: "Format: US-X.Y"
+          - key: story
+            label: "Story"
+            note: "Short title from UserStories.md"
+          - key: epic
+            label: "Epic"
+            note: "Epic 1..7"
+          - key: priority
+            label: "Priority"
+            note: "Must Have / Should Have / Could Have"
+          - key: status
+            label: "Status"
+            note: "See status_definitions below"
+          - key: sprint
+            label: "Sprint"
+            note: "Sprint N, or '-' if not in sprint"
+          - key: depends_on
+            label: "Depends On"
+            note: "US-IDs that must be done first, or '-'"
+        sample_rows:
+          - "#": "1"
+            us_id: "US-1.1"
+            story: "Register Account"
+            epic: "Epic 1"
+            priority: "Must Have"
+            status: "✔️ done"
+            sprint: "Sprint 1"
+            depends_on: "-"
+          - "#": "2"
+            us_id: "US-1.2"
+            story: "Email Verification Notice"
+            epic: "Epic 1"
+            priority: "Must Have"
+            status: "🔄 in-sprint"
+            sprint: "Sprint 1"
+            depends_on: "US-1.1"
+          - "#": "3"
+            us_id: "US-1.3"
+            story: "Verify Email"
+            epic: "Epic 1"
+            priority: "Must Have"
+            status: "🆕 ready"
+            sprint: "-"
+            depends_on: "US-1.1"
+
+  footer_notes:
+    - "> **Thứ tự (#)** = thứ tự tạo US (BA thêm mới → append xuống cuối). Không thay đổi sau khi đã tạo."
+    - "> **Depends On** = US phải hoàn thành trước. Dựa trên phân tích logic nghiệp vụ."
+
+# ============================================
+
+# STATUS DEFINITIONS
+
+# ============================================
+
+status_definitions:
+
+- symbol: "✔️ done"
+    condition: "Tất cả tasks của US trong sprint-tracking = done"
+- symbol: "🔄 in-sprint"
+    condition: "US đang có task trong sprint N (dù done hay chưa)"
+- symbol: "🆕 ready"
+    condition: "Chưa vào sprint + tất cả dependencies done (hoặc không có dependencies)"
+- symbol: "🚫 blocked"
+    condition: "Chưa vào sprint + có dependency chưa done"
+- symbol: "📋 not started"
+    condition: "US mới thêm, chưa được đánh giá dependency"

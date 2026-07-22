@@ -1,0 +1,140 @@
+template:
+  id: error-catalog-template-v1
+  name: Error Message Catalog
+  version: 1.0
+
+  output:
+    format: markdown
+    filename: docs/common/error-catalog.md
+    title: "{{project_name}} Error Message Catalog"
+
+workflow:
+  mode: interactive
+  elicitation: structured
+
+sections:
+
+# =========================================================
+
+# 1. OVERVIEW
+
+# =========================================================
+
+- id: overview
+  title: Overview
+  type: text
+  instruction: |
+    Mô tả mục đích của tài liệu.
+    Giải thích cách quản lý error code tập trung cho toàn hệ thống.
+
+# =========================================================
+
+# 2. CONVENTIONS
+
+# =========================================================
+
+- id: conventions
+  title: Conventions
+  type: table
+  instruction: Quy ước đặt tên và format error code
+  columns:
+  - Rule
+  - Description
+  default_rows:
+  - ["Code format", "DOMAIN-XXX"]
+  - ["Unique", "Không trùng code"]
+  - ["Stable", "Không thay đổi sau khi release"]
+  - ["HTTP mapping", "Theo REST standard"]
+
+# =========================================================
+
+# 3. ERROR TYPE DEFINITION
+
+# =========================================================
+
+- id: error-types
+  title: Error Type Definition
+  type: table
+  instruction: Phân loại lỗi
+  columns:
+  - Type
+  - Description
+  default_rows:
+  - ["Validation", "Sai dữ liệu input"]
+  - ["Business", "Vi phạm rule nghiệp vụ"]
+  - ["System", "Lỗi kỹ thuật/server"]
+  - ["Integration", "Lỗi service bên ngoài"]
+
+# =========================================================
+
+# 4. ERROR LIST (CORE)
+
+# =========================================================
+
+- id: error-list
+  title: Error List
+  type: table
+  instruction: |
+    Danh sách toàn bộ error code của hệ thống.
+    Mỗi dòng là một error duy nhất.
+
+  columns:
+  - Code              # AUTH-001
+  - Name              # INVALID_PASSWORD
+  - Type              # Validation/Business/System/Integration
+  - HTTPStatus        # 400/401/500...
+  - UserMessage       # hiển thị cho user
+  - InternalMessage   # log/debug
+  - TriggerCondition  # khi nào xảy ra
+  - UIBehavior        # FE xử lý thế nào
+  - Source            # service/screen/module
+
+# =========================================================
+
+# 5. API RESPONSE CONTRACT
+
+# =========================================================
+
+- id: api-contract
+  title: API Error Response Contract
+  type: code
+  language: json
+  instruction: Format chuẩn backend trả về khi có lỗi
+  template: |
+    {
+      "code": "AUTH-001",
+      "message": "Sai email hoặc mật khẩu"
+    }
+
+# =========================================================
+
+# 6. USAGE GUIDELINES
+
+# =========================================================
+
+- id: usage
+  title: Usage Guidelines
+  type: list
+  instruction: |
+    Hướng dẫn cách FE/BE/QA sử dụng error catalog
+
+  items:
+  - Backend luôn trả về error code thay vì text cứng
+  - Frontend map theo code, không hardcode message
+  - QA test theo code
+  - AI coding sử dụng code để generate enum/constants
+
+# =========================================================
+
+# 7. CHANGE LOG
+
+# =========================================================
+
+- id: change-log
+  title: Change Log
+  type: table
+  columns:
+  - Version
+  - Date
+  - Change
+  - Author

@@ -1,0 +1,1224 @@
+# Task Tracking Template
+
+# Used by: task-tracking skill
+
+# Output: docs/tasks/task-status.md, docs/tasks/sprint-report.md
+
+metadata:
+  name: "Task Tracking Template"
+  version: "2.0"
+  description: "Templates for daily status, sprint reports, AI confidence, and feedback tracking"
+
+# ============================================
+
+# DAILY STATUS TEMPLATE
+
+# ============================================
+
+daily_status:
+  filename: "task-status.md"
+
+  header:
+    title: "Daily Status - Sprint [X] - [Date]"
+
+  sections:
+    - name: "Sprint Progress"
+      required: true
+      table:
+        columns:
+          - key: metric
+            label: "Metric"
+          - key: value
+            label: "Value"
+        rows:
+          - metric: "Sprint"
+            value: "[number]"
+          - metric: "Day"
+            value: "[X] of [Y]"
+          - metric: "Progress"
+            value: "[X]% ([done]/[total] tasks)"
+          - metric: "Status"
+            value: "[On track / Behind / Ahead]"
+            icons:
+              on_track: "✅"
+              behind: "⚠️"
+              ahead: "🚀"
+
+    - name: "Task Summary"
+      required: true
+      table:
+        columns:
+          - key: status
+            label: "Status"
+          - key: count
+            label: "Count"
+          - key: change
+            label: "Change"
+          - key: percent
+            label: "%"
+        rows:
+          - status: "Done"
+            symbol: "✔️"
+          - status: "In Progress"
+            symbol: "🔄"
+          - status: "Review"
+            symbol: "👀"
+          - status: "Blocked"
+            symbol: "🚫"
+          - status: "New"
+            symbol: "🆕"
+
+    - name: "Completed Today"
+      required: true
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: type
+            label: "Type"
+          - key: reviewer
+            label: "Reviewer"
+          - key: est_hours
+            label: "Est (h) — Traditional"
+          - key: actual_hours
+            label: "Actual (h) — With AI"
+          - key: saving_pct
+            label: "Saving %"
+
+    - name: "Waiting Review"
+      required: true
+      description: "Action needed!"
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: type
+            label: "Type"
+          - key: ai_confidence
+            label: "AI Confidence"
+            icons:
+              high: "🟢"
+              medium: "🟡"
+              low: "🔴"
+          - key: reviewer
+            label: "Reviewer"
+          - key: waiting_since
+            label: "Waiting Since"
+          - key: priority
+            label: "Priority"
+            icons:
+              high: "🔴"
+              medium: "🟡"
+              low: "🟢"
+
+    - name: "AI Next Tasks"
+      required: true
+      table:
+        columns:
+          - key: priority
+            label: "Priority"
+          - key: task
+            label: "Task"
+          - key: status
+            label: "Status"
+          - key: blocked_by
+            label: "Blocked By"
+
+    - name: "Blockers & Risks"
+      required: true
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: issue
+            label: "Issue"
+          - key: duration
+            label: "Duration"
+          - key: owner
+            label: "Owner"
+          - key: action
+            label: "Action"
+
+# ============================================
+
+# SPRINT REPORT TEMPLATE
+
+# ============================================
+
+sprint_report:
+  filename: "sprint-report.md"
+
+  header:
+    title: "Sprint Report - Sprint [X]"
+
+  sections:
+    - name: "Sprint Overview"
+      required: true
+      table:
+        columns:
+          - key: metric
+            label: "Metric"
+          - key: planned
+            label: "Planned"
+          - key: actual
+            label: "Actual"
+          - key: status
+            label: "Status"
+        rows:
+          - metric: "Duration"
+          - metric: "User Stories"
+          - metric: "Tasks"
+          - metric: "Carry-over"
+
+    - name: "Progress by User Story"
+      required: true
+      format: "progress_bar"
+      template: |
+        ```
+        US-XXX (Name): ████████████████████ 100% ✅
+        US-YYY (Name): ████████████████░░░░ 80%  ⚠️
+        US-ZZZ (Name): ████████████░░░░░░░░ 60%  🔄
+        ```
+
+    - name: "Task Flow Analysis"
+      required: true
+      table:
+        columns:
+          - key: stage
+            label: "Stage"
+          - key: count
+            label: "Count"
+          - key: avg_time
+            label: "Avg Time"
+        rows:
+          - stage: "New → In Progress"
+          - stage: "In Progress → Review"
+          - stage: "Review → Done"
+          - stage: "Review → Rework"
+
+    - name: "Review Quality"
+      required: true
+      table:
+        columns:
+          - key: metric
+            label: "Metric"
+          - key: value
+            label: "Value"
+          - key: trend
+            label: "Trend"
+        rows:
+          - metric: "First-pass approval rate"
+          - metric: "Avg rework cycles"
+          - metric: "Avg review wait time"
+
+    - name: "AI Efficiency"
+      required: true
+      table:
+        columns:
+          - key: metric
+            label: "Metric"
+          - key: value
+            label: "Value"
+        rows:
+          - metric: "Tasks completed by AI"
+          - metric: "Rework rate"
+          - metric: "Avg task completion time"
+
+    - name: "AI Productivity"
+      required: true
+      description: "Đo hiệu quả AI vs Human truyền thống. Actual (h) = tổng giờ Human + AI thực tế. Est (h) = ước tính nếu làm truyền thống (từ breakdown). Saving % chỉ tính cho AI-assisted tasks (Mode = AI)."
+      tables:
+        - name: "By Task"
+          note: "Liệt kê tất cả tasks (AI + Manual). Saving % = N/A cho Manual tasks."
+          columns:
+            - key: id
+              label: "ID"
+            - key: type
+              label: "Type"
+            - key: mode
+              label: "Mode"
+              values: ["AI", "Manual"]
+            - key: est_hours
+              label: "Est (h) — Traditional"
+              filled_by: "PM (từ breakdown)"
+            - key: actual_hours
+              label: "Actual (h) — With AI/Human"
+              filled_by: "Human khi approve/done"
+            - key: saving_pct
+              label: "Saving %"
+              formula: "(Est - Actual) / Est × 100"
+              note: "N/A nếu Mode = Manual"
+            - key: notes
+              label: "Notes"
+        - name: "Sprint Summary — AI-assisted only"
+          note: "CHỈ aggregate tasks có Mode = AI. Manual tasks được track riêng bên dưới."
+          columns:
+            - key: metric
+              label: "Metric"
+            - key: value
+              label: "Value"
+          rows:
+            - metric: "AI tasks total"
+            - metric: "AI tasks with data"
+            - metric: "Avg Est (h) — Traditional"
+            - metric: "Avg Actual (h) — With AI"
+            - metric: "**Avg Saving %**"
+            - metric: "Total Est (h) — Traditional"
+            - metric: "Total Actual (h) — With AI"
+            - metric: "**Total Saving %**"
+        - name: "Manual Tasks Summary"
+          note: "Track thời gian thực thi thủ công — KHÔNG tính Saving % (không có AI tham gia)."
+          columns:
+            - key: metric
+              label: "Metric"
+            - key: value
+              label: "Value"
+          rows:
+            - metric: "Manual tasks total"
+            - metric: "Manual tasks completed"
+            - metric: "Total Est (h) — Traditional"
+            - metric: "Total Actual (h) — Manual execution"
+            - metric: "Note"
+              value: "Saving % = N/A (manual only)"
+        - name: "By Task Type"
+          note: "Chỉ aggregate Mode = AI. Manual tasks không xuất hiện trong bảng này."
+          columns:
+            - key: type
+              label: "Type"
+            - key: count
+              label: "Count (AI only)"
+            - key: avg_est
+              label: "Avg Est (h) — Traditional"
+            - key: avg_actual
+              label: "Avg Actual (h) — With AI"
+            - key: avg_saving
+              label: "Avg Saving %"
+            - key: avg_ai_confidence
+              label: "Avg AI Confidence %"
+              filled_by: "Tính từ AI Confidence % của từng AI task"
+            - key: pass_rate
+              label: "Pass Rate %"
+              formula: "count(pass_first) / total AI tasks × 100"
+            - key: calibration_gap
+              label: "Calibration Gap"
+              formula: "Avg AI Confidence % - Pass Rate %"
+              note: "Âm = AI overconfident | Dương = AI underconfident"
+
+    - name: "Feedback Analysis"
+      required: true
+      table:
+        columns:
+          - key: category
+            label: "Category"
+          - key: count
+            label: "Count"
+          - key: trend
+            label: "Trend"
+        description: "Top feedback categories this sprint"
+
+    - name: "Patterns Identified"
+      required: false
+      format: "list"
+      description: "New patterns discovered from feedback"
+
+    - name: "Carry-over to Next Sprint"
+      required: true
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: status
+            label: "Status"
+          - key: reason
+            label: "Reason"
+          - key: priority
+            label: "Priority"
+
+    - name: "Lessons Learned"
+      required: true
+      format: "numbered_list"
+      items:
+        - key: "What went well"
+        - key: "What to improve"
+        - key: "Action items"
+
+# ============================================
+
+# CARRY-OVER TEMPLATE
+
+# ============================================
+
+carry_over:
+  filename: "carry-over.md"
+
+  header:
+    title: "Sprint [X] - Carry-over Summary"
+
+  sections:
+    - name: "Tasks Carried to Sprint [X+1]"
+      required: true
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: status
+            label: "Status"
+          - key: reason
+            label: "Reason"
+          - key: action
+            label: "Action"
+
+    - name: "Velocity Impact"
+      required: true
+      format: "key_value"
+      items:
+        - key: "Planned"
+          value: "[X] tasks"
+        - key: "Completed"
+          value: "[Y] tasks"
+        - key: "Carry-over"
+          value: "[Z] tasks"
+        - key: "Velocity"
+          value: "[%]"
+
+# ============================================
+
+# SPRINT PROGRESS DASHBOARD
+
+# ============================================
+
+progress_dashboard:
+  sections:
+    - name: "Overall Progress"
+      format: "progress_bar"
+      template: |
+        Progress: ████████████░░░░░░░░ [X]% ([done]/[total] tasks)
+        Days: ████████░░░░░░░░░░░░ [Y]% ([remaining]/[total] days remaining)
+        Status: [icon] [status_text]
+
+    - name: "By User Story"
+      format: "table_with_progress"
+      table:
+        columns:
+          - key: us
+            label: "US"
+          - key: progress
+            label: "Progress"
+          - key: status
+            label: "Status"
+
+    - name: "Burndown"
+      format: "ascii_chart"
+      template: |
+        Day 1:  ████████████████████ [X] remaining
+        Day 3:  ████████████████░░░░ [Y] remaining
+        Day 5:  ████████████░░░░░░░░ [Z] remaining (today)
+        Day 10: Target 0
+
+# ============================================
+
+# STATUS ICONS REFERENCE
+
+# ============================================
+
+icons:
+  status:
+    new: "🆕"
+    blocked: "🚫"
+    in_progress: "🔄"
+    review: "👀"
+    done: "✔️"
+
+  progress:
+    on_track: "✅"
+    behind: "⚠️"
+    at_risk: "🔴"
+    ahead: "🚀"
+
+  priority:
+    high: "🔴"
+    medium: "🟡"
+    low: "🟢"
+
+  confidence:
+    high: "🟢"
+    medium: "🟡"
+    low: "🔴"
+
+  accuracy:
+    accurate: "✅"
+    inaccurate: "❌"
+
+  trend:
+    up: "↑"
+    down: "↓"
+    same: "→"
+
+# ============================================
+
+# AI CONFIDENCE SIGNAL
+
+# ============================================
+
+ai_confidence:
+  levels:
+    - level: "high"
+      symbol: "🟢"
+      pct_range: "75–100%"
+      meaning: "AI confident về output"
+      review_guidance: "Quick review, focus on business logic"
+      conditions:
+        - "Clear requirements"
+        - "Similar to past tasks"
+        - "All dependencies available"
+
+    - level: "medium"
+      symbol: "🟡"
+      pct_range: "40–74%"
+      meaning: "Một số phần cần double-check"
+      review_guidance: "Normal review, check flagged areas"
+      conditions:
+        - "Some ambiguous requirements"
+        - "New pattern"
+        - "First time doing this type"
+
+    - level: "low"
+      symbol: "🔴"
+      pct_range: "0–39%"
+      meaning: "Uncertain về nhiều phần"
+      review_guidance: "Deep review, consider clarification first"
+      conditions:
+        - "Conflicting requirements"
+        - "Missing info"
+        - "Complex edge cases"
+        - "External dependencies unclear"
+
+  note: |
+    AI Confidence % là con số AI tự ước lượng khi submit.
+    Dùng để so sánh với Pass Rate thực tế → Calibration Gap.
+    Calibration Gap = Avg AI Confidence % - Pass Rate (âm = overconfident, dương = underconfident).
+
+  confidence_report_template:
+    title: "AI Confidence Report"
+    sections:
+      - name: "Confidence"
+        fields:
+          - key: level
+            label: "Level"
+            values: ["🟢 High", "🟡 Medium", "🔴 Low"]
+          - key: pct
+            label: "AI Confidence %"
+            description: "Số % AI tự ước lượng (ví dụ: 85%). Dùng để track calibration."
+          - key: reason
+            label: "Lý do"
+
+      - name: "Self-Check Completed"
+        type: "checklist"
+        items:
+          - "Output matches acceptance criteria"
+          - "All required sections included"
+          - "Referenced correct source documents"
+          - "Edge cases fully covered"
+          - "No obvious errors or omissions"
+
+      - name: "Confident Areas"
+        type: "list"
+        description: "Areas where AI is confident"
+
+      - name: "Uncertain Areas"
+        type: "list"
+        description: "Areas needing reviewer focus"
+
+      - name: "Questions for Reviewer"
+        type: "list"
+        description: "Clarification questions if any"
+
+      - name: "Recommendation"
+        type: "single_choice"
+        options:
+          - "Ready for standard review"
+          - "Please clarify uncertain areas before deep review"
+          - "Needs sync meeting to discuss"
+
+  review_priority_matrix:
+    columns: ["Task Confidence", "US Complexity", "Review Priority", "Review Depth"]
+    rows:
+      - confidence: "high"
+        complexity: "S"
+        priority: "Low"
+        depth: "Spot-check (5 min)"
+      - confidence: "high"
+        complexity: "M"
+        priority: "Normal"
+        depth: "Quick review (15 min)"
+      - confidence: "high"
+        complexity: "L"
+        priority: "Normal"
+        depth: "Standard review (30 min)"
+      - confidence: "medium"
+        complexity: "Any"
+        priority: "High"
+        depth: "Focus on uncertain areas"
+      - confidence: "low"
+        complexity: "Any"
+        priority: "Urgent"
+        depth: "Clarify first, then deep review"
+
+  task_row_columns:
+    description: "Cột trong bảng All Tasks Status của sprint-tracking file. AI Confidence % và Review Result được ghi trực tiếp vào task row — không có bảng AI Confidence Accuracy riêng."
+    columns:
+      - key: id
+        label: "ID"
+      - key: task
+        label: "Task"
+      - key: type
+        label: "Type"
+      - key: mode
+        label: "Mode"
+        values: ["AI", "Manual"]
+        default: "AI"
+        note: "AI = AI gen output + review. Manual = Human thực hiện, không có AI output (VD: test execution trên môi trường thật)."
+      - key: status
+        label: "Status"
+        values: ["🚫 blocked", "🆕 new", "🔄 in_progress", "👀 review", "✔️ done"]
+      - key: reviewer
+        label: "Reviewer"
+      - key: ai_confidence_pct
+        label: "AI Confidence %"
+        filled_by: "AI khi submit (ví dụ: 🟢 85%). N/A nếu Manual hoặc pre-existing."
+        values: ["🟢 75–100%", "🟡 40–74%", "🔴 0–39%", "N/A (manual)", "N/A (pre-existing)", "-"]
+      - key: review_result
+        label: "Review Result"
+        filled_by: "Human khi approve/reject. N/A nếu Manual hoặc pre-existing."
+        values: ["pass_first", "rework_minor", "rework_major", "executed", "N/A (manual)", "N/A (pre-existing)", "-"]
+        note: "'executed' = Manual task đã hoàn thành thực thi (không phải AI review)"
+      - key: started
+        label: "Started"
+      - key: completed
+        label: "Completed"
+      - key: notes
+        label: "Notes"
+    calibration_note: "Backlog skill aggregate AI Confidence % + Review Result chỉ từ task rows có Mode = AI. Manual tasks không tính vào Calibration Gap."
+
+# ============================================
+
+# FEEDBACK TRACKING
+
+# ============================================
+
+feedback_tracking:
+  feedback_log:
+    filename: "feedback-log.md"
+    table:
+      columns:
+        - key: date
+          label: "Date"
+        - key: task
+          label: "Task"
+        - key: type
+          label: "Type"
+        - key: result
+          label: "Result"
+          values: ["✅ Approved", "🔄 Rework"]
+        - key: feedback_category
+          label: "Feedback Category"
+        - key: feedback_detail
+          label: "Feedback Detail"
+        - key: pattern_id
+          label: "Pattern ID"
+
+  feedback_categories:
+    - code: "-"
+      name: "None"
+      description: "Approved first-pass"
+      action: "Celebrate!"
+    - code: "MF"
+      name: "Minor fix"
+      description: "Typo, formatting"
+      action: "Note and move on"
+    - code: "MV"
+      name: "Missing validation"
+      description: "Input validation missing"
+      action: "Add to pre-submit checklist"
+    - code: "ME"
+      name: "Missing edge case"
+      description: "Error scenarios not covered"
+      action: "Update spec template"
+    - code: "LE"
+      name: "Logic error"
+      description: "Business logic incorrect"
+      action: "Review requirements more carefully"
+    - code: "SI"
+      name: "Security issue"
+      description: "Security vulnerability"
+      action: "Add security checklist"
+    - code: "PI"
+      name: "Performance issue"
+      description: "Inefficient implementation"
+      action: "Add performance review step"
+    - code: "SC"
+      name: "Style/convention"
+      description: "Code style, naming convention"
+      action: "Update code guidelines"
+
+  pattern_template:
+    title: "Identified Patterns - Sprint [X]"
+    fields:
+      - key: pattern_id
+        label: "Pattern ID"
+        format: "P-XXX"
+      - key: name
+        label: "Pattern Name"
+      - key: category
+        label: "Category"
+      - key: frequency
+        label: "Frequency"
+      - key: tasks_affected
+        label: "Tasks Affected"
+      - key: root_cause
+        label: "Root Cause"
+      - key: action
+        label: "Action"
+      - key: status
+        label: "Status"
+        values: ["🆕 New", "🔄 In Progress", "✅ Implemented"]
+
+  pre_submit_checklist:
+    title: "AI Pre-Submit Checklist"
+    description: "Auto-generated from feedback patterns"
+    sections:
+      - name: "For All Tasks"
+        items:
+          - "Output matches acceptance criteria"
+          - "Referenced correct source documents"
+          - "No obvious errors or omissions"
+      - name: "For Spec Tasks"
+        items:
+          - "All edge cases documented"
+          - "Error scenarios included"
+          - "Acceptance criteria are testable"
+      - name: "For API Tasks"
+        items:
+          - "All endpoints have error responses"
+          - "400, 401, 403, 404, 500 documented"
+          - "Request/response examples included"
+      - name: "For Code Tasks"
+        items:
+          - "Input validation implemented"
+          - "Email, phone, date formats validated"
+          - "Null/empty checks added"
+          - "Error handling complete"
+      - name: "For Test Tasks"
+        items:
+          - "Happy path covered"
+          - "Edge cases from spec covered"
+          - "Error scenarios tested"
+
+  sprint_feedback_summary:
+    title: "Feedback Summary - Sprint [X]"
+    sections:
+      - name: "Overview"
+        table:
+          columns:
+            - key: metric
+              label: "Metric"
+            - key: value
+              label: "Value"
+            - key: trend
+              label: "Trend"
+          rows:
+            - metric: "Total tasks reviewed"
+            - metric: "First-pass approval"
+            - metric: "Rework required"
+            - metric: "Avg rework cycles"
+
+      - name: "Feedback by Category"
+        table:
+          columns:
+            - key: category
+              label: "Category"
+            - key: count
+              label: "Count"
+            - key: percent
+              label: "%"
+            - key: trend
+              label: "Trend"
+
+      - name: "Top Improvement Areas"
+        type: "numbered_list"
+
+      - name: "New Patterns Identified"
+        type: "list"
+
+      - name: "Actions for Next Sprint"
+        type: "numbered_list"
+
+  trust_evolution:
+    phases:
+      - phase: 1
+        name: "Full Review"
+        sprints: "1-2"
+        description: "Learning phase - Track feedback, identify patterns"
+      - phase: 2
+        name: "Pattern-Based Review"
+        sprints: "3-4"
+        description: "Apply learnings, reduce rework"
+      - phase: 3
+        name: "Graduated Review"
+        sprints: "5+"
+        description: "High approval rate → reduce review for proven patterns"
+      - phase: 4
+        name: "Exception-Based Review"
+        sprints: "Mature"
+        description: "Auto-approve for patterns with 95%+ approval rate"
+
+  trust_metrics_threshold:
+    - metric: "First-pass approval rate"
+      threshold: ">= 90% over 3 sprints"
+    - metric: "Same feedback recurring"
+      threshold: "<= 1 instance per sprint"
+    - metric: "Confidence accuracy"
+      threshold: ">= 85%"
+    - metric: "Rework cycles"
+      threshold: "<= 1.2 average"
+
+# ============================================
+
+# REVIEW OUTPUT FILE TEMPLATE
+
+# ============================================
+
+review_output:
+  description: "File tạo khi AI submit task for review"
+  path: "docs/tasks/sprint-{N}/reviews/{task-id}-output.md"
+
+  header:
+    title: "{TASK_ID} - Review Output"
+    meta:
+      - "**Task**: {task-id} — {task-title}"
+      - "**Type**: {task-type}"
+      - "**US**: {us-id}"
+      - "**Submitted**: {date}"
+      - "**Reviewer**: {reviewer-name}"
+
+  sections:
+    - name: "Output Summary"
+      required: true
+      description: "Tóm tắt ngắn những gì đã làm + output chính"
+      fields:
+        - key: output_file
+          label: "Output File"
+          description: "Link tới file output chính (spec, api doc, code, test...)"
+        - key: summary
+          label: "Summary"
+          description: "2-3 bullet points tóm tắt nội dung chính"
+
+    - name: "AI Confidence Report"
+      required: true
+      description: "Xem format chi tiết tại: ai_confidence.confidence_report_template"
+      fields:
+        - key: level
+          label: "Confidence Level"
+          values: ["🟢 High", "🟡 Medium", "🔴 Low"]
+        - key: pct
+          label: "AI Confidence %"
+          description: "Số % AI tự ước lượng. Ghi vào tracking để tính calibration gap."
+        - key: reason
+          label: "Lý do"
+        - key: self_check
+          label: "Self-Check"
+          type: "checklist"
+          items:
+            - "Output matches acceptance criteria"
+            - "All required sections included"
+            - "Referenced correct source documents"
+            - "Edge cases fully covered"
+            - "No obvious errors or omissions"
+        - key: uncertain_areas
+          label: "Uncertain Areas"
+          description: "Reviewer cần focus vào đây"
+        - key: questions
+          label: "Questions for Reviewer"
+          description: "Nếu có, list ra đây"
+
+# ============================================
+
+# REWORK LOG TEMPLATE
+
+# ============================================
+
+rework_log:
+  description: "Ghi lại khi task bị reject và AI rework"
+  location: "Append vào cuối review output file"
+
+  entry_template:
+    title: "Rework #{count} — {date}"
+    fields:
+      - key: feedback_received
+        label: "Feedback Received"
+        description: "Copy nguyên văn feedback từ reviewer"
+      - key: changes_made
+        label: "Changes Made"
+        type: "checklist"
+        description: "Từng điểm feedback → action đã thực hiện"
+      - key: confidence_after_rework
+        label: "Confidence After Rework"
+        values: ["🟢 High", "🟡 Medium", "🔴 Low"]
+      - key: remaining_uncertainty
+        label: "Remaining Uncertainty"
+        description: "Nếu vẫn còn uncertain areas sau khi rework"
+
+  rules:
+    - "Address ALL feedback points, không bỏ sót"
+    - "Quote feedback → show action tương ứng"
+    - "Nếu rework count > 3 → escalate to Tech Lead"
+    - "Nếu không hiểu feedback → hỏi reviewer trước khi rework"
+
+# ============================================
+
+# BASIC DESIGN TRACKING TEMPLATE
+
+# ============================================
+
+basic_design_tracking:
+  filename: "basic-design/basic-design-tracking.md"
+  description: "Tracking công số thiết kế cơ bản (project-level): PRD, ARCH, DB, User Stories, UI/UX, Business Flow."
+
+  header:
+    title: "Basic Design Tracking"
+    meta:
+      - "> Tracking công số thiết kế cơ bản (project-level artifacts): PRD, Architecture, DB Schema, User Stories, UI/UX, Business Flow."
+      - "> Khác với sprint tasks (per US) — các artifact này là nền tảng cho toàn bộ dự án."
+      - "> **Updated**: YYYY-MM-DD"
+
+  artifacts:
+    - id: "DP-PRD"
+      name: "Product Requirements Document"
+      type: "PRD"
+      skill: ".claude/skills/prd-analysis/SKILL.md"
+      output: "docs/requirements/"
+    - id: "DP-ARCH"
+      name: "System Architecture Document"
+      type: "ARCH"
+      skill: ".claude/skills/solution/architect-task.md"
+      output: "docs/infra/"
+    - id: "DP-DB"
+      name: "Database Schema"
+      type: "DB"
+      skill: ".claude/skills/solution/create-db.md"
+      output: "docs/database/"
+    - id: "DP-US"
+      name: "User Stories (full backlog)"
+      type: "US"
+      skill: ".claude/skills/user-stories/SKILL.md"
+      output: "docs/requirements/"
+    - id: "DP-UIUX"
+      name: "UI/UX Screen List & Wireframes"
+      type: "UIUX"
+      skill: ".claude/skills/screen-list/SKILL.md"
+      output: "docs/spec/screen/"
+    - id: "DP-BF"
+      name: "Business Flow"
+      type: "BF"
+      skill: ".claude/skills/business-flow/SKILL.md"
+      output: "docs/requirements/business_flow.md"
+
+  sections:
+    - name: "Artifacts Status"
+      required: true
+      table:
+        columns:
+          - key: id
+            label: "ID"
+          - key: artifact
+            label: "Artifact"
+          - key: type
+            label: "Type"
+          - key: status
+            label: "Status"
+            values: ["📋 not started", "👀 review", "✔️ done"]
+            note: "Không có in_progress — AI execute xong submit trực tiếp"
+          - key: reviewer
+            label: "Reviewer"
+          - key: ai_confidence_pct
+            label: "AI Confidence %"
+            filled_by: "AI khi submit. Format: 🟢 85%"
+          - key: review_result
+            label: "Review Result"
+            filled_by: "Human khi approve/reject"
+            values: ["pass_first", "rework_minor", "rework_major", "-"]
+          - key: started
+            label: "Started"
+          - key: completed
+            label: "Completed"
+          - key: notes
+            label: "Notes"
+
+    - name: "AI Productivity"
+      required: true
+      description: "Est (h) Traditional = PM điền ước tính thủ công. Actual (h) With AI = human điền khi done."
+      tables:
+        - name: "By Artifact"
+          columns:
+            - key: id
+              label: "ID"
+            - key: artifact
+              label: "Artifact"
+            - key: type
+              label: "Type"
+            - key: est_hours
+              label: "Est (h) — Traditional"
+              filled_by: "PM"
+            - key: actual_hours
+              label: "Actual (h) — With AI"
+              filled_by: "Human khi done"
+            - key: saving_pct
+              label: "Saving %"
+              formula: "(Est - Actual) / Est × 100"
+            - key: notes
+              label: "Notes"
+        - name: "Design Basic Summary"
+          columns:
+            - key: metric
+              label: "Metric"
+            - key: value
+              label: "Value"
+          rows:
+            - metric: "Total artifacts"
+            - metric: "Artifacts with data"
+            - metric: "Total Est (h) — Traditional"
+            - metric: "Total Actual (h) — With AI"
+            - metric: "**Total Saving %**"
+            - metric: "Avg AI Confidence %"
+            - metric: "Pass Rate %"
+            - metric: "Calibration Gap"
+
+    - name: "AI Confidence Accuracy"
+      required: true
+      table:
+        columns:
+          - key: id
+            label: "ID"
+          - key: artifact
+            label: "Artifact"
+          - key: ai_confidence_pct
+            label: "AI Confidence %"
+          - key: review_result
+            label: "Review Result"
+          - key: accurate
+            label: "Accurate?"
+            values: ["✅", "❌"]
+
+  review_output_path: "docs/tasks/basic-design/reviews/{artifact-id}-output.md"
+
+# ============================================
+
+# SPRINT TRACKING INIT TEMPLATE (Markdown)
+
+# ============================================
+
+# Dùng bởi: sprint-plan command (step 6) khi tạo sprint-{N}-tracking.md
+
+# Quy tắc
+
+# - Thay [N] bằng sprint number
+
+# - Thay [GOAL] bằng sprint goal từ planning
+
+# - Thay [DATE] bằng ngày tạo (YYYY-MM-DD)
+
+# - Tính AI_TASKS = total - manual (IT×M_count + E2E×all_count)
+
+# - Tính MANUAL_TASKS = IT×M_count + E2E×(S_count + M_count + L_count)
+
+# - NEW_COUNT = số SPEC tasks có status 🆕 new (không bị blocked)
+
+# - BLOCKED_COUNT = TOTAL - NEW_COUNT
+
+# - Mỗi US trong sprint → 1 dòng progress bar + 1 dòng trong All Tasks Status
+
+# - ⚠️ Critical Path gắn cho US là dependency của nhiều US khác trong sprint
+
+sprint_tracking_init:
+  description: "Init markdown cho sprint-{N}-tracking.md khi bắt đầu sprint mới"
+  filename: "sprint-{N}-tracking.md"
+  path: "docs/tasks/sprint-{N}/sprint-{N}-tracking.md"
+
+  markdown_template: |
+    # Sprint [N] Tracking — MVN Hybrid
+
+    > Generated by `/tracking sprint-[N]` | Last run: [DATE]
+
+    ---
+
+    ## Progress Dashboard
+
+    ```
+    Overall:  ░░░░░░░░░░░░░░░░░░░░  0% (0/[TOTAL] tasks done)
+    Days:     ░░░░░░░░░░░░░░░░░░░░  Day 0 of 10 working days
+    Status:   🆕 Not Started
+    ```
+
+    ### By User Story
+
+    ```
+    [US-X.X]  ([Story short name]):   ░░░░░░░░░░░░░░░░░░░░  0%  (0/[tasks])
+    [US-X.X]  ([Story short name]):   ░░░░░░░░░░░░░░░░░░░░  0%  (0/[tasks])  ⚠️ Critical Path
+    ```
+    # Ghi chú: liệt kê tất cả US trong sprint, mỗi dòng 1 US
+    # ⚠️ Critical Path = US là dependency của US khác trong sprint
+
+    ### Task Summary
+
+    | Status         | Count      | %    |
+    | -------------- | ---------- | ---- |
+    | ✔️ Done        | 0          | 0%   |
+    | 👀 Review      | 0          | 0%   |
+    | 🔄 In Progress | 0          | 0%   |
+    | 🆕 New         | [NEW]      | [NEW_PCT]% |
+    | 🚫 Blocked     | [BLOCKED]  | [BLOCKED_PCT]% |
+    | **Total**      | **[TOTAL]** | 100% |
+
+    ---
+
+    ## AI Productivity
+
+    ### Sprint Summary — AI-assisted only
+
+    | Metric                      | Value                                        |
+    | --------------------------- | -------------------------------------------- |
+    | AI tasks total              | [AI_TASKS] _([TOTAL] total − [MANUAL] Manual IT/E2E)_ |
+    | AI tasks with data          | 0                                            |
+    | Avg Est (h) — Traditional   | -                                            |
+    | Avg Actual (h) — With AI    | -                                            |
+    | **Avg Saving %**            | **-**                                        |
+    | Total Est (h) — Traditional | -                                            |
+    | Total Actual (h) — With AI  | -                                            |
+    | **Total Saving %**          | **-**                                        |
+
+    ### Manual Tasks Summary
+
+    | Metric                              | Value                              |
+    | ----------------------------------- | ---------------------------------- |
+    | Manual tasks total                  | [MANUAL] _(IT × [M_COUNT] + E2E × [ALL_US_COUNT])_ |
+    | Manual tasks completed              | 0                                  |
+    | Total Est (h) — Traditional         | - _(PM điền)_                      |
+    | Total Actual (h) — Manual execution | -                                  |
+    | Note                                | Saving % = N/A (manual only)       |
+
+    ### By Task Type (AI tasks only)
+
+    | Type | Count (AI) | Avg Est (h) | Avg Actual (h) | Avg Saving % | Avg AI Confidence % | Pass Rate % | Calibration Gap |
+    | ---- | ---------- | ----------- | -------------- | ------------ | ------------------- | ----------- | --------------- |
+    | SPEC | [US_COUNT] | -           | -              | -            | -                   | -           | -               |
+    | API  | [M_COUNT]  | -           | -              | -            | -                   | -           | -               |
+    | BE   | [US_COUNT] | -           | -              | -            | -                   | -           | -               |
+    | FE   | [US_COUNT] | -           | -              | -            | -                   | -           | -               |
+    | TC   | [US_COUNT] | -           | -              | -            | -                   | -           | -               |
+
+    ---
+
+    ## All Tasks Status
+
+    > Task details: xem `sprint-[N]/us-tasks/US-X.X.md`
+
+    | US | File |
+    |----|------|
+    | [US-X.X] | [[US-X.X].md](us-tasks/[US-X.X].md) |
+    # Ghi chú: liệt kê tất cả US trong sprint
+
+    ---
+
+    ## Review Queue
+
+    | ID | Task | Type | AI Confidence | Reviewer | Waiting Since | Priority |
+    | -- | ---- | ---- | ------------- | -------- | ------------- | -------- |
+    | -  | -    | -    | -             | -        | -             | -        |
+
+    ---
+
+    ## Completed Tasks
+
+    | ID | Task | Type | Mode | Reviewer | Est (h) | Actual (h) | Saving % | AI Conf % | Review Result | Completed | Notes |
+    | -- | ---- | ---- | ---- | -------- | ------- | ---------- | -------- | --------- | ------------- | --------- | ----- |
+    | -  | -    | -    | -    | -        | -       | -          | -        | -         | -             | -         | -     |
+
+    ---
+
+    ## Daily Status Log
+
+    | Date       | Tasks Completed | Tasks Moved to Review | Notes                                        |
+    | ---------- | --------------- | --------------------- | -------------------------------------------- |
+    | [DATE]     | -               | -                     | Sprint [N] kickoff; [NEW] SPEC tasks ready (P0) |
+
+  variables:
+    N: "Sprint number (e.g., 2)"
+    GOAL: "Sprint goal text from planning.md"
+    DATE: "Creation date YYYY-MM-DD"
+    TOTAL: "Total tasks = S_count×5 + M_count×7 + L_count×7"
+    AI_TASKS: "TOTAL - MANUAL"
+    MANUAL: "IT×M_count + E2E×all_us_count  (Chain A has no IT)"
+    M_COUNT: "Number of Medium (Chain B) US"
+    ALL_US_COUNT: "Total US count in sprint"
+    US_COUNT: "Total US count (SPEC/BE/FE/TC each = 1 per US)"
+    NEW: "Count of SPEC tasks with status 🆕 new"
+    BLOCKED: "TOTAL - NEW"
+    NEW_PCT: "NEW/TOTAL × 100 rounded"
+    BLOCKED_PCT: "BLOCKED/TOTAL × 100 rounded"
+
+  rules:
+    - "Tạo file này TRƯỚC khi tạo us-tasks files (cần biết US list trước)"
+    - "By User Story: liệt kê đúng thứ tự Epic (Epic 2 → 3 → 5 → 6 → 9 → 10...)"
+    - "⚠️ Critical Path: gắn cho US mà các US khác trong sprint phụ thuộc vào"
+    - "API count trong By Task Type = số M+L US (Chain B/C mới có API task)"
+    - "SPEC/BE/FE/TC count = tổng US count (mọi chain đều có 4 task types này)"
+    - "Sau khi /tracking chạy lần đầu, file này được overwrite với data thực tế"
+
+# ============================================
+
+# COMMANDS REFERENCE
+
+# ============================================
+
+commands:
+  ai:
+    - command: "next-task"
+      description: "Get next available task (status: new)"
+    - command: "start [task-id]"
+      description: "Start working on task → in_progress"
+    - command: "submit [task-id]"
+      description: "Submit completed task → review"
+    - command: "rework [task-id]"
+      description: "Acknowledge feedback and continue rework"
+
+  human:
+    - command: "approve [task-id]"
+      description: "Approve completed task → done"
+    - command: "reject [task-id] [feedback]"
+      description: "Reject with feedback → in_progress"
+    - command: "status"
+      description: "View current status"
+    - command: "review-queue"
+      description: "View tasks waiting review"
+
+  reports:
+    - command: "daily-report"
+      description: "Generate daily status for current sprint"
+    - command: "sprint-report"
+      description: "Generate sprint summary"
+    - command: "my-tasks [owner]"
+      description: "View tasks by owner"
+    - command: "feedback-summary"
+      description: "Generate feedback summary for sprint"
+    - command: "confidence-report"
+      description: "Generate confidence accuracy report"
+
+  sprint:
+    - command: "sprint-status"
+      description: "View current sprint progress"
+    - command: "sprint-close"
+      description: "Close sprint, generate carry-over list"
+    - command: "sprint-start [X]"
+      description: "Start new sprint, load tasks from breakdown"
+    - command: "carry-over"
+      description: "View tasks to carry to next sprint"

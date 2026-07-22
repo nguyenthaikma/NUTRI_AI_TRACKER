@@ -1,0 +1,138 @@
+template:
+  id: rtm-template-v2
+  name: Requirement Traceability Matrix
+  version: 1.0
+  output:
+    format: markdown
+    filename: docs/trace-req/rtm/rtm.md
+    title: "{{project_name}} Requirement Traceability Matrix"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+
+- id: rtm-table
+  title: Requirement Traceability Matrix
+  instruction: Bảng ma trận truy vết từ requirement đến code
+
+  section:
+  - id: req-table
+    title: Requirement Information
+    type: table
+    instruction: Bảng danh sách requirement
+    columns:  
+    - ReqID
+    - Requirement Type
+    - Description
+    - Priority
+    - Source
+
+    column_definations:
+      ReqID:
+        description: >
+          Unique requirement identifier.
+          Must be stable and never changed once created.
+        format:
+          "BR-<number>.<number>": nếu là Business Requirements chứ không phải là Business Rules
+          "FR-<number>.<number>": nếu là Functional Requirements
+          "NFR-<number>.<number>": nếu là Non-Functional Requirements
+          "TR-<number>.<number>": nếu là Technical Requirements
+          "PR-<number>.<number>": nếu là Performance Requirements
+          "RR-<number>.<number>": nếu là Regulatory Requirements
+          "UR-<number>.<number>": nếu là Usability Requirements
+          "MR-<number>.<number>": nếu là Maintenance Requirements
+        required: true
+        example: "BS-3.2"
+
+      Requirement Type:
+        description: Type of requirement
+        allowed_values: [Functional, Non-Functional, Technical, Business, Performance, Regulatory, Usability, Maintenance ]
+        example: "Functional"
+
+      Description:
+        description: Short human-readable summary of the requirement.
+        max_length: 120
+        example: "Search vocabulary in a set"
+
+      Priority:
+        description: Thứ tự ưu tiên của các requirement
+        allowed_values: [High, Medium, Low]
+        example: "High"
+
+      Source:
+        description: Ai là người đưa ra requirement
+        example: "Product Owner"
+
+  - id: func-matrix
+    title: Functional Traceability
+    type: table
+    instruction: RTM Table
+    columns:  
+    - ReqID
+    - User Story
+    - AC ID
+    - Screen
+    - API
+    - DB
+    - Trace Index
+    - Status
+
+    column_definations:
+      ReqID:
+        description: >
+          Lây từ ReqID ở Requirement Information
+        required: true
+        example: "BS-3.2"
+
+      User Story:
+        description: >
+          Unique user story identifier.
+          Must be stable and never changed once created.
+        format: "US-<number>.<number>"
+        required: true
+        example: "US-3.2"
+
+      AC ID:
+        description: >
+          Unique Acceptance Criteria identifier.
+          Must be stable and never changed once created.
+        format: "AC-<number>.<number>"
+        required: true
+        example: "AC-3.2"
+
+      Screen:
+        description: Tên màn hình nơi User Story thực hiện. Trùng với tên Screen trong Figma
+        required: true
+        example: "VocabDetail"
+
+      API:
+        description: Định danh API phục vụ cho User Story / Acceptance Criteria
+        format: "API-<domain>.<action>"
+        required: true
+        example: "API-VOCAB-SEARCH"
+
+      DB:
+        description: Định danh table phục vụ cho User Story / Acceptance Criteria
+        format: "tên bảng"
+        required: true
+        example: "vocab_word"
+
+      Trace Index:
+        description: Đường dẫn tới file Trace Index chi tiết nơi truy vết code-level
+        format: "trace-index/<ReqID>.md"
+        required: true
+        example: "trace-index/US-3.2.md"
+
+      Status:
+        description: Trạng thái hiện tại của Requirement / User Story
+        allowed_values: [Todo, Spec Done, In Dev, Review, Done, Blocked]
+        example: "In Dev"
+
+  - id: change-log
+    title: Change Log
+    type: table
+    columns: [Date, Version, Description, Author]
+    instruction: Track changes made to this document
+    editors: person change documents

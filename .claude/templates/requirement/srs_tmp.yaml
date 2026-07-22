@@ -1,0 +1,462 @@
+template:
+  id: srs-template-v1
+  name: Specification Requirements Specification
+  version: 1.0
+  multi_story: true
+  output:
+    format: markdown
+    filename: docs/srs-{{epic_id}}.md
+    title: "{{project_name}} - {{epic_name}} SRS"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+
+- id: document-information
+    title: Document Information
+    sections:
+  - id: project-name
+        title: Project Name
+        type: String
+        instruction: Full name of the application or system.
+  - id: epic-id
+        title: Epic ID
+        type: String
+        instruction: Unique identifier for this epic (e.g., Epic1, Epic2).
+  - id: epic-name
+        title: Epic Name
+        type: String
+        instruction: Name of the epic covered in this document (e.g., User Account & Authentication).
+  - id: stories-covered
+        title: Stories Covered
+        type: String
+        instruction: List of story IDs included in this document (e.g., 1.1, 1.2, 1.3, 1.4).
+  - id: version
+        title: Version
+        type: String
+        instruction: Document version number (e.g., 1.0, 1.1).
+  - id: date
+        title: Date
+        type: String
+        instruction: Document creation or last updated date (format: DD/MM/YYYY).
+  - id: author
+        title: Author
+        type: String
+        instruction: Name of the person or team who created this document.
+  - id: status
+        title: Status
+        type: String
+        instruction: Current status of the document (Draft, Review, Approved, Final).
+  - id: approval
+        title: Approval
+        type: String
+        instruction: Approval status or approver name (Pending, Approved by [Name]).
+
+- id: overview
+    title: Overview
+    instruction: >
+      High-level overview of this epic and document.
+      This section applies to ALL user stories covered in this document.
+    sections:
+  - id: purpose
+        title: Purpose
+        instruction: Explain the purpose and intended audience of this epic/document.
+        sections:
+    - id: purpose-description
+            title: Purpose Description
+            type: String
+            instruction: >
+              Describe why this epic exists and what problems it addresses.
+              Example: "This epic covers all authentication and account management
+              features to enable secure user access to the application."
+    - id: audience
+            title: Target Audience
+            type: String
+            instruction: >
+              List the target audience for this document
+              (e.g., Backend Developers, Frontend Developers, QA Engineers, Product Managers).
+  - id: scope
+        title: Scope
+        instruction: Define what is included and excluded from this epic.
+        sections:
+    - id: in-scope
+            title: In Scope
+            type: String
+            instruction: >
+              List high-level functionalities covered in this epic.
+              Example: "User registration, email verification, login, password management."
+    - id: out-scope
+            title: Out of Scope
+            type: String
+            instruction: >
+              List functionalities explicitly NOT covered in this epic.
+              Example: "Social media login, two-factor authentication, admin user management."
+
+- id: definition
+    title: Definition
+    type: table
+    columns: [Term, Description]
+    instruction: >
+      Define technical terms, acronyms, and domain-specific terminology used in this epic.
+      This is shared across all stories in this document.
+    sections:
+  - id: term
+        title: Term
+        type: String
+        instruction: Technical term or acronym (e.g., API, SRS, JWT, OAuth, Hash, Token).
+  - id: description
+        title: Description
+        type: String
+        instruction: Clear explanation of the term in context of this epic.
+
+- id: glossary
+    title: Glossary
+    type: table
+    columns: [Term, Description]
+    instruction: >
+      Define business terms and concepts specific to this epic.
+      This is shared across all stories in this document.
+    sections:
+  - id: term
+        title: Term
+        type: String
+        instruction: Business term or concept (e.g., User, Session, Authentication, Verification, Registration).
+  - id: description
+        title: Description
+        type: String
+        instruction: Clear explanation of the business term in context of this epic.
+
+- id: message-reference
+    title: Message Definition Reference
+    type: String
+    instruction: >
+      Reference to the message definition file that contains all message codes used in this epic.
+      The message file should be located at: docs/spec/message/messages.md
+      When documenting events, use message codes from this file.
+      If a new message is needed, add it to the message file first, then reference it in the SRS.
+      Format: "All message codes are defined in: [docs/spec/message/messages.md](../../message/messages.md)"
+
+- id: business-rules
+    title: Business Rules
+    type: table
+    columns: [Rule ID, Business Rule, Description]
+    instruction: >
+      Document business constraints, validation rules, and policies for this epic.
+      These rules apply across multiple stories in this document.
+    sections:
+  - id: rule-id
+        title: Rule ID
+        type: String
+        instruction: Unique identifier with epic prefix (e.g., BR-E1-001, BR-E1-002).
+  - id: business-rule
+        title: Business Rule
+        type: String
+        instruction: >
+          Short name or title of the rule
+          (e.g., Password Strength Policy, Email Uniqueness, Session Timeout).
+  - id: description
+        title: Description
+        type: String
+        instruction: >
+          Detailed explanation of the rule, including conditions and consequences.
+          Example: "Passwords must contain at least 8 characters, including uppercase,
+          lowercase, and numbers. Otherwise, registration will fail."
+
+- id: permissions
+    title: Permissions
+    type: table
+    columns: [Role, Permission, Description]
+    instruction: >
+      Define role-based access control for this epic.
+      This shows what roles can access features in this epic.
+    sections:
+  - id: role
+        title: Role
+        type: String
+        instruction: User role or user type (e.g., Guest, Registered User, Admin, Anonymous User).
+  - id: permission
+        title: Permission
+        type: String
+        instruction: >
+          Specific action or access right within this epic
+          (e.g., Register Account, Login, View Profile, Verify Email, Reset Password).
+  - id: description
+        title: Description
+        type: String
+        instruction: Detailed explanation of what this permission allows the role to do.
+
+- id: stories
+    title: Functional Requirements by Story
+    type: repeatable
+    instruction: >
+      Detailed functional requirements for each user story in this epic.
+      This section repeats for EACH story.
+    sections:
+  - id: story-reference
+        title: Story Reference
+        sections:
+    - id: story-id
+            title: Story ID
+            type: String
+            instruction: >
+              Story identifier combined with story name.
+              Format: "ID - Story Name"
+              Examples: "1.1 - Đăng ký tài khoản", "1.2 - Hiển thị màn hình thông báo xác thực email", "1.4 - Đăng nhập"
+    - id: ui-mockup-reference
+            title: UI Mockup Reference
+            type: String
+            instruction: >
+              Link or reference to UI mockup/wireframe for this story.
+              Example: "Figma: Frame 1.1 - Registration Screen"
+              Example: "See attachment: mockup-registration.png"
+
+  - id: functional-requirements
+        title: Functional Requirements
+        instruction: Detailed functional requirements for this specific story.
+        sections:
+    - id: item-description
+            title: Item Description
+            type: table
+            columns: [No, Item Name, Item Type, IOE, Required, Data Type, Number of digits, Default value, Note]
+            instruction: >
+              Include UI-renderable items for THIS STORY only.
+              Number items with story prefix (e.g., 1.1.1, 1.1.2 for Story 1.1).
+              Exclude backend outputs like tokens or internal flags.
+            sections:
+      - id: no
+                title: No
+                type: String
+                instruction: >
+                  Sequential number with story prefix (e.g., 1.1.1, 1.1.2 for Story 1.1,
+                  1.2.1, 1.2.2 for Story 1.2).
+      - id: item-name
+                title: Item Name
+                type: String
+                instruction: >
+                  Name of specific UI elements or data fields visible on the screen.
+                  Each item should be a concrete component that users can see or interact with.
+
+                  Examples of CORRECT item names:
+        - "Logo ứng dụng", "Nút Đăng nhập", "Email field", "Mật khẩu field"
+        - "Tiêu đề trang", "Thông báo lỗi", "Checkbox Ghi nhớ đăng nhập"
+
+                  Examples of WRONG item names:
+        - ❌ "Màn hình đăng nhập" (this is a screen, not an item)
+        - ❌ "Form đăng ký" (too generic, list specific fields instead)
+        - ❌ "API response" (backend data, not UI element)
+      - id: item-type
+                title: Item Type
+                type: String
+                instruction: >
+                  Type of item (Image, Link, Button, Label, Text box, Checkbox,
+                  Radio Button, Calendar, Dropdown, Message, etc.)
+      - id: ioe
+                title: IOE
+                type: String
+                instruction: >
+                  IOE definition:
+        - Input: User-provided data only.
+        - Output: Backend/system processing result only (business logic, API response).
+                    Do NOT include UI labels, messages, or screen elements.
+        - Expectation: UI behavior and user actions only
+                    (e.g., button state, navigation, triggered events).
+      - id: require
+                title: Required
+                type: String
+                instruction: Whether the field is required (True/False or Yes/No).
+      - id: data-type
+                title: Data Type
+                type: String
+                instruction: >
+                  Data type of the field (String, Integer, Boolean, Email, Date, etc.).
+                  Leave empty for UI-only elements like buttons or labels.
+      - id: digits
+                title: Number of digits
+                type: String
+                instruction: >
+                  Min–Max length or character limit (e.g., 8-20, 1-255).
+                  Leave empty if not applicable.
+      - id: default-value
+                title: Default value
+                type: String
+                instruction: >
+                  Only write the actual default value or placeholder text, nothing else.
+
+                  Examples of CORRECT usage:
+        - Placeholder text: "<name@example.com>"
+        - Default state: "Enabled", "Disabled", "Unchecked", "Empty"
+        - Default selection: "Option 1"
+                  MUST NOT include descriptions, labels, or explanatory text - only the value itself.
+      - id: note
+                title: Note
+                type: String
+                instruction: >
+                  Use this field only for special conditions, exceptions, or non-obvious UI behavior.
+                  MUST NOT repeat labels, placeholders, field descriptions, or standard behavior.
+
+    - id: data-requirement
+            title: Data Requirement
+            type: table
+            columns: [No, Item name, Item Type, IOE, API - path, API - Value, DB table, Note]
+            instruction: >
+              Data requirement table for THIS STORY only.
+              List ONLY data items that are actual inputs or outputs of API calls.
+              Exclude UI elements (buttons, labels) and client-side only validation fields.
+              Number items with story prefix matching Item Description.
+            sections:
+      - id: no
+                title: No
+                type: String
+                instruction: >
+                  Sequential number matching Item Description table
+                  (e.g., 1.1.1, 1.1.2 for Story 1.1).
+      - id: item-name
+                title: Item name
+                type: String
+                instruction: Name of the data item (same as in Item Description if applicable).
+      - id: item-type
+                title: Item Type
+                type: String
+                instruction: Data type (e.g., String, Integer, Boolean, JSON Object, Array).
+      - id: ioe
+                title: IOE
+                type: String
+                instruction: Input, Output, or Expectation - indicates data flow direction.
+      - id: api-path
+                title: API - path
+                type: String
+                instruction: >
+                  RESTful API endpoint path. Must have value for all rows in this table.
+                  Example: POST /api/auth/register
+      - id: api-value
+                title: API - Value
+                type: String
+                instruction: >
+                  Location in API (e.g., Request body: displayName, Response body: userId,
+                  Query parameter: token). Must have value for all rows.
+      - id: db-table
+                title: DB table
+                type: String
+                instruction: >
+                  Database table and column name (e.g., users.email, users.password_hash).
+                  Leave empty if not persisted to database.
+      - id: note
+                title: Note
+                type: String
+                instruction: >
+                  Additional information about validation, transformation, or processing rules.
+                  Example: "Hash with bcrypt before saving", "Check for disposable email domains".
+
+    - id: event
+            title: Event / Processing Logic
+            type: table
+            columns: [No, Item name, Trigger Action, Processing Detail, API Handling, Message]
+            instruction: >
+              Define system behaviors for THIS STORY only.
+              Each row describes how the system processes a USER-TRIGGERED or UI event.
+              IMPORTANT: Only create rows for UI elements or user actions (e.g., button clicks, field blur, screen load).
+              DO NOT create separate rows for API responses - instead, include API response handling
+              in the Processing Detail of the triggering event.
+              Number events with story prefix matching Item Description.
+            sections:
+      - id: no
+                title: No
+                type: String
+                instruction: >
+                  Sequential number with story prefix
+                  (e.g., 1.1.1, 1.1.2 for events in Story 1.1).
+      - id: item-name
+                title: Item name
+                type: String
+                instruction: >
+                  Name of the UI element or user-facing component that triggers this event.
+                  Examples: Submit button, Email field, Registration form, Password field, Screen/Page.
+                  DO NOT use API response names (e.g., "API login success", "API register response").
+                  Use the actual UI element that the user interacts with.
+      - id: trigger-action
+                title: Trigger Action
+                type: String
+                instruction: >
+                  User action or UI event that triggers the processing.
+                  Examples: Click button, Blur input field, Change value, Load screen, Submit form.
+                  DO NOT use API-related triggers (e.g., "Receive API response", "API success").
+                  Focus on what the user does or what UI event initiates the process.
+      - id: processing-detail
+                title: Processing Detail
+                type: String
+                instruction: >
+                  Describe the processing logic and conditions checked by the system, including:
+        - Validation logic: What fields are validated and what conditions are checked
+        - Business rule checks: What business constraints are verified
+        - Conditional flows: If-then-else logic based on conditions
+        - Data transformation: How data is processed (hash, format, sanitize)
+        - API call execution: What data is sent to which API
+        - API response handling: What happens on different response codes (200, 400, 409, etc.)
+        - State changes: UI updates, navigation, data storage
+                  IMPORTANT:
+        - Describe the LOGIC and CONDITIONS, not the message text.
+        - For messages, reference message codes in the Message column instead.
+        - Include complete flow from user action through API call to final UI state.
+      - id: api-handling
+                title: API Handling
+                type: String
+                instruction: >
+                  API(s) called during this event processing.
+                  Specify API method and endpoint (e.g., POST /api/auth/register, GET /api/users/{id}).
+                  If no API is involved, specify "N/A" or "Client-side only".
+                  Note: Detailed response handling should be in Processing Detail, not here.
+      - id: message
+                title: Message
+                type: String
+                instruction: >
+                  Message codes corresponding to processing results (success, error, warning, or info).
+                  DO NOT write message text directly - use message codes only.
+                  All message codes are defined in: docs/spec/message/messages.md
+
+                  Format: "Condition → MESSAGE_CODE"
+                  Examples:
+        - "Email empty → MSG_E001"
+        - "Email invalid format → MSG_E002"
+        - "API success (200) → MSG_S001"
+        - "API error (409) conflict → MSG_E101"
+
+                  Workflow:
+                  1. Check if message code exists in docs/spec/message/messages.md
+                  2. If exists: Reuse the existing message code
+                  3. If not exists: Define new message code and add to messages.md first
+                  4. Then reference the message code in this column
+
+                  Message code format: MSG_[S/E/W/I][3-digit number]
+        - S = Success (MSG_S001, MSG_S002, ...)
+        - E = Error (MSG_E001, MSG_E101, MSG_E201, ...)
+        - W = Warning (MSG_W001, MSG_W002, ...)
+        - I = Info (MSG_I001, MSG_I002, ...)
+
+- id: history
+    title: Document History
+    type: table
+    columns: [Date, Version, Description, Author]
+    instruction: >
+      Track changes to this epic document over time.
+      Each row represents a document version or significant update.
+    sections:
+  - id: date
+        title: Date
+        type: String
+        instruction: Date of change (format: DD/MM/YYYY).
+  - id: version
+        title: Version
+        type: String
+        instruction: Version number (e.g., 1.0, 1.1, 2.0).
+  - id: description
+        title: Description
+        type: String
+        instruction: >
+          Brief description of changes made in this version.
+          Example: "Initial draft", "Added Story 1.3", "Updated Business Rules section".
+  - id: author
+        title: Author
+        type: String
+        instruction: Name of person who made the changes.

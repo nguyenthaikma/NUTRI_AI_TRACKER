@@ -1,0 +1,97 @@
+template:
+  id: testcase-it-api-tmpl
+  name: TC_IT_API_Template
+  version: 1.0
+  parent: testcase-it-e2e-tmpl
+
+output:
+  format: markdown
+  filename: "IT-{{api_name}}.md"
+  filepath: "{project-root}/test/testcase/IT/IT_API/{{filename}}"
+  structure: |
+    # IT-API Test Cases - {{api_name}}
+
+    **Created Date:** {{created_date}}
+    **Last Updated:** {{last_updated}}
+
+    ---
+
+    {{#each test_cases}}
+    ## {{Test Case ID}}
+
+    **Test Case ID**: {{Test Case ID}}
+
+    **Story ID**: {{Story ID}}
+
+    **Title**: {{Title}}
+
+    ### API Configuration
+
+    {{API Configuration}}
+
+    ### Preconditions
+    {{Preconditions}}
+
+    ### Steps
+    {{Steps}}
+
+    ### Expected Results
+    {{Expected Results}}
+
+    **Test Result:** {{Test Result}}
+
+    **BugID:** {{BugID}}
+
+    **Date Tested:** {{Date Tested}}
+
+    **Tester:** {{Tester}}
+
+    **Note:**
+    {{Note}}
+
+    ---
+
+    {{/each}}
+
+test_case_fields:
+
+- field: Test Case ID
+    type: text
+    format: "IT-API-{NAME}-{NNN}"
+    description: "Unique test case identifier (e.g., IT-API-LOGIN-001)"
+
+- field: Story ID
+    type: text
+    description: "User Story ID (e.g., US-1.1, US-2.3)"
+
+- field: Title
+    type: text
+    description: "Mô tả ngắn gọn, cụ thể hành vi kiểm thử — viết dạng hành động, dễ hiểu cho QC team"
+
+- field: API Configuration
+    type: text
+    description: >
+      Cấu hình API thật cho integration test. Bao gồm:
+  - Source: file spec path hoặc "Thiết kế dựa trên User Story"
+  - Endpoint: HTTP Method + URL
+  - Authentication: Bearer token / No auth / etc.
+  - Request Headers, Request Body Schema
+  - Response Schema (Success + Error)
+
+- field: Preconditions
+    type: text
+    description: "Database state, API server, credentials, dependencies"
+
+- field: Steps
+    type: text
+    description: "CHỈ chứa hành động: setup data, send request. KHÔNG chứa verification"
+
+- field: Expected Results
+    type: text
+    description: >
+      Chứa TẤT CẢ verification:
+  - Service behavior (method nào được gọi)
+  - Database operations (INSERT/UPDATE/DELETE)
+  - Database state (record tồn tại/thay đổi)
+  - API response status code + body schema
+  - Data consistency (response === database)

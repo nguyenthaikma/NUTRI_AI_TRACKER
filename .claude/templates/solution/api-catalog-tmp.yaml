@@ -1,0 +1,82 @@
+template:
+  id: api-catalog-template-v1
+  name: API Catalog
+  version: 1.0
+
+  output:
+    format: markdown
+    filename: docs/api/api-catalog.md
+    title: "{{project_name}} API Catalog"
+
+workflow:
+  mode: interactive
+  elicitation: structured
+
+sections:
+
+# =========================================================
+
+# 1. OVERVIEW
+
+# =========================================================
+
+- id: overview
+  title: Overview
+  type: text
+  instruction: |
+    Mô tả mục đích tài liệu.
+    Danh sách toàn bộ API endpoint của hệ thống và contract tương ứng.
+
+# =========================================================
+
+# 2. CONVENTIONS
+
+# =========================================================
+
+- id: conventions
+  title: Conventions
+  type: table
+  instruction: Quy ước chung cho API
+  columns:
+  - Rule
+  - Description
+  default_rows:
+  - ["Base URL", "/api/v1"]
+  - ["Auth", "Bearer JWT"]
+  - ["Content-Type", "application/json"]
+  - ["Response Format", "JSON"]
+  - ["Error Format", "{ code, message }"]
+
+# =========================================================
+
+# 3. API SUMMARY LIST
+
+# =========================================================
+
+- id: api-summary
+  title: API List (Summary)
+  type: table
+  instruction: Danh sách tổng quan toàn bộ endpoint
+  columns:
+  - ID
+  - Name
+  - Method
+  - Path
+  - AuthRequired
+  - Description
+  - RelatedUserStory
+
+# =========================================================
+
+# 6. CHANGE LOG
+
+# =========================================================
+
+- id: change-log
+  title: Change Log
+  type: table
+  columns:
+  - Version
+  - Date
+  - Change
+  - Author

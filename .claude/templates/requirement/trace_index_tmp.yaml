@@ -1,0 +1,173 @@
+template:
+  id: trace-index-template-v3
+  name: Trace Index
+  version: 1.1
+
+  description: >
+    Trace Index template providing code-level traceability
+    from requirement to frontend, backend, database and tests.
+    Optimized for AI-assisted impact analysis.
+
+  output:
+    format: markdown
+    filename: docs/trace-req/trace-index/{{req_id}}.md
+    title: "Trace Index – {{req_id}}"
+
+markdown_rules:
+  heading_structure:
+    - "H1 (#): document title only — first line of file"
+    - "H2 (##): top-level sections (Requirement Information, Acceptance Criteria, UI Trace, …)"
+    - "H3 (###): subsections within Frontend Code Trace, Backend Trace, Test Trace"
+    - "Never use bold (**text**) as a substitute for headings"
+  blank_lines:
+    - "Blank line required BEFORE every heading (## or ###)"
+    - "Blank line required AFTER every heading"
+    - "Blank line required BEFORE every table"
+    - "Blank line required AFTER every table"
+    - "Blank line required before and after every --- separator"
+  tables:
+    - "Every table must have a header row and a separator row"
+    - "Use left-aligned columns: | :--- |"
+    - "If no data exists, use a single data row with — in every cell"
+    - "Do NOT embed fenced code blocks inside table cells"
+  other:
+    - "No bare URLs — use [label](url) syntax"
+    - "No trailing punctuation on headings"
+    - "Language: Vietnamese for descriptions, English for technical terms and identifiers"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+  rules:
+    - One Trace Index per ReqID
+    - Do not include source code body
+    - Trace by file path and symbol only
+    - Test Trace must be classified as UT, IT or E2E
+
+sections:
+
+- id: requirement-info
+    title: Requirement Information
+    type:
+  - name: ReqID
+        type: string
+
+  - name: Name
+        type: string
+        description: "Tên ngắn gọn của yêu cầu"
+        constraints: [Max 255 chars]
+        example: "Đăng nhập bằng OTP"
+
+  - name: Type
+        type: enum
+        options: ["Functional", "Non-Functional", "Business", "Technical"]
+        description: "Phân loại yêu cầu"
+        default: "Functional"
+
+  - name: Parent Requirement
+        type: string (reference)
+        description: "ID của yêu cầu cha (nếu có) để tạo cấu trúc cây"
+        nullable: true
+
+  - name: Specification
+        type: rich-text (markdown)
+        description: "Link user story Specification đã tạo trong folder docs/spec/US-spec"
+
+- id: acceptance-criteria
+    title: Acceptance Criteria
+    type: list
+    fields: [AC ID, Description]
+
+- id: ui-trace
+    title: UI Trace
+    type: list
+    fields: [Screen, Flow]
+
+- id: fe-code-trace
+    title: Frontend Code Trace
+    type: composite
+    subsections:
+  - id: fe-pages
+        title: Pages / Routes
+        fields: [Type, Path, File]
+
+  - id: fe-components
+        title: Components
+        fields: [Component, File]
+
+  - id: fe-services
+        title: FE Services / API Clients
+        fields: [Purpose, File, Function]
+
+  - id: fe-state
+        title: State / Hooks
+        fields: [Type, File, Symbol]
+
+- id: backend-trace
+    title: Backend Trace
+    type: composite
+    subsections:
+  - id: api-contract
+        title: API Contract
+        fields: [API ID, Method, Endpoint]
+
+  - id: controller
+        title: Controller
+        fields: [File, Handler]
+
+  - id: service
+        title: Service / Domain Logic
+        fields: [File, Symbol]
+
+  - id: repository
+        title: Repository / Data Access
+        fields: [File, Symbol]
+
+- id: db-trace
+    title: Database Trace
+    type: list
+    fields: [Table, Fields, Index]
+
+- id: test-trace
+    title: Test Trace
+    type: composite
+    instruction: >
+      Tests must be grouped by UT, IT, and E2E.
+
+    subsections:
+  - id: fe-ut
+        title: Frontend Unit Tests (FE-UT)
+        fields: [Layer, File, Test Case ID, Scope]
+
+  - id: be-ut
+        title: Backend Unit Tests (BE-UT)
+        fields: [Layer, File, Test Case ID, Scope]
+
+  - id: api-it
+        title: API Integration Tests (API-IT)
+        fields: [Target, File, Test Case ID, Scope]
+
+  - id: ui-it
+        title: UI Integration Tests (UI-IT)
+        fields: [Screen, File, Test Case ID, Scope]
+
+  - id: e2e
+        title: End-to-End Tests (E2E)
+        fields: [Scenario, Tool, Test Case ID, Flow, AC]
+
+- id: trace-summary
+    title: Trace Summary
+    type: text
+    semantics:
+      ai_usage:
+        - impact_analysis
+        - test_strategy
+        - effort_estimation
+
+- id: change-log
+    title: Change Log
+    type: table
+    columns: [Date, Version, Description, Author]
+    instruction: Track changes made to this document
+    editors: person change documents

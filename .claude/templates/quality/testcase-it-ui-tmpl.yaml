@@ -1,0 +1,208 @@
+template:
+  id: testcase-it-ui-tmpl
+  name: TC_IT_UI_Template
+  version: 2.0
+
+output:
+  format: markdown
+  filename: "US-{{story_id}}_it_TC.md"
+  filepath: "{project-root}/test/testcase/IT/{{filename}}"
+  structure: |
+    # IT Test Cases — US-{{story_id}}: {{story_title}}
+
+    **US:** US-{{story_id}} — {{story_title}}
+    **Epic:** Epic {{epic_no}} — {{epic_title}}
+    **Created Date:** {{created_date}}
+    **Last Updated:** {{last_updated}}
+
+    ---
+
+    ## Test Coverage Summary
+
+    | TC ID | Title | Level | Source | Priority | Result |
+    |-------|-------|-------|--------|----------|--------|
+    {{#each test_cases}}
+    | {{id}} | {{title}} | {{level}} | {{source}} | {{priority}} | |
+    {{/each}}
+
+    ---
+
+    {{#each test_cases}}
+    ## {{id}} — {{title}}
+
+    **Level:** {{level}}
+    **Source:** {{source}}
+    **Priority:** {{priority}}
+
+    ### Preconditions
+
+    {{preconditions}}
+
+    ### Steps
+
+    {{steps}}
+
+    ### Expected Results
+
+    {{expected_results}}
+
+    ---
+
+    {{/each}}
+
+test_case_fields:
+
+- field: id
+    type: text
+    format: "TC_IT_##"
+    description: "TC ID reset về 01 cho mỗi US mới. Ví dụ: TC_IT_01, TC_IT_02"
+
+- field: title
+    type: text
+    description: "Mô tả ngắn gọn scenario đang test. Ví dụ: HR Admin ghi nhận vi phạm thành công"
+
+- field: level
+    type: enum
+    values: ["UT", "IT"]
+    description: |
+      Phân loại tầng test theo scope behavior:
+  - UT: 1 action → 1 response ngay lập tức (submit rỗng → lỗi hiện ngay, không navigate)
+  - IT: Multi-step, có navigate, có data flow giữa các bước
+
+- field: source
+    type: text
+    description: |
+      Nguồn sinh TC trong US Spec — dùng cho traceability:
+  - AC1, AC2: Acceptance Criteria số 1, 2
+  - BR1, BR2: Business Rule số 1, 2
+  - Data.{field_name}: field constraint từ Data Elements (ví dụ: Data.description)
+  - UX: UI Rules / UX behavior
+  - Actor.{role}: Happy path cho role cụ thể (ví dụ: Actor.HR_Admin)
+
+- field: priority
+    type: enum
+    values: ["High", "Medium", "Low"]
+    description: |
+  - High: Happy path chính, error case ảnh hưởng core flow, authorization boundary
+  - Medium: UX behavior, scope enforcement, data display
+  - Low: Edge case ít gặp
+
+- field: preconditions
+    type: text
+    description: |
+      Danh sách điều kiện BẮT BUỘC phải thoả trước khi chạy test.
+  - KHÔNG dùng ngôn ngữ mơ hồ: "nếu cần", "có thể", "nên có"
+  - Mô tả cụ thể: role đã đăng nhập, tên dữ liệu, số lượng, trạng thái
+  - Mỗi test case phải tự đủ — không phụ thuộc kết quả test khác
+      Format: danh sách đánh số (1. 2. 3.)
+
+- field: steps
+    type: text
+    description: |
+      CHỈ chứa hành động của người dùng trên UI (click, nhập liệu, navigate).
+      KHÔNG chứa "Verify:", "Kiểm tra:" — move all verification to Expected Results.
+      Format: danh sách đánh số (1. 2. 3.)
+
+- field: expected_results
+    type: text
+    description: |
+      Chứa TẤT CẢ verification, gắn với bước cụ thể.
+      Format bắt buộc: "Sau bước N:" rồi bullet list verification.
+      Chỉ verify những gì người dùng thấy/làm được trên UI:
+  - UI state change (popup mở/đóng, màn hình chuyển, danh sách cập nhật)
+  - Data display (dữ liệu hiển thị đúng với input / preconditions)
+  - Navigation (chuyển đúng màn hình, breadcrumb đúng)
+      KHÔNG chứa: API response code, HTTP status, database state, API endpoint
+
+examples:
+  coverage_summary: |
+    | TC ID | Title | Level | Source | Priority | Result |
+    |-------|-------|-------|--------|----------|--------|
+    | TC_IT_01 | HR Admin ghi nhận vi phạm Kỷ luật thành công | IT | Actor.HR_Admin, AC1 | High | |
+    | TC_IT_02 | PM ghi nhận — scope enforcement chỉ thấy nhân viên trong project | IT | BR3 | High | |
+    | TC_IT_03 | Không nhập mô tả → button disabled + inline error | UT | Data.description | High | |
+    | TC_IT_04 | Chọn ngày tương lai → date picker từ chối | UT | Data.violation_date | High | |
+    | TC_IT_05 | Hủy ghi nhận → không lưu, quay về danh sách | IT | UX | High | |
+
+  single_tc_happy_path: |
+    ## TC_IT_01 — HR Admin ghi nhận vi phạm Kỷ luật thành công
+
+    **Level:** IT
+    **Source:** Actor.HR_Admin, AC1, BR2, BR5
+    **Priority:** High
+
+    ### Preconditions
+
+    1. HR Admin "Nguyễn Văn A" đã đăng nhập hệ thống
+    2. Nhân viên "Trần Thị B" đang active, violation_count = 0 tháng hiện tại
+    3. Tồn tại 1 monthly cycle đang active
+    4. Ngày hôm nay là 2026-03-19
+
+    ### Steps
+
+    1. HR Admin click menu Violations → vào trang Quản lý vi phạm
+    2. Click nút "Ghi nhận vi phạm thủ công"
+    3. Search "Trần Thị B" → click chọn nhân viên
+    4. Click card "Kỷ luật"
+    5. Để ngày mặc định (hôm nay)
+    6. Nhập mô tả "Không phản hồi Slack quá 2 tiếng trong giờ làm việc"
+    7. Click nút "Ghi nhận vi phạm"
+
+    ### Expected Results
+
+    Sau bước 2:
+    - Stepper 3 bước hiển thị: Step 1 (active), Step 2 (inactive), Step 3 (inactive)
+    - Step 1 hiển thị search field + danh sách nhân viên
+
+    Sau bước 3:
+    - Stepper chuyển Step 2 active
+    - Member card hiển thị: avatar + tên "Trần Thị B" + employee code + team + email + button "< Đổi"
+    - 3 card loại vi phạm ở trạng thái neutral (chưa chọn)
+    - Date picker hiển thị ngày hôm nay (2026-03-19)
+    - Textarea trống, counter "0/500"
+    - Button "Ghi nhận vi phạm" disabled
+
+    Sau bước 4:
+    - Card "Kỷ luật" highlight border brand
+
+    Sau bước 6:
+    - Counter cập nhật đúng số ký tự / 500
+    - Button "Ghi nhận vi phạm" enabled
+
+    Sau bước 7:
+    - Stepper chuyển Step 3
+    - Hiển thị green check icon + title "Vi phạm đã được ghi nhận"
+    - Summary card hiển thị đúng: tên nhân viên, loại "Vi phạm kỷ luật / hành vi", ngày "Th 4, 19/03/2026", mô tả đã nhập, ghi nhận bởi HR Admin
+    - Toast: "✓ Vi phạm đã được ghi nhận thành công"
+
+  single_tc_ut_validation: |
+    ## TC_IT_03 — Không nhập mô tả → button disabled + inline error
+
+    **Level:** UT
+    **Source:** Data.description
+    **Priority:** High
+
+    ### Preconditions
+
+    1. HR Admin đã đăng nhập
+    2. Đang ở Step 2 (đã chọn nhân viên, đã chọn loại vi phạm, đã chọn ngày)
+    3. Textarea mô tả đang rỗng
+
+    ### Steps
+
+    1. Quan sát button "Ghi nhận vi phạm" khi textarea rỗng
+    2. Nhập vào textarea 9 ký tự "abc def g"
+    3. Xóa toàn bộ nội dung textarea
+
+    ### Expected Results
+
+    Sau bước 1:
+    - Button "Ghi nhận vi phạm" ở trạng thái disabled
+
+    Sau bước 2:
+    - Counter hiển thị "9/500"
+    - Button vẫn disabled (chưa đủ 10 ký tự)
+
+    Sau bước 3:
+    - Textarea rỗng, counter "0/500"
+    - Button vẫn disabled

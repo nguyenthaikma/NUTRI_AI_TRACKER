@@ -1,0 +1,161 @@
+template:
+  id: prd-template-v2
+  name: Product Requirements Document
+  version: 2.0
+  output:
+    format: markdown
+    filename: docs/prd.md
+    title: "{{project_name}} Product Requirements Document (PRD)"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+
+- id: goals-context
+    title: Goals and Background Context
+    instruction: |
+      Ask if Project Brief document is available. If NO Project Brief exists, STRONGLY recommend creating one first using project-brief-tmpl (it provides essential foundation: problem statement, target users, success metrics, MVP scope, constraints). If user insists on PRD without brief, gather this information during Goals section. If Project Brief exists, review and use it to populate Goals (bullet list of desired outcomes) and Background Context (1-2 paragraphs on what this solves and why) so we can determine what is and is not in scope for PRD mvp. Either way this is critical to determine the requirements. Include Change Log table.
+    sections:
+  - id: goals
+        title: Goals
+        type: bullet-list
+        instruction: Bullet list of 1 line desired outcomes the PRD will deliver if successful - user and project desires
+  - id: background
+        title: Background Context
+        type: paragraphs
+        instruction: 1-2 short paragraphs summarizing the background context, such as what we learned in the brief without being redundant with the goals, what and why this solves a problem, what the current landscape or need is
+  - id: changelog
+        title: Change Log
+        type: table
+        columns: [Date, Version, Description, Author]
+        instruction: Track document versions and changes
+
+- id: success-metric
+    title: Success Metrics
+    type: bullet-list
+    elicit: true
+    instruction: Danh sách Thước đo chứng minh sản phẩm tạo ra giá trị, ví dụ Làm thế nào để biết sản phẩm thành công
+
+- id: users-personas
+    title: Target Users & Personas
+    sections:
+  - id: target-users
+        title: Target Users
+        type: bullet-list
+        elicit: true
+        instruction: Danh sách Nhó người mà hệ thống được tối ưu để phục vụ, Họ không phải là tất cả mọi người, không phải là demographic (tuổi, giới, nghề), mà là nhóm hành vi + nhu cầu cốt lõi
+  - id: personas
+        title: Personas
+        type: bullet-list
+        elicit: true
+        instruction: Mô tả danh sách đại diện hành vi đủ mạnh để chi phối quyết định thiết kế hệ thống ví dụ Goals, Behavior, Pain Points, System Implications
+  
+- id: requirements
+    title: Requirements
+    instruction: Draft the list of functional and non functional requirements under the two child sections
+    elicit: true
+    sections:
+  - id: functional
+        title: Functional
+        type: numbered-list
+        prefix: FR
+        instruction: Each Requirement will be a bullet markdown and an identifier sequence starting with FR, mô tả dưới dạng tiêu đề ngắn gọn
+        examples:
+    - "FR6: The Todo List uses AI to detect and warn against potentially duplicate todo items that are worded differently."
+        sections:
+    - id: description
+            title: Description
+            instruction: Mô tả chi tiết hơn về chức năng phát triển
+    - id: bussiness-rule
+            title: Business Rule
+            type: bullet-list
+            prefix: BR
+            instruction: Mỗi Business Rule sẽ được gạch đầu dòng và được đánh số thứ tự lần lượt bắt đầu bằng tiền tố BR. Mô tả Business Rule cần có trong Requirements
+            examples:
+      - "BR2.1: Vocabulary must include word and part of speech"
+
+  - id: non-functional
+        title: Non Functional
+        type: numbered-list
+        prefix: NFR
+        instruction: Each Requirement will be a bullet markdown and an identifier sequence starting with NFR
+        examples:
+    - "NFR1: AWS service usage must aim to stay within free-tier limits where feasible."
+
+- id: out-of-scope
+    title: Out Of Scope
+    type: bullet-list
+    instruction: Danh sách các mô tả ngắn gọn về các đầu mục nằm ngoài Scope phát triển Pjoject hiện tại. Out of scope chính là những phần nghĩ đến nhưng chưa muốn làm trong phạm vi dự án lần này
+
+- id: ui-goals
+    title: User Interface Design Goals
+    condition: PRD has UX/UI requirements
+    instruction: |
+      Capture high-level UI/UX vision to guide Design Architect and to inform story creation. Steps:
+
+      1. Pre-fill all subsections with educated guesses based on project context
+      2. Present the complete rendered section to user
+      3. Clearly let the user know where assumptions were made
+      4. Ask targeted questions for unclear/missing elements or areas needing more specification
+      5. This is NOT detailed UI spec - focus on product vision and user goals
+    elicit: true
+    choices:
+      accessibility: [None, WCAG AA, WCAG AAA]
+      platforms: [Web Responsive, Mobile Only, Desktop Only, Cross-Platform]
+    sections:
+  - id: ux-vision
+        title: Overall UX Vision
+  - id: interaction-paradigms
+        title: Key Interaction Paradigms
+  - id: core-screens
+        title: Core Screens and Views
+        instruction: From a product perspective, what are the most critical screens or views necessary to deliver the the PRD values and goals? This is meant to be Conceptual High Level to Drive Rough Epic or User Stories
+        examples:
+    - "Login Screen"
+    - "Main Dashboard"
+    - "Item Detail Page"
+    - "Settings Page"
+  - id: accessibility
+        title: "Accessibility: {None|WCAG AA|WCAG AAA|Custom Requirements}"
+  - id: branding
+        title: Branding
+        instruction: Any known branding elements or style guides that must be incorporated?
+        examples:
+    - "Replicate the look and feel of early 1900s black and white cinema, including animated effects replicating film damage or projector glitches during page or state transitions."
+    - "Attached is the full color pallet and tokens for our corporate branding."
+  - id: target-platforms
+        title: "Target Device and Platforms: {Web Responsive|Mobile Only|Desktop Only|Cross-Platform}"
+        examples:
+    - "Web Responsive, and all mobile platforms"
+    - "iPhone Only"
+    - "ASCII Windows Desktop"
+
+- id: technical-assumptions
+    title: Technical Assumptions
+    instruction: |
+      Gather technical decisions that will guide the Architect. Steps:
+
+      1. Check if .bmad-core/data/technical-preferences.yaml or an attached technical-preferences file exists - use it to pre-populate choices
+      2. Ask user about: languages, frameworks, starter templates, libraries, APIs, deployment targets
+      3. For unknowns, offer guidance based on project goals and MVP scope
+      4. Document ALL technical choices with rationale (why this choice fits the project)
+      5. These become constraints for the Architect - be specific and complete
+    elicit: true
+    choices:
+      repository: [Monorepo, Polyrepo]
+      architecture: [Monolith, Microservices, Serverless]
+      testing: [Unit Only, Unit + Integration, Full Testing Pyramid]
+    sections:
+  - id: repository-structure
+        title: "Repository Structure: {Monorepo|Polyrepo|Multi-repo}"
+  - id: service-architecture
+        title: Service Architecture
+        instruction: "CRITICAL DECISION - Document the high-level service architecture (e.g., Monolith, Microservices, Serverless functions within a Monorepo)."
+  - id: testing-requirements
+        title: Testing Requirements
+        instruction: "CRITICAL DECISION - Document the testing requirements, unit only, integration, e2e, manual, need for manual testing convenience methods)."
+  - id: additional-assumptions
+        title: Additional Technical Assumptions and Requests
+        instruction: Throughout the entire process of drafting this document, if any other technical assumptions are raised or discovered appropriate for the architect, add them here as additional bulleted items

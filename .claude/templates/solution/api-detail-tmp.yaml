@@ -1,0 +1,225 @@
+template:
+  id: api-detail-template-v1
+  name: API detail
+  version: 1.0
+
+  output:
+    format: markdown
+    filename: docs/api/api-{{api_name}}.md
+    title: "{{api_name}}"
+
+workflow:
+  mode: interactive
+  elicitation: structured
+
+sections:
+
+# =========================================================
+
+# 1. OVERVIEW
+
+# =========================================================
+
+- id: overview
+  title: Overview
+  type: text
+  instruction: |
+    Mô tả mục đích tài liệu.
+
+# =========================================================
+
+# 2. API DETAILS
+
+# =========================================================
+
+- id: api-details
+  title: API Details
+  repeatable: true
+  instruction: Mỗi API định nghĩa chi tiết một lần
+
+  section:
+
+  # ---------- 2.1. BASIC INFO ----------
+
+  - id: basic-info
+      title: Basic Information
+      type: key-value
+      fields:
+    - API ID
+    - Name
+    - Purpose
+    - Method
+    - Path
+    - AuthRequired
+
+  # ---------- 2.2. REQUEST ----------
+
+  - id: request
+      title: Request
+
+      section:
+
+    - id: request-headers
+          title: Headers
+          type: table
+          instruction: Các HTTP header cần thiết. Omit nếu không có header đặc biệt ngoài Content-Type.
+          columns:
+      - Header
+      - Value
+      - Required
+
+    - id: request-path-params
+          title: Path Parameters
+          type: table
+          instruction: Tham số trên URL path (ví dụ /api/users/:id). Omit nếu không có.
+          columns:
+      - Param
+      - Type
+      - Description
+
+    - id: request-query-params
+          title: Query Parameters
+          type: table
+          instruction: Tham số trên query string (ví dụ ?page=1&limit=10). Omit nếu không có.
+          columns:
+      - Param
+      - Type
+      - Required
+      - Description
+
+    - id: request-body
+          title: Body
+          type: table
+          instruction: Các field trong request body (JSON). Omit nếu không có body (GET, DELETE).
+          columns:
+      - Field
+      - Type
+      - Required
+      - Description
+
+  # ---------- 2.3. RESPONSE ----------
+
+  - id: response
+      title: Response
+      type: table
+      instruction: Response fields
+      columns:
+    - Field
+    - Type
+    - Description
+
+  # ---------- 2.4. VALIDATION ----------
+
+  - id: validation
+      title: Validation Rules
+      type: table
+      columns:
+    - Field
+    - Rule
+    - Error Code
+
+  # ---------- 2.5. ERROR CODES ----------
+
+  - id: error-codes
+      title: Error Codes
+      type: table
+      instruction: Reference từ Error Catalog. Full format bắt buộc (ví dụ AUTH_001_003, BIZ_016_001). Luôn có AUTH_001_003, SYS_000_001.
+      columns:
+    - Code
+    - HTTP Status
+    - Trigger Condition
+    - Example Scenario
+
+  # ---------- 2.6. BUSINESS RULES ----------
+
+  - id: business-rules
+      title: Business Rules
+      type: list
+      instruction: |
+        CHỈ liệt kê business rules ĐẶC THÙ cho API layer này:
+    - Scope enforcement (actor chỉ thấy data của mình)
+    - Rate limiting nếu có
+    - Transform logic (ví dụ: status auto-set, computed field)
+    - Side effects sau khi write (ví dụ: trigger suspension, insert audit log)
+        Rules đã document trong US spec §2 → KHÔNG copy. Thay vào đó:
+        "Xem business rules tại [US-X.Y §2](link)."
+
+  # ---------- 2.7. DB MAPPING ----------
+
+  - id: db-mapping
+      title: Database Mapping
+
+      section:
+
+    - id: db-operations
+          title: Table Operations
+          type: table
+          instruction: Tổng quan các bảng và thao tác
+          columns:
+      - Table
+      - Columns
+      - Operation   # SELECT / INSERT / UPDATE / DELETE
+
+    - id: db-write-mapping
+          title: Write Mapping (Request → DB)
+          type: table
+          instruction: Ánh xạ từ request field vào DB column khi ghi dữ liệu. Bỏ qua nếu API chỉ đọc.
+          columns:
+      - Request Field
+      - DB Table
+      - DB Column
+      - Transform   # ví dụ: bcrypt(), UUID(), NOW(), raw
+
+    - id: db-read-mapping
+          title: Read Mapping (DB → Response)
+          type: table
+          instruction: Ánh xạ từ DB column ra response field khi đọc dữ liệu. Bỏ qua nếu API chỉ ghi.
+          columns:
+      - DB Table
+      - DB Column
+      - Response Field
+      - Transform   # ví dụ: format date, rename, computed
+
+  # ---------- 2.8. SERVICE DEPENDENCY ----------
+
+  - id: services
+      title: Service Dependencies
+      type: list
+      instruction: |
+        Liệt kê theo format: `{ServiceName}.{method}(params) → return`. Ví dụ:
+    - `ViolationService.validate_scope(actor_id, employee_id) → bool`
+    - `ViolationService.create_record(payload) → Violation`
+    - `NotificationService.send(type, recipients) → void`
+        Mỗi service ít nhất 2-3 method calls. Không dừng ở mô tả chung.
+
+  # ---------- 2.9. SEQUENCE REF ----------
+
+  - id: sequence-ref
+      title: Sequence Diagram Reference
+      type: text
+      instruction: Link tới sequence diagram hoặc user story
+
+# =========================================================
+
+# 3. EXAMPLES
+
+# =========================================================
+
+- id: example
+  title: Examples
+  instruction: định nghĩa example các trường hợp success và error code. Code block json đúng format
+
+# =========================================================
+
+# 4. CHANGE LOG
+
+# =========================================================
+
+- id: change-log
+  title: Change Log
+  type: table
+  columns:
+  - Version
+  - Date
+  - Change
+  - Author

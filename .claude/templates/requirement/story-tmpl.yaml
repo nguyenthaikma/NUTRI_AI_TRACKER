@@ -1,0 +1,79 @@
+# <!-- Powered by BMAD™ Core -->
+
+template:
+  id: story-template-v2
+  name: Story Document
+  version: 2.0
+  output:
+    format: markdown
+    # filename: docs/stories/{{epic_num}}.{{story_num}}.{{story_title_short}}.md
+    # title: "Story {{epic_num}}.{{story_num}}: {{story_title_short}}"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+agent_config:
+  editable_sections:
+    - Epic Name
+    - Status
+    - Priority
+    - Story
+    - Acceptance Criteria
+    - Change Log
+
+sections:
+
+- id: epic
+    title: Epic
+    type: numbered-list
+    prefix: Epic
+    instruction: Each Epic will be a bullet markdown and an identifier sequence starting with Epic, mô tả dưới dạng tiêu đề ngắn gọn
+    examples:
+  - "Epic 1: User Account & Onboarding"
+
+- id: story-name
+    title: Story name
+    type: numbered-list
+    prefix: Story
+    instruction: Mỗi Story được đánh số theo thức tự tăng dần bắt đầu bằng tiền tố Story, mô tả dưới dạng tiêu đề ngắn ngọn
+    examples:
+  - "Story 1.1 – Register Account"
+
+- id: status
+    title: Status
+    type: choice
+    choices: [Draft, Approved, InProgress, Review, Done]
+    instruction: Select the current status of the story
+    owner: scrum-master
+    editors: [scrum-master, dev-agent]
+
+- id: priority
+    title: Priority
+    type: choice
+    choices: [Must Have, Should Have, Could Have,  Won’t Have]
+    instruction: Priority của story tuân thủ theo rule `.claude/skills/moscow-priority/references/moscow-rule.md`
+
+- id: story
+    title: Story
+    type: template-text
+    template: |
+      **As a** {{role}},
+      **I want** {{action}},
+      **so that** {{benefit}}
+    instruction: Define the user story using the standard format with role, action, and benefit
+    elicit: true
+
+- id: acceptance-criteria
+    title: Acceptance Criteria
+    type: numbered-list
+    instruction: Copy the acceptance criteria numbered list from the epic file
+    elicit: true
+
+- id: change-log
+    title: Change Log
+    type: table
+    columns: [Date, Version, Description, Author]
+    instruction: Track changes made to this story document
+    owner: scrum-master
+    editors: [scrum-master, dev-agent, qa-agent]

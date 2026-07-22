@@ -1,0 +1,102 @@
+template:
+  id: testcase-it-fe-tmpl
+  name: TC_IT_FE_Template
+  version: 1.0
+  parent: testcase-it-e2e-tmpl
+
+output:
+  format: markdown
+  filename: "IT-{{story_id}}.md"
+  filepath: "{project-root}/test/testcase/IT/IT_FE/{{filename}}"
+  structure: |
+    # IT-FE Test Cases - {{story_id}}
+
+    **Created Date:** {{created_date}}
+    **Last Updated:** {{last_updated}}
+
+    ---
+
+    {{#each test_cases}}
+    ## {{Test Case ID}}
+
+    **Test Case ID**: {{Test Case ID}}
+
+    **Story ID**: {{Story ID}}
+
+    **Title**: {{Title}}
+
+    **Figma Frame:** {{Figma Frame}}
+
+    ### API Mock Configuration
+
+    {{API Mock Configuration}}
+
+    ### Preconditions
+    {{Preconditions}}
+
+    ### Steps
+    {{Steps}}
+
+    ### Expected Results
+    {{Expected Results}}
+
+    **Test Result:** {{Test Result}}
+
+    **BugID:** {{BugID}}
+
+    **Date Tested:** {{Date Tested}}
+
+    **Tester:** {{Tester}}
+
+    **Note:**
+    {{Note}}
+
+    ---
+
+    {{/each}}
+
+test_case_fields:
+
+- field: Test Case ID
+    type: text
+    format: "IT-FE-{NAME}-{NNN}"
+    description: "Unique test case identifier (e.g., IT-FE-REG-001)"
+
+- field: Story ID
+    type: text
+    description: "User Story ID (e.g., US-1.1, US-2.3)"
+
+- field: Title
+    type: text
+    description: "Verify integration [Component A] → [Component B] khi [action/scenario]"
+
+- field: API Mock Configuration
+    type: text
+    description: >
+      Cấu hình API mock cho frontend test. Bao gồm:
+  - Source: file spec path hoặc "Thiết kế dựa trên User Story"
+  - Endpoint: HTTP Method + URL
+  - Request: params/body nếu có
+  - Response Schema (Success + Error)
+
+- field: Figma Frame
+    type: text
+    description: "URL Figma frame tương ứng với TC này. Lấy từ screen-list.md hoặc US Spec §10. Ghi '—' nếu không có Figma."
+
+- field: Preconditions
+    type: text
+    description: "Trạng thái ban đầu màn hình, components được render, API mock được setup"
+
+- field: Steps
+    type: text
+    description: "CHỈ chứa hành động của user/system, KHÔNG chứa verification"
+
+- field: Expected Results
+    type: text
+    description: >
+      Chứa TẤT CẢ verification/kiểm tra:
+  - State được trigger → UI thay đổi
+  - API mock được gọi với params gì
+  - State mapping từ response
+  - UI render lại với state mới
+  - Components integration behavior

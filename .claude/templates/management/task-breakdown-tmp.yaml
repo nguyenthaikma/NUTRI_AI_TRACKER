@@ -1,0 +1,563 @@
+# Task Breakdown Template
+
+# Used by: task-planning skill
+
+# Output: docs/tasks/task-breakdown.md
+
+metadata:
+  name: "Task Breakdown Template"
+  version: "2.1"
+  description: "Template for generating sprint task breakdown documents with complexity-based task chains"
+  output_files:
+    - "docs/tasks/sprint-{N}/sprint-{N}-planning.md"
+    - "docs/tasks/sprint-{N}/sprint-{N}-tracking.md"
+    - "docs/tasks/sprint-{N}/us-tasks/US-X.X.md (1 file per US)"
+
+structure:
+  header:
+    title: "Task Breakdown: [Project Name] - Sprint [X]"
+    generated_date: "[Auto-generated]"
+
+  sections:
+    - name: "Sprint Summary"
+      required: true
+      fields:
+        - key: sprint
+          label: "Sprint"
+          type: number
+        - key: user_stories_count
+          label: "User Stories in Sprint"
+          type: number
+        - key: total_tasks
+          label: "Total Tasks"
+          type: number
+        - key: foundation_tasks
+          label: "Foundation Tasks"
+          type: number
+        - key: ready_to_start
+          label: "Ready to Start"
+          type: number
+
+    - name: "US Complexity Breakdown"
+      required: true
+      description: "Summary of US complexity distribution in sprint"
+      table:
+        columns:
+          - key: complexity
+            label: "Complexity"
+            values: ["Simple (S)", "Medium (M)", "Large (L)"]
+          - key: count
+            label: "Count"
+            type: number
+          - key: chain
+            label: "Chain"
+            values: ["A (Minimal)", "B (Standard)", "C (Full)", "D (API-Only)", "E (UI-Only)"]
+          - key: avg_tasks
+            label: "Avg Tasks/US"
+            type: number
+
+    - name: "Task Status Legend"
+      required: true
+      static: true
+      content: |
+        | Status | Symbol | Meaning | Next Action |
+        |--------|--------|---------|-------------|
+        | new | 🆕 | Task mới khởi tạo | Agent/Dev bắt đầu làm |
+        | blocked | 🚫 | Dependency chưa done | Chờ dependency hoàn thành |
+        | in_progress | 🔄 | Agent/Dev đang làm | Agent/Dev hoàn thành |
+        | review | 👀 | Chờ human review | Human reviewer approve/reject |
+        | done | ✔️ | Human đã approve | - |
+
+    - name: "Epic Section"
+      required: true
+      repeatable: true
+      template: |
+        ## Epic [N]: [Epic Name]
+
+        ### US-[XXX]: [User Story Title]
+        **Complexity: [S/M/L]** | **Chain: [A/B/C/D/E]**
+
+        > As a [user], I want to [action] so that [benefit]
+
+        #### Complexity Assessment
+        - Screens: [count] ([S/M/L])
+        - API endpoints: [count] ([S/M/L])
+        - Business rules: [None/Some/Many] ([S/M/L])
+        - **Result: [Simple/Medium/Large] → Chain [A/B/C/D/E]**
+
+    - name: "User Story Tasks"
+      required: true
+      repeatable: true
+      table:
+        columns:
+          - key: id
+            label: "ID"
+            format: "US-[X.X]-[TYPE]"
+          - key: task
+            label: "Task"
+          - key: type
+            label: "Type"
+            values: ["Foundation", "Spec", "Code", "Test"]
+          - key: mode
+            label: "Mode"
+            values: ["AI", "Manual"]
+            default: "AI"
+            filled_by: "AI (khi gen breakdown) hoặc PM (nếu biết trước task là manual)"
+            description: "AI = AI gen output, Human review. Manual = Human thực hiện hoàn toàn, không có AI output (VD: chạy test trên môi trường thật). Manual tasks không tính Saving % và AI Confidence."
+          - key: output
+            label: "Output"
+          - key: status
+            label: "Status"
+            values: ["new", "blocked", "in_progress", "review", "done"]
+          - key: depends_on
+            label: "Depends On"
+          - key: reviewer
+            label: "Reviewer"
+          - key: ai_est_hours
+            label: "AI Est (h) — Traditional"
+            filled_by: "AI (tự điền khi gen breakdown)"
+            description: "AI ước tính giờ nếu làm truyền thống không áp dụng AI. Dựa trên task type + US complexity. PM dùng làm reference."
+            default: "AI fills"
+          - key: est_hours
+            label: "Est (h) — Traditional"
+            filled_by: "PM (manual, sau khi gen)"
+            description: "PM ước tính giờ nếu làm truyền thống không áp dụng AI. Để trống khi gen, PM điền thủ công sau (tham khảo AI Est)."
+            default: "-"
+
+    - name: "Dependency Diagram"
+      required: true
+      format: "ascii_diagram"
+      template: |
+        ```
+        US-X.X (iterative):
+        US-X.X-SPEC ──┬──► US-X.X-API ──┬──► US-X.X-BE ──┐
+                      │                 │                 │
+                      │                 └──► US-X.X-FE ──┼──► US-X.X-E2E
+                      │                                   │
+                      └──► US-X.X-TC ────────────────────┘
+        ```
+
+    - name: "Critical Path"
+      required: true
+      description: "Longest dependency chain that determines minimum completion time"
+
+    - name: "Ready to Start Now"
+      required: true
+      description: "Tasks with no pending dependencies"
+      table:
+        columns:
+          - key: id
+            label: "ID"
+          - key: task
+            label: "Task"
+          - key: type
+            label: "Type"
+
+    - name: "US Dependency Map"
+      required: true
+      description: "User Story dependencies within sprint"
+      table:
+        columns:
+          - key: us
+            label: "US"
+          - key: priority
+            label: "Priority"
+            values: ["P0", "P1", "P2", "P3"]
+          - key: depends_on
+            label: "Depends On (US)"
+          - key: data_needed
+            label: "Data cần"
+
+    - name: "Cross-US Task Dependencies"
+      required: true
+      table:
+        columns:
+          - key: task
+            label: "Task"
+          - key: depends_on_other_us
+            label: "Depends on (other US)"
+          - key: reason
+            label: "Reason"
+
+    - name: "Complexity Change Log"
+      required: false
+      description: "Log changes to US complexity mid-sprint"
+      table:
+        columns:
+          - key: date
+            label: "Date"
+            type: date
+          - key: us
+            label: "US"
+          - key: from
+            label: "From"
+            values: ["S", "M", "L"]
+          - key: to
+            label: "To"
+            values: ["S", "M", "L"]
+          - key: reason
+            label: "Reason"
+          - key: approved_by
+            label: "Approved By"
+          - key: tasks_changed
+            label: "Tasks Changed"
+
+    - name: "Sprint Notes & Recommendations"
+      required: true
+      format: "numbered_list"
+      suggestions:
+        - "Parallel US: Which US can run in parallel"
+        - "Sequential US: Which US must wait"
+        - "Parallel Code: BE and FE parallelization"
+        - "Carry-over risk: Tasks at risk of not completing"
+        - "Foundation reuse: Reusable foundation from previous sprints"
+        - "Complexity notes: Any US that may need re-assessment"
+
+# Complexity Levels Reference
+
+complexity_levels:
+
+- level: "S"
+    label: "Simple"
+    description: "CRUD đơn giản, 1 màn hình, logic rõ ràng"
+    chain: "A"
+    tasks: ["CODE", "TEST"]
+    avg_task_count: 2
+
+- level: "M"
+    label: "Medium"
+    description: "Nhiều màn hình, business logic trung bình, có validation"
+    chain: "B"
+    tasks: ["SPEC", "API", "BE", "FE", "E2E"]
+    avg_task_count: 5
+
+- level: "L"
+    label: "Large"
+    description: "Complex logic, nhiều integration, nhiều edge cases"
+    chain: "C"
+    tasks: ["SPEC", "API", "BE", "FE", "TC", "IT", "E2E"]
+    avg_task_count: 7
+
+# Task Chains Reference
+
+task_chains:
+
+- chain: "A"
+    name: "Minimal Chain"
+    for_complexity: "S"
+    flow: "Code (BE+FE) ──► Basic Test"
+    tasks:
+  - id: "USxxx-CODE"
+        task: "Implement BE + FE"
+        output: "Code"
+  - id: "USxxx-TEST"
+        task: "Basic test coverage"
+        output: "Unit + simple E2E"
+
+- chain: "B"
+    name: "Standard Chain"
+    for_complexity: "M"
+    flow: "SPEC ──► API ──┬──► BE ──┐\n                │         ├──► E2E\n                └──► FE ──┘"
+    tasks:
+  - id: "USxxx-SPEC"
+        task: "US Specification"
+        output: "docs/spec/USxxx-spec.md"
+  - id: "USxxx-API"
+        task: "API Specification"
+        output: "docs/api/USxxx-api.md"
+  - id: "USxxx-BE"
+        task: "Backend implementation"
+        output: "src/api/*"
+  - id: "USxxx-FE"
+        task: "Frontend implementation"
+        output: "src/ui/*"
+  - id: "USxxx-E2E"
+        task: "E2E test coverage"
+        output: "tests/e2e/*"
+
+- chain: "C"
+    name: "Full Chain"
+    for_complexity: "L"
+    flow: "SPEC ──► API ──┬──► BE ──┐\n                │         ├──► IT ──┬──► E2E\n                └──► FE ──┘         │\n                      │             │\n                TC ───┴─────────────┘"
+    tasks:
+  - id: "USxxx-SPEC"
+        task: "Detailed US Specification"
+        output: "docs/spec/USxxx-spec.md"
+  - id: "USxxx-API"
+        task: "API Specification + Security"
+        output: "docs/api/USxxx-api.md"
+  - id: "USxxx-BE"
+        task: "Backend implementation"
+        output: "src/api/*"
+  - id: "USxxx-FE"
+        task: "Frontend implementation"
+        output: "src/ui/*"
+  - id: "USxxx-TC"
+        task: "Testcase design"
+        output: "docs/test/USxxx-test.md"
+  - id: "USxxx-IT"
+        task: "Integration tests"
+        output: "tests/integration/*"
+  - id: "USxxx-E2E"
+        task: "E2E test suite"
+        output: "tests/e2e/*"
+
+- chain: "D"
+    name: "API-Only Chain"
+    for_complexity: "any"
+    use_when: "Backend services, APIs without UI"
+    flow: "SPEC ──► API ──► BE ──► IT"
+
+- chain: "E"
+    name: "UI-Only Chain"
+    for_complexity: "any"
+    use_when: "UI changes, styling, frontend-only features"
+    flow: "SPEC ──► FE ──► E2E"
+
+# Optional Tasks Matrix
+
+optional_tasks_matrix:
+  columns: ["Task Type", "Simple (S)", "Medium (M)", "Large (L)"]
+  rows:
+    - task: "SPEC"
+      S: "Optional"
+      M: "Required"
+      L: "Required (Detailed)"
+    - task: "API"
+      S: "Skip"
+      M: "Required"
+      L: "Required"
+    - task: "BE"
+      S: "Required"
+      M: "Required"
+      L: "Required"
+    - task: "FE"
+      S: "Required"
+      M: "Required"
+      L: "Required"
+    - task: "TC"
+      S: "Skip"
+      M: "Optional"
+      L: "Required"
+    - task: "IT"
+      S: "Skip"
+      M: "Optional"
+      L: "Required"
+    - task: "E2E"
+      S: "Optional"
+      M: "Required"
+      L: "Required"
+
+# Task Types Reference
+
+task_types:
+
+- type: "SPEC"
+    full_name: "Specification"
+    description: "US Specification document"
+    reviewer: "BA / PO"
+    default_mode: "AI"
+
+- type: "API"
+    full_name: "API Specification"
+    description: "API contract definition"
+    reviewer: "Backend Lead"
+    default_mode: "AI"
+
+- type: "BE"
+    full_name: "Backend Implementation"
+    description: "Backend code"
+    reviewer: "Senior BE Dev"
+    default_mode: "AI"
+
+- type: "FE"
+    full_name: "Frontend Implementation"
+    description: "Frontend code"
+    reviewer: "Senior FE Dev"
+    default_mode: "AI"
+
+- type: "TC"
+    full_name: "Testcase Design"
+    description: "Test case specification (thiết kế testcase)"
+    reviewer: "QA Lead"
+    default_mode: "AI"
+
+- type: "IT"
+    full_name: "Integration Tests"
+    description: "Integration test — implementation (AI gen code) hoặc execution (Manual chạy trên staging). PM chỉ định Mode khi tạo breakdown."
+    reviewer: "QA Engineer"
+    default_mode: "AI"
+    note: "Nếu là test execution trên môi trường thật → đổi Mode = Manual"
+
+- type: "E2E"
+    full_name: "End-to-End Tests"
+    description: "E2E test — implementation (AI gen code) hoặc execution (Manual chạy trên staging). PM chỉ định Mode khi tạo breakdown."
+    reviewer: "QA Engineer"
+    default_mode: "AI"
+    note: "Nếu là test execution trên môi trường thật → đổi Mode = Manual"
+
+# Status Flow Reference
+
+status_flow:
+  valid_transitions:
+    - from: "new"
+      to: ["in_progress", "blocked"]
+    - from: "blocked"
+      to: ["new"]
+    - from: "in_progress"
+      to: ["review"]
+    - from: "review"
+      to: ["done", "in_progress"]
+    - from: "done"
+      to: []
+
+# Naming Convention
+
+naming:
+  user_story_task: "US-[X.X]-[TYPE]"
+  types:
+    standard:
+      - "SPEC"  # US Specification
+      - "API"   # API Specification
+      - "BE"    # Backend Implementation
+      - "FE"    # Frontend Implementation
+      - "TC"    # Testcase Design
+      - "IT"    # Integration Tests
+      - "E2E"   # End-to-End Tests
+    simple_chain:
+      - "CODE"  # Combined BE + FE (for Simple US)
+      - "TEST"  # Combined Unit + E2E (for Simple US)
+  examples:
+    - "US-1.1-SPEC"
+    - "US-1.1-API"
+    - "US-1.1-BE"
+    - "US-1.1-TC"
+    - "US-2.3-CODE"   # Simple chain combined code
+    - "US-2.3-TEST"   # Simple chain combined test
+
+# ============================================
+
+# DESIGN BREAKDOWN TEMPLATE
+
+# ============================================
+
+design_breakdown:
+  filename: "basic-design/basic-design-planning.md"
+  used_by: "design plan command"
+  note: "Static — 5 artifacts cố định. KHÔNG dùng sprint plan để generate."
+
+  header:
+    title: "Task Breakdown: [Project Name] — Sprint Design"
+    meta:
+      - "> Sprint Design = giai đoạn thiết kế cơ bản, thực hiện TRƯỚC Sprint 1."
+      - "> Generated: [date]"
+
+  sections:
+    - name: "Sprint Design Summary"
+      fields:
+        - key: sprint
+          label: "Sprint"
+          value: "Sprint Design"
+        - key: total_artifacts
+          label: "Total Artifacts"
+          value: "6"
+        - key: ready_to_start
+          label: "Ready to Start"
+          value: "6 (tất cả — không có internal dependency)"
+
+    - name: "Artifacts"
+      description: "Danh sách cố định 5 artifacts. PM gán Reviewer + điền Est (h) sau khi gen."
+      table:
+        columns:
+          - key: id
+            label: "ID"
+            note: "Format: DP-[TYPE]"
+          - key: artifact
+            label: "Artifact"
+          - key: type
+            label: "Type"
+            values: ["PRD", "ARCH", "DB", "US", "UIUX", "BF"]
+          - key: output_path
+            label: "Output Path"
+          - key: status
+            label: "Status"
+            values: ["📋 not started", "👀 review", "✔️ done"]
+          - key: reviewer
+            label: "Reviewer"
+            filled_by: "PM (gán khi design plan)"
+          - key: ai_est_hours
+            label: "AI Est (h) — Traditional"
+            filled_by: "AI (tự điền khi gen breakdown)"
+            description: "AI ước tính giờ nếu làm truyền thống không dùng AI. PM dùng làm reference."
+          - key: est_hours
+            label: "Est (h) — Traditional"
+            filled_by: "PM (manual, sau khi gen)"
+            description: "PM điền thực tế ước tính. Dùng để tính Saving %."
+            default: "-"
+        fixed_rows:
+          - id: "DP-PRD"
+            artifact: "Product Requirements Document"
+            type: "PRD"
+            output_path: "docs/requirements/PRD.md"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+          - id: "DP-ARCH"
+            artifact: "System Architecture Document"
+            type: "ARCH"
+            output_path: "docs/infra/system_architecture.md"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+          - id: "DP-DB"
+            artifact: "Database Schema"
+            type: "DB"
+            output_path: "docs/database/DB_doc.md"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+          - id: "DP-US"
+            artifact: "User Stories (full backlog)"
+            type: "US"
+            output_path: "docs/requirements/UserStories.md"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+          - id: "DP-UIUX"
+            artifact: "UI/UX Screen List & Wireframes"
+            type: "UIUX"
+            output_path: "docs/spec/screen/"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+          - id: "DP-BF"
+            artifact: "Business Flow"
+            type: "BF"
+            output_path: "docs/requirements/business_flow.md"
+            status: "📋 not started"
+            reviewer: "(PM gán)"
+
+    - name: "Dependency Diagram"
+      note: "Basic Design artifacts KHÔNG phụ thuộc lẫn nhau — chạy song song"
+      content: |
+        ```
+        DP-PRD   ─┐
+        DP-ARCH  ─┤
+        DP-DB    ─┼──► All approved ──► Sprint 1
+        DP-US    ─┤
+        DP-UIUX  ─┤
+        DP-BF    ─┘
+        ```
+
+    - name: "Ready to Start Now"
+      note: "Tất cả 6 artifacts ready ngay — không có internal dependency"
+      content: "DP-PRD, DP-ARCH, DP-DB, DP-US, DP-UIUX, DP-BF"
+
+# Status Flow Reference — Design Breakdown
+
+design_status_flow:
+  note: "Basic Design không có in_progress (transient) — chỉ 3 stable states"
+  valid_transitions:
+    - from: "📋 not started"
+      to: ["👀 review"]
+      trigger: "AI execute xong → submit review"
+    - from: "👀 review"
+      to: ["✔️ done", "📋 not started"]
+      trigger: "Human approve / reject"
+    - from: "✔️ done"
+      to: []

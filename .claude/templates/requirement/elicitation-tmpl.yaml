@@ -1,0 +1,127 @@
+# Elicitation Session Template
+
+# Used by skill: elicitation
+
+template:
+  id: elicitation-session-v1
+  name: Elicitation Session Log
+  version: 1.0
+  output:
+    format: markdown
+    file: docs/requirements/elicitation-log.md
+    mode: append  # Always append, never overwrite
+
+workflow:
+  mode: interactive
+  session_modes:
+    - basic    # For PRD/UserStories phase
+    - detail   # For US Spec/API Spec phase
+
+sections:
+
+- id: session-header
+    title: Session Header
+    type: metadata
+    fields:
+  - date: "YYYY-MM-DD"
+  - mode: "Basic | Detail"
+  - scope: "Project name / Epic name / US-X.Y"
+  - trigger: "Why this session was initiated"
+    instruction: |
+      Generate a horizontal rule (---) before each session to separate it from previous sessions.
+      Format: ## Elicitation Session — {scope} ({mode} Mode)
+
+- id: context-summary
+    title: Context tại thời điểm session
+    type: free-text
+    instruction: |
+      Tóm tắt ngắn gọn (3-5 bullet points) những gì đã được document trước session:
+  - PRD version và trạng thái
+  - User Stories đã có liên quan
+  - Assumptions đang được áp dụng
+      Nếu chưa có tài liệu nào → ghi "Dự án mới, chưa có tài liệu trước đó"
+
+- id: elicitation-qa
+    title: Q&A Log
+    type: table
+    columns:
+  - "#": sequence number
+  - "Câu hỏi": the question asked
+  - "Câu trả lời": the answer received
+  - "Loại": Decision | Assumption | Open Item
+  - "Ghi chú": additional context or clarification needed
+    instruction: |
+      Ghi lại TẤT CẢ câu hỏi và câu trả lời theo thứ tự.
+  - Decision: User đã confirm rõ ràng
+  - Assumption: User không chắc chắn, tạm thời giả định
+  - Open Item: Chưa có câu trả lời, cần follow-up
+
+- id: requirements-found
+    title: Requirements phát hiện
+    type: structured-list
+    subsections:
+  - id: functional
+        title: "Functional Requirements (FR) mới"
+        instruction: List các FR mới phát hiện — không có trong PRD/US hiện tại
+        format: "- **FR-[scope]-[seq]**: [Mô tả requirement]"
+
+  - id: business-rules
+        title: "Business Rules (BR) mới"
+        instruction: List các BR mới — điều kiện, ngưỡng, validation rules
+        format: "- **BR-[scope]-[seq]**: [Mô tả rule]"
+
+  - id: non-functional
+        title: "Non-Functional Requirements (NFR) mới"
+        instruction: List NFRs về performance, security, UX, compliance nếu phát hiện
+        format: "- **NFR-[seq]**: [Mô tả requirement]"
+
+    instruction: |
+      Chỉ list requirements THỰC SỰ MỚI — chưa được capture trong tài liệu hiện có.
+      Nếu không có requirements mới trong nhóm nào → ghi "Không có" để tránh bỏ sót.
+
+- id: impact-analysis
+    title: Impact Analysis
+    type: conditional
+    conditions:
+      basic-mode:
+        title: "PRD sections cần update"
+        instruction: |
+          Liệt kê sections trong PRD.md cần được tạo hoặc cập nhật, kèm nội dung gợi ý:
+          - Section [tên]: [Cần thêm/sửa gì và tại sao]
+        format: |
+          | PRD Section | Hành động | Nội dung gợi ý |
+          |-------------|-----------|----------------|
+          | [Section]   | Tạo mới / Cập nhật | [Gợi ý nội dung] |
+
+      detail-mode:
+        title: "User Stories / ACs bị ảnh hưởng"
+        instruction: |
+          Liệt kê US IDs và ACs cụ thể cần được thêm hoặc sửa:
+        format: |
+          | US ID | Hành động | Chi tiết |
+          |-------|-----------|---------|
+          | US-X.Y | Thêm AC / Sửa AC / Tách story | [Mô tả thay đổi] |
+
+- id: open-items
+    title: Open Items
+    type: table
+    columns:
+  - "#": sequence number
+  - "Câu hỏi chưa trả lời": the unresolved question
+  - "Owner": who should answer (User / BA / Dev / Stakeholder)
+  - "Priority": Critical | High | Medium
+  - "Deadline": target resolution date if known
+    instruction: |
+      List TẤT CẢ câu hỏi không nhận được câu trả lời đủ rõ trong session này.
+      Nếu không có open items → ghi "Không có open items".
+
+- id: next-steps
+    title: Next Steps
+    type: numbered-list
+    instruction: |
+      Đề xuất hành động cụ thể sau session, ưu tiên theo impact:
+      1. [Action] — [Owner] — [Timeline nếu biết]
+      Ví dụ:
+  - Basic mode: "Cập nhật PRD Section 3 — BA — Ngay sau session"
+  - Detail mode: "Thêm AC cho US-8.4 — BA — Trước sprint planning"
+  - Chung: "Schedule follow-up session để giải quyết open items"

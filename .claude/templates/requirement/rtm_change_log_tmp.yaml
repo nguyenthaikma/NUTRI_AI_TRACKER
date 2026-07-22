@@ -1,0 +1,130 @@
+template:
+  id: change-log-template-v2
+  name: RTM Change Log
+  version: 1.0
+
+  description: >
+    Template for generating RTM Change Log.
+    Used to track semantic changes in requirements
+    and traceability mappings that may impact scope,
+    implementation, or impact analysis.
+
+  output:
+    format: markdown
+    filename: docs/trace-req/change-log.md
+    title: "{{project_name}} – RTM Change Log"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+  rules:
+    - Only semantic changes must be logged
+    - Cosmetic or formatting changes are excluded
+    - Every change must reference at least one ReqID
+    - Impact scope must be explicitly stated
+
+sections:
+
+- id: change-log-table
+    title: Change History
+    type: table
+    instruction: >
+      Bảng ghi nhận các thay đổi có ảnh hưởng đến Requirement Traceability,
+      dùng để phân tích impact, kiểm soát scope và hỗ trợ AI reasoning.
+
+    columns:
+  - Change ID
+  - Date
+  - Change Type
+  - ReqID(s)
+  - Description
+  - Impact Scope
+  - Action Required
+  - Owner
+  - Status
+
+    column_definitions:
+      Change ID:
+        description: >
+          Unique identifier of the change request or RTM modification.
+        format: "CR-<number>"
+        example: "CR-012"
+        required: true
+
+      Date:
+        description: >
+          Date when the change was proposed or approved.
+        format: "YYYY-MM-DD"
+        example: "2026-02-01"
+
+      Change Type:
+        description: >
+          Classification of the change.
+          Used by AI to determine impact patterns.
+        allowed_values:
+          - Add Story
+          - Remove Story
+          - Update AC
+          - Update Mapping
+          - Refactor Trace
+        example: "Update AC"
+
+      ReqID(s):
+        description: >
+          Requirement or User Story identifiers impacted by this change.
+          Multiple values may be separated by commas.
+        format: "US-<epic>.<story>"
+        example: "US-3.2, US-3.3"
+
+      Description:
+        description: >
+          Short and neutral description of what changed.
+          Should not include implementation details.
+        example: "Add example sentence to vocabulary search criteria"
+
+      Impact Scope:
+        description: >
+          Logical layers affected by this change.
+          Used for impact analysis and effort estimation.
+        allowed_values:
+          - UI
+          - API
+          - Service #thay đổi ảnh hưởng đến tầng xử lý nghiệp vụ không ảnh hưởng trực tiếp đến UI, API, DB. Phân biệt với API -> API logic bên trong đổi mà ko ảnh hưởng đến cấu trúc API -> Service
+          - DB
+          - Test
+          - Cross-cutting #thay đổi không thuộc riêng module hay layer nào mà ảnh hưởng toàn bộ hệ thống
+        example: "API, DB, Test"
+
+      Action Required:
+        description: >
+          Follow-up actions required after this change.
+        example: "Update Trace Index, Add test cases"
+
+      Owner:
+        description: >
+          Role or person responsible for the change decision.
+        example: "BA"
+
+      Status:
+        description: >
+          Current state of the change.
+        allowed_values:
+          - Proposed
+          - Approved
+          - Implemented
+          - Rejected
+        example: "Approved"
+
+    semantics:
+      purpose: change-tracking
+      ai_usage:
+        - impact_analysis
+        - effort_estimation
+        - scope_control
+      trace_relation:
+        source: Change
+        targets:
+          - Requirement
+          - Trace Index
+          - Code

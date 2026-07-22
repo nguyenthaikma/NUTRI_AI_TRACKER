@@ -1,0 +1,203 @@
+template:
+  id: us-spec-template-v1
+  name: User Story Specification
+  version: 1.0
+
+  output:
+    format: markdown
+    filename: docs/spec/US-spec/{{story_id}}_spec.md
+    title: "{{story_id}} - {{story_title}} Specification"
+
+workflow:
+  mode: interactive
+  elicitation: advanced-elicitation
+
+sections:
+
+# =========================================================
+
+# 1. OVERVIEW
+
+# =========================================================
+
+- id: overview
+  title: Overview
+  type: text
+  instruction: |
+    Mô tả ngắn gọn mục tiêu nghiệp vụ của user story.
+    Trả lời: Ai? Muốn gì? Tại sao?
+
+# =========================================================
+
+# 2. BUSINESS RULES
+
+# =========================================================
+
+- id: business-rules
+  title: Business Rules
+  type: list
+  instruction: |
+    Liệt kê các business rule ảnh hưởng đến logic hệ thống.
+  prefix: BR
+
+# =========================================================
+
+# 3. ACTOR & PARTICIPANT
+
+# =========================================================
+
+- id: actors-participants
+  title: Actor & Participant
+  instruction: Phân loại rõ external actor và internal component
+
+  section:
+
+  - id: actors
+      title: Actors
+      type: table
+      columns:
+    - Name
+    - Type        # Primary / External
+    - Description
+
+  - id: participants
+      title: Participants
+      type: table
+      columns:
+    - Name
+    - Layer       # boundary / control / service / database
+    - Responsibility: Trách nhiệm / vai trò xử lý chính của component đó trong User Story này
+
+# =========================================================
+
+# 4. PRECONDITIONS
+
+# =========================================================
+
+- id: preconditions
+  title: Preconditions
+  type: list
+  instruction: Điều kiện cần có trước khi flow bắt đầu
+
+# =========================================================
+
+# 5. MAIN FLOW
+
+# =========================================================
+
+- id: main-flow
+  title: Main Flow (Happy Path)
+  type: ordered-list
+  instruction: mô tả Chuỗi bước xử lý “lý tưởng” khi mọi thứ đều hợp lệ, không lỗi, không nhánh rẽ. Chỉ mô tả về mặt người dùng, không mô tả chi tiết sâu về hệ thống đi như thế nào
+
+# =========================================================
+
+# 6. ERROR PATHS
+
+# =========================================================
+
+- id: error-paths
+  title: Error Paths
+  type: table
+  instruction: Các nhánh lỗi / ngoại lệ ở mức Flow/behavior
+  columns:
+  - Condition: Mô tả ngắn gọn điều kiện xảy ra lỗi
+  - ErrorID: link reference mỗi mã lỗi đến vị trí tài liệu error message list tương ứng
+  - Description: Mô tả error nhưng không show nội dung message lỗi cụ thể
+
+# =========================================================
+
+# 7. SEQUENCE DIAGRAM
+
+# =========================================================
+
+- id: sequence
+  title: Sequence Diagram
+  type: code
+  language: mermaid
+  optional: true
+  instruction: |
+    Vẽ khi User Story có nhiều component hoặc API phức tạp.
+    Sử dụng Mermaid sequenceDiagram syntax.
+    Mô tả chi tiết các Actor và participants tương tác với nhau như thế nào trong trường hợp happy path và error path
+    Với mục form nhập dữ liệu, không cần list sample các mục nhập, chỉ cần mô tả “Nhập hợp lệ các mục nhập”
+
+# =========================================================
+
+# 8. TECHNICAL IMPLEMENTATION
+
+# =========================================================
+
+- id: technical
+  title: Technical Implementation Notes
+
+  section:
+
+  - id: api-endpoints
+      title: API Endpoint
+      type: table
+      instruction: |
+        Reference index — KHÔNG mô tả request/response API (đó là api-spec). Chỉ hiển thị 3 cột để BA/QA biết US này cần API nào.
+        Name phải là markdown link tới file api-spec (ví dụ: [CFG-001 Anchor Day List](../../api/api-anchor-day-list.md)).
+        Nếu api-spec chưa tồn tại → ghi tên API + _(chưa có api-spec)_.
+      columns:
+    - Name: Markdown link tới file api-spec
+    - Method
+    - Path
+
+  - id: item-mapping
+      title: Item Detail Mapping
+      type: table
+      optional: true
+      instruction: |
+        Mapping chi tiết từng field/item trên màn hình với API và DB.
+        Screen Field lấy từ Figma design (Step 1b — label text, input names, column headers).
+        Nếu không có Figma → lấy từ screen-list.md + elicitation.
+        Chỉ liệt kê các field có bind data (bỏ qua button labels, static text, decorative elements).
+      columns:
+    - No: đánh số tăng dần **xuyên suốt toàn bộ phần Item Mapping** — không reset về 1 khi tách sub-table (Header panel, Check-in block, v.v.)
+    - Screen name: tên màn hình theo cột Screen Name trong docs/spec/screen/screen-list.md
+    - Screen Field: tên field/label lấy từ Figma design hoặc screen-list.md
+    - API Path
+    - API Field
+    - DB Table
+    - DB Column
+    - Notes: mô tả bổ sung cho item
+
+# =========================================================
+
+# 9. VALIDATION RULES
+
+# =========================================================
+
+- id: validation
+  title: Validation Rules
+  instruction: High-level constraints (required/optional, format pattern, value range). Chi tiết validation logic → api-spec §2.4.
+  type: table
+  columns:
+  - Field
+  - Rule
+  - Error Code
+
+# =========================================================
+
+# 10. UI RULES
+
+# =========================================================
+
+- id: ui-rules
+  title: UI Rules
+  type: list
+  instruction: Hành vi hiển thị / UX constraint
+
+# =========================================================
+
+# 11. ACCEPTANCE CRITERIA (BDD)
+
+# =========================================================
+
+- id: acceptance-criteria
+  title: Acceptance Criteria (BDD)
+  type: bdd
+  instruction: |
+    Viết theo Given – When – Then format

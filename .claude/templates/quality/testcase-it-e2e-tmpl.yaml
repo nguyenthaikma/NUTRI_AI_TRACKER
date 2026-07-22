@@ -1,0 +1,120 @@
+template:
+  id: testcase-it-e2e-tmpl
+  name: TC_E2E_IT_Template
+  version: 1.0
+  source: TC_E2E_IT_Template.xlsx
+
+output:
+  format: markdown
+  filename: "IT_{{story_id}}_{{test_suite_name}}.md"
+  filepath: "{project-root}/spec/epic-{{epic_number}}/{{filename}}"
+  structure: |
+    # Integration Test Cases - {{test_suite_name}}
+
+    **Story ID:** {{story_id}}
+    **Created Date:** {{created_date}}
+    **Last Updated:** {{last_updated}}
+
+    ---
+
+    {{#each test_cases}}
+    ## Test Case {{No.}}
+
+    **Title:** {{Title}}
+
+    ### Preconditions
+
+    {{Preconditions}}
+
+    ### Steps
+
+    {{Steps}}
+
+    ### Expected Results
+
+    {{Expected Results}}
+
+    **Test Result:** {{Test Result}}
+
+    **BugID:** {{BugID}}
+
+    **Date Tested:** {{Date Tested}}
+
+    **Tester:** {{Tester}}
+
+    **Note:**
+    {{Note}}
+
+    ---
+
+    {{/each}}
+
+test_case_fields:
+
+- field: No.
+    type: number
+    description: Test case number
+
+- field: Title
+    type: text
+    description: Test case title
+
+- field: Preconditions
+    type: text
+    description: Preconditions for the test case
+
+- field: Steps
+    type: text
+    description: Test steps
+
+- field: Expected Results
+    type: text
+    description: Expected result
+
+- field: Test Result
+    type: choice
+    choices:
+  - PASSED
+  - FAILED
+  - BLOCKED
+  - N/A
+  - BUG FIXED
+  - Bug OK
+    description: Test execution result
+
+- field: BugID
+    type: text
+    description: Bug ID if test failed
+
+- field: Date Tested
+    type: date
+    description: Date when test was executed
+
+- field: Tester
+    type: text
+    description: Tester name
+
+- field: Note
+    type: text
+    description: Additional notes
+
+data_reference:
+  qc_members:
+    - Sy Nguyen Q. VN.Hanoi
+
+  status:
+    - Passed
+    - Failed
+    - Blocked
+    - N/A
+    - Bug OK
+    - Bug Fixed
+
+  priority:
+    - High
+    - Medium
+    - Low
+
+  type:
+    - UI
+    - Function

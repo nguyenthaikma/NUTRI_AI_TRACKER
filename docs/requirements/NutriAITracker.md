@@ -180,4 +180,4 @@ MVP chỉ có một actor. Không có vai trò admin, huấn luyện viên, hay 
 
 | Ngày       | Thay đổi                                                                                                                                            |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-07-22 | Cập nhật sau elicitation session (Basic): thêm Problem/Vision, Target Users, Actors, Success Metrics, Scope, i18n, Privacy, NFR; bỏ "Offline-First"; chốt backend ExpressJS; thêm quản lý bữa ăn (xem danh sách/chi tiết) và model `UserProfile`. |
+| 2026-07-23 | Cập nhật sau elicitation session (Basic): thêm Problem/Vision, Target Users, Actors, Success Metrics, Scope, i18n, Privacy, NFR; bỏ "Offline-First"; chốt backend ExpressJS; thêm quản lý bữa ăn (xem danh sách/chi tiết) và model `UserProfile`. |

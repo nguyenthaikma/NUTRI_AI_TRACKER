@@ -4,13 +4,13 @@
 
 ---
 
-## Elicitation Session — NutriAITracker (MVP) (Basic Mode)
+## Elicitation Session — NutriAITracker (MVP) (Basic Mode) — 2026-07-23
 
 ### Session Header
 
 | Field   | Value                                                              |
 | ------- | ------------------------------------------------------------------ |
-| Date    | 2026-07-22                                                         |
+| Date    | 2026-07-23                                                         |
 | Mode    | Basic                                                              |
 | Scope   | Toàn bộ dự án (MVP)                                                |
 | Trigger | Làm rõ vision, người dùng, phạm vi và ràng buộc để hoàn thiện PRD |

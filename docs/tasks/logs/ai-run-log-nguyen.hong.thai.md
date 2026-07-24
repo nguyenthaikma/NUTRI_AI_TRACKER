@@ -19,3 +19,9 @@
 | 2026-07-24 23:11 | `/sync-est design` |
 | 2026-07-24 23:12 | `/sync-est design` |
 | 2026-07-24 23:14 | `/backlog` |
+| 2026-07-24 23:27 | `/sprint-plan` |
+| 2026-07-24 23:29 | `/sprint-plan` |
+| 2026-07-24 23:34 | `/sprint-plan` |
+| 2026-07-25 00:24 | `/figma-spec US-1.1` |
+| 2026-07-25 00:51 | `/approve US-1.1-SPEC US-1.2-SPEC US-1.3-SPEC US-6.1-SPEC US-6.2-SPEC` |
+| 2026-07-25 00:56 | `/approve US-1.1-SPEC US-1.2-SPEC US-1.3-SPEC US-6.1-SPEC US-6.2-SPEC` |

@@ -2,13 +2,13 @@
 
 > Tracking công số thiết kế cơ bản (project-level artifacts): PRD, Architecture, DB Schema, User Stories, UI/UX, Business Flow.
 > Khác với sprint tasks (per US) — các artifact này là nền tảng cho toàn bộ dự án.
-> **Updated**: 2026-07-23
+> **Updated**: 2026-07-24
 
 ## Artifacts Status
 
 | ID | Artifact | Type | Status | Reviewer | AI Confidence % | Review Result | Started | Completed | Notes |
 | ------- | ----------------------------------- | ----- | ----------------- | ----------- | ------------------ | ---------------- | --------- | ----------- | ----- |
-| DP-PRD | Product Requirements Document | PRD | 📋 not started | PO / PM | - | - | - | - | - |
+| DP-PRD | Product Requirements Document | PRD | ✅ done | PO / PM | 80% | pass_first | 2026-07-24 | 2026-07-24 | v1.1 sau khi user chốt decisions; Output: reviews/DP-PRD-output.md |
 | DP-ARCH | System Architecture Document | ARCH | 📋 not started | Architect | - | - | - | - | - |
 | DP-DB | Database Schema | DB | 📋 not started | Architect | - | - | - | - | - |
 | DP-US | User Stories (full backlog) | US | 📋 not started | BA / PO | - | - | - | - | - |
@@ -21,7 +21,7 @@
 
 | ID | Artifact | Type | Est (h) - Traditional | Actual (h) - With AI | Saving % | Notes |
 | - | - | - | - | - | - | - |
-| DP-PRD | Product Requirements Document | PRD | - | - | - | - |
+| DP-PRD | Product Requirements Document | PRD | 16 | 1 | 93.75% | AI est 16h; actual 1h với AI |
 | DP-ARCH | System Architecture Document | ARCH | - | - | - | - |
 | DP-DB | Database Schema | DB | - | - | - | - |
 | DP-US | User Stories (full backlog) | US | - | - | - | - |
@@ -33,19 +33,19 @@
 | Metric | Value |
 | -------------------------------- | ------- |
 | Total artifacts | 6 |
-| Artifacts with data | 0 |
-| Total Est (h) — Traditional | - |
-| Total Actual (h) — With AI | - |
-| **Total Saving %** | **-** |
-| Avg AI Confidence % | - |
-| Pass Rate % | - |
-| Calibration Gap | - |
+| Artifacts with data | 1 |
+| Total Est (h) — Traditional | 16 |
+| Total Actual (h) — With AI | 1 |
+| **Total Saving %** | **93.75%** |
+| Avg AI Confidence % | 80% |
+| Pass Rate % | 100% |
+| Calibration Gap | +20% (under-confident) |
 
 ## AI Confidence Accuracy
 
 | ID | Artifact | AI Confidence % | Review Result | Accurate? |
 | - | - | - | - | - |
-| DP-PRD | Product Requirements Document | - | - | - |
+| DP-PRD | Product Requirements Document | 80% | pass_first | Yes |
 | DP-ARCH | System Architecture Document | - | - | - |
 | DP-DB | Database Schema | - | - | - |
 | DP-US | User Stories (full backlog) | - | - | - |

@@ -17,12 +17,12 @@
 
 | ID | Artifact | Type | Output Path | Status | Reviewer | AI Est (h) - Traditional | Est (h) - Traditional |
 | - | - | - | - | - | - | - | - |
-| DP-PRD | Product Requirements Document | PRD | `docs/requirements/PRD.md` | 📋 not started | PO / PM | 16h | - |
-| DP-ARCH | System Architecture Document | ARCH | `docs/infra/system_architecture.md` | 📋 not started | Architect | 20h | - |
-| DP-DB | Database Schema | DB | `docs/database/DB_doc.md` | 📋 not started | Architect | 8h | - |
-| DP-US | User Stories (full backlog) | US | `docs/requirements/UserStories.md` | 📋 not started | BA / PO | 24h | - |
-| DP-UIUX | UI/UX Screen List & Wireframes | UIUX | `docs/spec/screen/` | 📋 not started | BA / UX | 16h | - |
-| DP-BF | Business Flow | BF | `docs/requirements/business_flow.md` | 📋 not started | BA / PO | 12h | - |
+| DP-PRD | Product Requirements Document | PRD | `docs/requirements/PRD.md` | 📋 not started | PO / PM | 16h | 16h |
+| DP-ARCH | System Architecture Document | ARCH | `docs/infra/system_architecture.md` | 📋 not started | Architect | 20h | 24h |
+| DP-DB | Database Schema | DB | `docs/database/DB_doc.md` | 📋 not started | Architect | 8h | 8h |
+| DP-US | User Stories (full backlog) | US | `docs/requirements/UserStories.md` | 📋 not started | BA / PO | 24h | 16h |
+| DP-UIUX | UI/UX Screen List & Wireframes | UIUX | `docs/spec/screen/` | 📋 not started | BA / UX | 16h | 16h |
+| DP-BF | Business Flow | BF | `docs/requirements/business_flow.md` | 📋 not started | BA / PO | 12h | 12h |
 
 ### Ghi chú ước tính (AI Est)
 

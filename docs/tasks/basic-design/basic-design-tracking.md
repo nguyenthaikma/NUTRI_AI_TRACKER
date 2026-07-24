@@ -9,9 +9,9 @@
 | ID | Artifact | Type | Status | Reviewer | AI Confidence % | Review Result | Started | Completed | Notes |
 | ------- | ----------------------------------- | ----- | ----------------- | ----------- | ------------------ | ---------------- | --------- | ----------- | ----- |
 | DP-PRD | Product Requirements Document | PRD | ✅ done | PO / PM | 80% | pass_first | 2026-07-24 | 2026-07-24 | v1.1 sau khi user chốt decisions; Output: reviews/DP-PRD-output.md |
-| DP-ARCH | System Architecture Document | ARCH | 📋 not started | Architect | - | - | - | - | - |
+| DP-ARCH | System Architecture Document | ARCH | 👀 review | Architect | 80% | - | 2026-07-24 | - | SAD v1.0, RN/Expo client-only; Output: reviews/DP-ARCH-output.md |
 | DP-DB | Database Schema | DB | 📋 not started | Architect | - | - | - | - | - |
-| DP-US | User Stories (full backlog) | US | 📋 not started | BA / PO | - | - | - | - | - |
+| DP-US | User Stories (full backlog) | US | 👀 review | BA / PO | 82% | - | 2026-07-24 | - | 6 Epics, 11 US, FR1–FR10 covered; Output: reviews/DP-US-output.md |
 | DP-UIUX | UI/UX Screen List & Wireframes | UIUX | 📋 not started | BA / UX | - | - | - | - | - |
 | DP-BF | Business Flow | BF | 📋 not started | BA / PO | - | - | - | - | - |
 

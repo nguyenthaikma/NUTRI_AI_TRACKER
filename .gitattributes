@@ -1,0 +1,6 @@
+# Ensure shell scripts always use LF, even when checked out on Windows
+# (prevents "bad interpreter: /bin/bash^M" errors under Git Bash).
+*.sh text eol=lf
+
+# Normalize text files to LF in the repo
+* text=auto

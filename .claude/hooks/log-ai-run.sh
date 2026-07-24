@@ -32,13 +32,32 @@ TRANSCRIPT_PATH=${TRANSCRIPT_PATH//\\\\//}
 [ -z "$TRANSCRIPT_PATH" ] && exit 0
 [ ! -f "$TRANSCRIPT_PATH" ] && exit 0
 
-# Slash command trong transcript được lưu dạng: <command-name>/elicitation</command-name>
-# Lấy command cuối cùng trong session.
-COMMAND=$(grep -o '<command-name>/[^<]*</command-name>' "$TRANSCRIPT_PATH" \
-  | tail -1 \
-  | sed 's|<command-name>||; s|</command-name>||')
+# Lệnh trong session đến từ 2 nguồn:
+#   1) Slash command thật do user gõ — nằm ở ĐẦU 1 field text/content của user message
+#      (command-name đứng ngay sau field opening quote). Ràng buộc "đầu field" này để tránh
+#      bắt nhầm chuỗi command-name bị lẫn vào nội dung file được hiển thị trong session.
+#   2) Command chạy qua Skill tool — object tool_use có name = Skill, kèm skill + args.
+# (Cố ý KHÔNG viết literal pattern khớp được trong comment này, để nếu script bị hiển thị
+#  trong 1 session thì chính nó không tự match vào log.)
+#
+# Mỗi match được gắn kèm line number; lệnh "cuối cùng" = line number lớn nhất.
 
-# Không tìm thấy slash command thì thoát
+# Nguồn 1 — slash command thật (đầu field) -> "line:/command"
+NATIVE=$(grep -n -o -E '"(text|content)":"<command-name>/[^<]*</command-name>' "$TRANSCRIPT_PATH" \
+  | sed -E 's|^([0-9]+):.*<command-name>(/[^<]*)</command-name>|\1:\2|')
+
+# Nguồn 2 — Skill tool invocation -> "line:/skill args"
+SKILL=$(grep -n -o -E '"name":"Skill","input":\{[^}]*\}' "$TRANSCRIPT_PATH" \
+  | sed -E 's|^([0-9]+):.*"skill":"([^"]*)"(,"args":"([^"]*)")?.*|\1:/\2 \4|')
+
+# Gộp 2 nguồn, sort theo line number, lấy dòng cuối (mới nhất), bỏ prefix line number + trim
+COMMAND=$(printf '%s\n%s\n' "$NATIVE" "$SKILL" \
+  | grep -E '^[0-9]+:' \
+  | sort -t: -k1,1n \
+  | tail -1 \
+  | sed -E 's|^[0-9]+:||; s| +$||')
+
+# Không tìm thấy command nào thì thoát
 [ -z "$COMMAND" ] && exit 0
 
 DATE=$(date '+%Y-%m-%d %H:%M')

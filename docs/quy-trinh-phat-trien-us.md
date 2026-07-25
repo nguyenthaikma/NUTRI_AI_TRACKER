@@ -630,6 +630,8 @@ setup                # invoke skill trực tiếp (không có command riêng)
 - **AI làm:** Scaffold FastAPI (uv + pyproject) + React/Vite + Docker + base models, config, logging, exception handling, test setup
 - **Output:** Khung `backend/` + `frontend/` + `docker-compose.yml`
 
+> ⚠️ **Lỗ hổng đã biết — dự án dùng stack lệch khỏi mặc định (React Native/Expo, client-only MVP)**: Skill `setup` ở trên giả định FastAPI + React/Vite (web) — **không dùng được** cho NutriAITracker (xem `docs/infra/system-architecture.md` §10.1, `docs/requirements/PRD.md` §10). Chưa có skill/command chính thức nào thay thế cho việc bootstrap project React Native/Expo. Cho tới khi có skill riêng, Bootstrap Codebase cho dự án dạng RN/Expo cần thực hiện **thủ công** theo tech stack đã chốt ở `system-architecture.md` §4 (Expo Router, `expo-sqlite`, `expo-file-system`, `expo-image-picker`, `expo-image-manipulator`, `expo-av`), và nên làm **trước Giai đoạn I** giống flow chuẩn — không đợi tới giữa Giai đoạn II như đã xảy ra ở Sprint 1 (xem task `FOUND-RN-SETUP` trong `docs/tasks/sprint-1/sprint-1-planning.md`, thêm muộn vì lúc Giai đoạn I chỉ cần docs, chưa cần code).
+
 ```bash
 aws-infra            # tùy chọn — nếu cần hạ tầng cloud
 ```

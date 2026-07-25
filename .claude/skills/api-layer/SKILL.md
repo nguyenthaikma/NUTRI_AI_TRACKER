@@ -1,9 +1,11 @@
 ---
 name: api-layer
-description: Implement a complete layered API feature (Entity -> Schemas -> Repository -> Service -> Router) following FastAPI + SQLAlchemy async conventions. Use when building new API endpoints or features.
+description: Implement a complete layered API feature (Prisma Model -> Zod Schemas -> Service -> Controller -> Route) following ExpressJS + Prisma conventions. Use when building new API endpoints or features.
 ---
 
 # api-layer
+
+> Backend ExpressJS là Phase 4 (post-MVP, deferred) — xem `docs/requirements/PRD.md` §7.2/§7.4, `docs/infra/system-architecture.md` ADR-002. Skill này chuẩn bị convention TRƯỚC cho Phase 4.
 
 ## Reference Files
 
@@ -13,394 +15,290 @@ Read these before executing the workflow:
 - `.claude/rules/content-conventions.md`
 - `.claude/rules/security.md` (auto-loaded)
 - `.claude/rules/markdownlint-output.md` — output quality: mọi file `.md` do skill sinh/sửa phải pass markdownlint
-- `.claude/skills/setup/references/backend-project-structure.md`
 
 ### Skill-Specific References (code patterns & examples)
 
-- `.claude/skills/api-layer/references/layered-architecture-patterns.md` — Entity, Schema, Repository, Service, Router patterns
+- `.claude/skills/api-layer/references/layered-architecture-patterns.md` — Prisma Model, Zod Schema, Service, Controller, Route patterns
 - `.claude/skills/api-layer/references/error-handling-patterns.md` — AppError, status codes, anti-patterns
-- `.claude/skills/api-layer/references/pydantic-schema-patterns.md` — Pydantic V2, validation, enum handling
+- `.claude/skills/api-layer/references/zod-schema-patterns.md` — Zod validation, enum handling, nullable/optional
 
 ## 1. Overview
 
-Implement a complete backend feature across all architectural layers in order: Entity → Schemas → Repository → Service → Router. Each layer has a clear responsibility.
+Implement một feature backend hoàn chỉnh qua tất cả layer, theo thứ tự: Prisma Model → Zod Schemas → Service → Controller → Route. Mỗi layer có trách nhiệm rõ ràng. KHÔNG có Repository layer riêng — Service gọi Prisma Client trực tiếp (xem `backend-tech-stack.md` §2 cho lý do).
 
 ## 2. Usage
 
-**From `execute`** (task type API): Input = Feature description + API spec from `docs/api/`
+**From `execute`** (task type API): Input = Feature description + API spec từ `docs/api/`
 
 **Standalone**: `/api-layer {feature_name}`
 
 ## 3. Tools
 
-| Tool                                | Purpose                                                         |
-| ----------------------------------- | --------------------------------------------------------------- |
-| `Read`                              | Read API spec, US spec, DB schema, existing code                |
-| `Write`                             | Create new layer files (entity, schemas, repo, service, router) |
-| `Edit`                              | Update existing files (add imports, register routes)            |
-| `Glob`                              | Check existing files to avoid duplication                       |
-| `Bash`                              | Run migrations, tests                                           |
-| `mcp__context7__resolve-library-id` | Resolve library name → context7 ID                              |
-| `mcp__context7__query-docs`         | Fetch up-to-date library docs before coding                     |
+| Tool | Purpose |
+| --- | --- |
+| `Read` | Read API spec, US spec, DB schema, existing code |
+| `Write` | Create new layer files (schema, service, controller, route) |
+| `Edit` | Update existing files (register route, update `schema.prisma`) |
+| `Glob` | Check existing files to avoid duplication |
+| `Bash` | Run migrations, lint, type-check |
+| `mcp__context7__resolve-library-id` | Resolve library name → context7 ID |
+| `mcp__context7__query-docs` | Fetch up-to-date library docs before coding |
 
 ## 4. Workflow
 
-Execute these layers **strictly in this order** — each layer depends on the previous one.
+Execute các layer **strictly theo thứ tự này** — mỗi layer phụ thuộc layer trước đó.
 
 ### Phase 0 — Fetch Library Docs (Context7)
 
-Before coding, fetch docs for libraries/topics directly used in this feature. Only fetch for libraries directly used — skip if the feature uses no special APIs.
+Trước khi code, fetch docs cho library/topic dùng trực tiếp trong feature này. Chỉ fetch cho library thực sự dùng — bỏ qua nếu feature không dùng API đặc biệt nào.
 
-- **FastAPI**: routing, dependencies, status codes, file upload, form data
-- **SQLAlchemy async**: session, relationships, query patterns, async select
-- **Pydantic v2**: field_validator, model_validator, computed_field
+- **Express 5**: routing, middleware, async error handling
+- **Prisma**: schema model, relation, `$transaction`, migration
+- **Zod**: `.refine()`, `.superRefine()`, `z.coerce`, `z.nativeEnum()`
 
-### Phase 1 — Read Specs + DB Entity
+### Phase 1 — Read Specs + Prisma Model
 
-Read: API spec (`docs/api/`), US spec (`docs/spec/`), DB schema (`docs/database/schema.md`), existing code in `backend/app/`.
+Read: API spec (`docs/api/`), US spec (`docs/spec/`), DB schema (`docs/database/schema.md`), existing code trong `backend/src/`.
 
-Create SQLAlchemy model in `backend/app/models/entities/{entity}.py`:
+Create/update model trong `backend/prisma/schema.prisma`:
 
-Create SQLAlchemy model in `backend/app/models/entities/{entity}.py`:
+- Model `PascalCase`, field `camelCase`, map về DB `snake_case` bằng `@map`/`@@map` — `@@map` PHẢI khớp đúng tên bảng plural `snake_case` trong schema doc
+- **Foreign keys**: Mọi FK trong `docs/database/schema.md` phải có `@relation(fields: [...], references: [...])` VÀ khai báo rõ `onDelete`
+- **Timestamps**: Luôn dùng `@db.Timestamptz` cho cột thời gian cần lưu UTC (không dùng `@db.Timestamp` mặc định)
+- **Enum columns**: Khai báo `enum` block trong `schema.prisma`, dùng trực tiếp làm field type — Prisma tự sinh PostgreSQL native ENUM qua migration
+- **Nullable khớp schema.md**: Cross-check từng cột — không có marker `NULL` trong schema doc = field KHÔNG có `?` (not-null)
 
-- Inherit from `Base` in `base_entity.py`; set `__tablename__` to **plural** `snake_case`
-- Use `Mapped` and `mapped_column` with `snake_case` attribute names; define relationships with `relationship()` where needed
-- **Foreign keys**: Every FK in `docs/database/schema.md` must have `mapped_column(ForeignKey("referenced_table.id"))` — Alembic autogenerate picks these up
-- **Timestamps**: Always specify `DateTime(timezone=True)` explicitly, plus `server_default=text("CURRENT_TIMESTAMP")` and `default=lambda: datetime.now(UTC)`. Without the explicit type, `Mapped[datetime]` infers `TIMESTAMP WITHOUT TIME ZONE`, which rejects timezone-aware values on PostgreSQL
-- **Enum columns**: Use `sa.Enum` (generic) in entity models — do NOT use `postgresql.ENUM` in entities. Reserve `postgresql.ENUM(create_type=False)` for Alembic migration files only
-- **`nullable` matches schema.md**: Cross-check every column — no `NULL` marker = `nullable=False`
+> Full checklist: xem `8g. Mandatory Gate — common-mistakes.md Cross-Reference` (mục Prisma & Database).
 
-> Full entity checklist: see `9i. Mandatory Gate — common-mistakes.md Cross-Reference` (entity subsection).
+### Phase 2 — Zod Schemas
 
-### Phase 2 — Pydantic Schemas
+Create request/response schema trong `backend/src/schemas/{entity}.schema.ts`:
 
-Create request/response models:
+- Field `camelCase` khớp trực tiếp với Prisma model — KHÔNG cần lớp chuyển đổi alias
+- **Create schema**: chỉ field client gửi lên
+- **Update schema**: `.partial()` từ create schema (PATCH semantics) trừ field không cho phép update
+- **Filter/query schema**: dùng `z.coerce.number()`/`z.coerce.boolean()` cho param số/boolean (query string luôn là string)
+- **Validation với spec error case**: dùng `.refine()`/`.superRefine()` cho business rule (date range, cross-field); message trỏ tới i18n/error key nếu spec yêu cầu
 
-**Request schemas** in `backend/app/models/requests/{entity}_requests.py`:
+> Full schema patterns: xem `zod-schema-patterns.md`.
 
-- Inherit from `AppBaseModel`; add field validators where needed
-- Do NOT define manual aliases — `AppBaseModel` handles camelCase conversion
-- **Validation with spec error codes**: Use `PydanticCustomError` from `pydantic_core` with constants from `app.core.error_codes` and `app.core.error_messages`. NEVER hardcode error code or message strings — always use constants.
+### Phase 3 — Service
 
-**Response schemas** in `backend/app/models/responses/{entity}_responses.py`:
+Create `backend/src/services/{entity}.service.ts`:
 
-- Inherit from `AppBaseModel`
-- Response schema field names MUST match the API spec exactly (after snake_case → camelCase conversion)
-- If the spec uses nested objects, use nested Pydantic models — do NOT flatten
-- Internal data (resolved IDs for DB ops) in **separate internal models** — NEVER expose internal IDs unless spec includes them
+- Business logic sống ở đây — KHÔNG ở controller
+- Gọi `prisma` singleton (từ `lib/prisma.ts`) trực tiếp — không qua lớp trung gian nào
+- Throw `AppError` (không phải `Error` thường); log bằng `pino` logger khi cần context debug
+- Multi-step write dùng `prisma.$transaction(async (tx) => {...})`
+- Import enum từ `@prisma/client`; constants từ `src/config/constants.ts`; error code/message từ `src/errors/error-codes.ts`/`error-messages.ts`
 
-> Full schema patterns: see `pydantic-schema-patterns.md`.
+### Phase 4 — Controller
 
-### Phase 3 — Repository
+Create `backend/src/controllers/{entity}.controller.ts`:
 
-Create `backend/app/repositories/{entity}_repository.py`:
+- Parse `req` (đã qua middleware `validate()`), gọi Service, gửi `res` — KHÔNG business logic, KHÔNG gọi Prisma trực tiếp
+- KHÔNG try/catch thủ công — Express 5 tự propagate lỗi throw async ra `errorHandler`
+- Trả response theo format chuẩn: `{ data, message }` (success) / `{ error: { code, message } }` (error, do `errorHandler` xử lý)
 
-- Async CRUD methods using `AsyncSession`
-- Use SQLAlchemy `select()`, `insert()`, `update()`, `delete()` statements
-- Return entity objects, not raw rows
-- Handle `None` cases (not found)
+### Phase 5 — Route
 
-### Phase 4 — Service
+Create RESTful endpoint trong `backend/src/routes/{entity}.routes.ts`:
 
-Create `backend/app/services/{entity}_service.py`:
-
-- Business logic lives here — NOT in router, NOT in repository
-- Inject Repository; raise `AppError` (not `HTTPException`); add `structlog` logging
-- Orchestrate multiple repositories if needed
-- Import enums from `app.core.enums` (NOT entity files); constants from `app.core.constants`; success messages from `app.core.success_messages` (MSG\_\*); error messages from `app.core.error_messages` (ERR\_\*)
-- For async background jobs, create Celery tasks in `app/tasks/`
-
-### Phase 5 — Dependency
-
-Create typed dependency aliases in `backend/app/dependencies/{entity}_deps.py`:
-
-Use `Annotated` + `TypeAlias` pattern — **NEVER use raw `Depends()` in router function signatures**. Wire the full chain: `DatabaseDep` → `XxxRepository` → `XxxService` → `XxxServiceDep: TypeAlias = Annotated[XxxService, Depends(get_xxx_service)]`.
-
-**Pre-built**: `DatabaseDep` already exists in `backend/app/dependencies/db_deps.py`.
-
-> Example: see `layered-architecture-patterns.md` § Dependency Injection.
-
-### Phase 6 — Router
-
-Create RESTful endpoints in `backend/app/api/endpoints/{entity}.py`:
-
-- Use proper HTTP methods and status codes:
+- HTTP method + status code đúng:
   - `GET` → 200
   - `POST` → 201
   - `PATCH/PUT` → 200
   - `DELETE` → 204
-- Use typed dependency aliases from `dependencies/` — e.g., `DatabaseDep`, `UserServiceDep`
-- **Router calls Service only** — never call Repository directly from router
-- Validate input via Pydantic schemas (automatic)
-- Return response schemas, not raw entities
-- Register router in `backend/app/api/endpoints/__init__.py` or `backend/app/main.py`
+- Middleware `validate({ body/query/params: schema })` TRƯỚC controller
+- **Route chỉ gọi Controller** — không import Service hay Prisma trực tiếp trong file route
+- Đăng ký router trong `backend/src/app.ts`: `app.use('/api/v1/{resource}', xxxRouter)`
 
-### Phase 7 — Migration
+### Phase 6 — Migration
 
-> **⛔ MANDATORY SELF-CHECK — answer before continuing:**
+> **⛔ MANDATORY SELF-CHECK — trả lời trước khi tiếp tục:**
 >
-> Did this feature create or modify any file in `backend/app/models/entities/`?
+> Feature này có tạo/sửa model nào trong `schema.prisma` không?
 >
-> - **YES** → You MUST create a migration file. No exceptions. Tests passing does NOT mean the DB is correct — tests use `Base.metadata.create_all()` which bypasses Alembic entirely. Without a migration, the new tables/columns do not exist in any real environment.
-> - **NO** → Write in your output: `Phase 7: No entity changes — migration not required` and continue to Phase 8.
+> - **CÓ** → PHẢI tạo migration. Không ngoại lệ. `prisma generate` KHÔNG tạo bảng/cột trong DB — thiếu migration, bảng/cột mới không tồn tại ở bất kỳ môi trường thật nào.
+> - **KHÔNG** → Ghi trong output: `Phase 6: Không đổi model — không cần migration` và tiếp tục Phase 7.
 
-If YES: follow `.claude/skills/database/SKILL.md`, run `uv run alembic revision --autogenerate -m "add_{entity}_table"`, apply with `uv run alembic upgrade head`. **NEVER modify already-executed migrations** — create NEW migration for post-merge schema changes.
+Nếu CÓ: theo `.claude/skills/database/SKILL.md`, chạy `pnpm prisma migrate dev --name add_{entity}_table`. **KHÔNG BAO GIỜ sửa migration đã chạy** — tạo migration MỚI cho thay đổi schema sau khi đã merge.
 
-Verify: `ls -t backend/alembic/versions/ | head -3` — if no new file → go back and create it.
+Verify: `ls -t backend/prisma/migrations/ | head -3` — nếu không có thư mục migration mới → quay lại tạo.
 
-### Phase 8 — Write Tests & Verify GREEN
+### Phase 7 — Manual/Integration Verification
 
-> BE developer viết API test code thủ công theo IT-API test case design (`test/testcase/IT/IT_API/IT-{api_name}.md`, output của skill `design-it-api`) — không có bước sinh test tự động.
+> Chưa có automated test infra được quyết định cho backend Phase 4 (PRD §7.3 — "sẽ được xem xét lại", chưa xảy ra). Verification = gọi API thật qua Postman/curl/Prisma Studio để xác nhận hành vi đúng theo AC + API spec.
 
-#### Bước 1 — Viết/cập nhật API test theo IT-API test case design
+1. Start server (`pnpm dev`), gọi từng endpoint theo API spec — xác nhận request/response shape, status code, error case đúng như spec
+2. Verify DB state qua `prisma studio` hoặc query trực tiếp — đặc biệt sau create/update/delete
+3. Ghi lại kết quả verify vào output file — liệt kê từng endpoint/case đã kiểm tra + kết quả Pass/Fail
 
-Đọc IT-API test case doc, map mỗi TC sang 1 test trong `backend/tests/api/test_{entity}_api.py` (và `tests/services/test_{entity}_svc.py` nếu cần): HTTP status codes, response field names/values, error codes, business rule boundaries. Thêm fixtures cần thiết vào `tests/conftest.py`.
+> **⛔ PHASE 7 EXIT GATE — Do NOT proceed to Phase 8 until:**
+>
+> Toàn bộ endpoint + case chính trong API spec đã được verify. Paste checklist kết quả vào output file:
+>
+> ```text
+> ## Manual/Integration Verification
+> - [x] POST /api/v1/teams — 201, response khớp spec — Pass
+> - [x] GET /api/v1/teams/:id — 404 khi không tồn tại — Pass
+> ```
+>
+> Ghi "đã verify" mà KHÔNG có checklist chi tiết = chưa đủ evidence.
 
-#### Bước 2 — Chạy tests
+### Phase 8 — Spec Compliance Check (MANDATORY — STOP GATE)
 
-```bash
-cd backend && uv run pytest tests/api/test_{entity}_api.py -v --tb=short
-```
+> **BẮT BUỘC trước khi Write bất kỳ `.md` output file nào**: Đọc `.claude/rules/markdownlint-output.md` và apply toàn bộ rules.
+>
+> **⛔ STOP GATE**: Do NOT proceed to Phase 9 until EVERY checklist item below is answered Yes/No with evidence.
+> Phase này bắt các bug phổ biến nhất: code chạy được nhưng không khớp spec.
+> **Output requirement**: Khi được gọi từ `execute` command, kết quả Phase 8 PHẢI được ghi vào output file dưới `## Compliance Gate Results`. Thiếu section này = submit blocked.
 
-- Tests **PASS** → tiếp tục Bước 3
-- Tests **FAIL** → đọc error, xác định layer sai, fix source → chạy lại
+**⛔ SECTION COMPLETENESS CHECK — đếm trước khi ghi output:**
 
-#### Bước 3 — Repository gap-fill (sau khi IT tests GREEN)
-
-Invoke `backend-quality` (Repository layer ONLY — `tests/unit/repositories/`):
+Cả 8 section dưới đây PHẢI xuất hiện trong `## Compliance Gate Results`. Section không áp dụng vẫn phải có mặt với "N/A — {lý do}". Output thiếu section = **submit blocked**.
 
 ```text
-Read `.claude/skills/backend-quality/SKILL.md` and follow the workflow.
-Input: feature name (e.g., "Red Cards")
+[ ] 8a. Business Rules
+[ ] 8b. Sequence Diagrams
+[ ] 8c. Scope/Permission Completeness
+[ ] 8d. Multi-Mode Validation Parity
+[ ] 8e. Layer Boundary Quality
+[ ] 8f. Code Quality
+[ ] 8g. Mandatory Gate — common-mistakes.md Cross-Reference
+[ ] 8h. Automated Architecture Violation Scan
 ```
 
-Coverage check:
+Re-open US spec (`docs/spec/US-spec/US-X.X_spec.md`) và verify:
+
+#### 8a. Business Rules (Section 2)
+
+Với mỗi rule **BR-**:
+
+- [ ] Xác định code path implement rule đó
+- [ ] Nếu rule đề cập nhiều mode (vd. "specific" VÀ "repeating") hoặc nhiều role → verify MỖI mode/role có code
+- [ ] Nếu không có code implement BR này → implement ngay
+
+#### 8b. Sequence Diagrams (Section 5)
+
+Với mỗi flow diagram:
+
+- [ ] Đếm arrow giữa Service ↔ Prisma. Mỗi arrow = 1 Prisma call trong service code
+- [ ] Nếu diagram thể hiện INSERT sau UPDATE (vd. temporal split, đóng + tạo mới), verify CẢ HAI operation tồn tại — không chỉ 1
+
+#### 8c. Scope/Permission Completeness
+
+> N/A nếu feature này không có phân quyền/role (auth cho Phase 4 chưa được quyết định — xem `docs/requirements/PRD.md` §7.4).
+
+Với mỗi role trong Section 3 (Actors) — nếu có:
+
+- [ ] Role có scope enforcement trên TẤT CẢ operation: **list**, add, update, delete
+- [ ] GET (list) có cùng scope check như write operation — thiếu = data leak
+
+#### 8d. Multi-Mode Validation Parity
+
+Khi entity có nhiều mode:
+
+- [ ] Mọi validation temporal/past-date áp dụng cho TẤT CẢ mode (dùng field phù hợp từng mode)
+
+#### 8e. Layer Boundary Quality
+
+- [ ] Controller có gọi `prisma` trực tiếp không? → **Phải là No.** Controller chỉ gọi Service.
+- [ ] Route có import Service/Prisma trực tiếp thay vì qua Controller không? → **Phải là No.**
+- [ ] Service có chứa HTTP concern nào không (đọc `req`, set status code)? → **Phải là No.** HTTP thuộc về Controller.
+
+#### 8f. Code Quality
+
+- [ ] Toàn bộ import ở đầu file (không import trong function)
+- [ ] Không có type alias làm backward-compat shim
+- [ ] Service method list query TẤT CẢ mode của entity (không chỉ 1)
+
+#### 8g. Mandatory Gate — common-mistakes.md Cross-Reference
+
+**STOP and answer every subsection below.** Section này KHÔNG BAO GIỜ optional. Với mỗi subsection:
+
+- Nếu đã viết code ở khu vực đó → trả lời Yes/No kèm evidence (file + dòng hoặc grep output)
+- Nếu KHÔNG viết code ở khu vực đó → ghi `N/A — {lý do}`
+
+**KHÔNG bỏ qua bất kỳ subsection header nào.**
+
+Re-open `.claude/skills/api-layer/references/common-mistakes-backend.md` trước khi trả lời.
+
+##### Service / Controller code
+
+- [ ] Có code nào so sánh role/status bằng hardcoded string thay vì Prisma enum constant không? → **Phải là No.**
+- [ ] Controller có chứa business logic (dựng object, transform data, conditional logic ngoài null-check đơn giản) không? → **Phải là No.** Chuyển vào service.
+- [ ] Error code/message có import từ `error-codes.ts`/`error-messages.ts` không (thay vì hardcode)? → **Phải là Yes.**
+- [ ] Hằng số dùng chung có import từ `config/constants.ts` không (thay vì định nghĩa cục bộ trong service)? → **Phải là Yes.**
+
+##### Nếu viết Prisma model
+
+- [ ] Field/model map đúng `@map`/`@@map` theo `docs/database/schema.md`? → **Phải là Yes.**
+- [ ] Mọi timestamp dùng `@db.Timestamptz`? → **Phải là Yes.**
+- [ ] Mọi FK trong schema doc có `@relation` + `onDelete` tường minh? → **Phải là Yes.**
+- [ ] Migration đã tạo cho model mới? → **Phải là Yes.**
+- [ ] Nullable từng field khớp `docs/database/schema.md`? → **Phải là Yes.**
+- [ ] Không có migration đã apply bị sửa? → **Phải là Yes.**
+
+##### Nếu viết Zod schema
+
+- [ ] Mọi Zod schema sống trong `schemas/` (không inline trong route/controller)? → **Phải là Yes.**
+- [ ] Enum field dùng `z.nativeEnum()` import từ `@prisma/client`? → **Phải là Yes.**
+- [ ] Query param số/boolean dùng `z.coerce`? → **Phải là Yes.**
+
+##### Nếu feature này được FE dùng
+
+- [ ] Mọi field FE cần (theo spec §10 UI Rules) có tồn tại trong BE response không? → **Phải là Yes.**
+- [ ] Response field nullability khớp spec? → **Phải là Yes.**
+
+#### 8h. Automated Architecture Violation Scan
+
+Run các lệnh sau. BẤT KỲ output nào = violation. Sửa trước khi tiếp tục.
 
 ```bash
-cd backend && uv run pytest --cov=app --cov-report=term-missing -q
+# Migration tồn tại cho model mới (liệt kê thư mục migration mới nhất — phải bao gồm migration mới của bạn)
+ls -t backend/prisma/migrations/ | head -5
+
+# Controller KHÔNG được import prisma trực tiếp
+grep -rn "from '../lib/prisma'\|from '@prisma/client'" backend/src/controllers/ | grep -v ".test."
+
+# Route KHÔNG được import service/prisma trực tiếp
+grep -rn "services/\|lib/prisma" backend/src/routes/
+
+# Error code/message phải từ file trung tâm
+grep -rn "new AppError(['\"]" backend/src/services/ backend/src/controllers/
+
+# Không hardcode role/status string trong so sánh (dùng Prisma enum)
+grep -Prn "=== ['\"](pending|approved|rejected|admin|member)['\"]" backend/src/services/
 ```
 
-Target ≥ 80%, goal 100%. Uncoverable lines: `# pragma: no cover` với justification.
-
-> **⛔ PHASE 8 EXIT GATE — Do NOT proceed to Phase 9 until:**
->
-> 1. All IT tests are GREEN. Paste the final test run output as evidence:
->
->    ```text
->    PASSED tests/api/test_{entity}_api.py::TestXxx::test_yyy — X passed in Y.Zs
->    ```
->
-> 2. Coverage ≥ 80% (goal 100%). Paste the coverage summary line:
->
->    ```text
->    TOTAL   NNN   M   XX%
->    ```
->
-> Writing "tests pass" WITHOUT the pasted terminal output = insufficient evidence. Re-run.
-
-### Phase 9 — Spec Compliance Check (MANDATORY — STOP GATE)
-
-> **BẮT BUỘC trước khi Write bất kỳ `.md` output file nào**: Đọc `.claude/rules/markdownlint-output.md` và apply toàn bộ rules. Đặc biệt: KHÔNG dùng `**bold**` standalone paragraph làm tiêu đề — phải dùng `###`/`####` heading (MD036). Mọi file `.md` do skill sinh phải pass `markdownlint-cli2` trước khi kết thúc.
->
-> **⛔ STOP GATE**: Do NOT proceed to Phase 10 until EVERY checklist item below is answered Yes/No with evidence.
-> This phase catches the most common bugs: code that compiles and tests pass but doesn't match the spec.
-> **History**: US-2.2 skipped this phase entirely → `self._db.execute()` 23 times in services, caught only during human review.
-> **History**: US-3.4-BE skipped sections 9d–9i entirely → no migration created, `m_teams.manager_id` added without DB column, login broke in production. Tests were green because they bypass Alembic.
-> **Output requirement**: When called from `execute` command, the results of Phase 9 MUST be written to the review output file under `## Compliance Gate Results`. Missing this section = submit blocked.
-
-**⛔ SECTION COMPLETENESS CHECK — count before writing output:**
-
-All 10 sections below MUST appear in your `## Compliance Gate Results` output. Sections that do not apply must still be present with "N/A — {reason}". Output with fewer than 10 sections = **submit blocked**.
+**Evidence format**: Paste output THẬT của từng lệnh vào `## Compliance Gate Results`:
 
 ```text
-Required sections (copy this checklist and tick each before writing output):
-[ ] 9a. Business Rules
-[ ] 9b. Sequence Diagrams
-[ ] 9c. Scope/Permission Completeness
-[ ] 9d. Multi-Mode Validation Parity
-[ ] 9e. Repository Method Placement
-[ ] 9f. Code Quality
-[ ] 9g. Actor Coverage Completeness
-[ ] 9h. Dependency Injection Quality
-[ ] 9i. Mandatory Gate — common-mistakes.md Cross-Reference
-[ ] 9j. Automated Architecture Violation Scan
-```
-
-Re-open the US spec (`docs/spec/US-spec/US-X.X_spec.md`) and verify:
-
-#### 9a. Business Rules (Section 2)
-
-For **each BR-** rule:
-
-- [ ] Identify the code path that implements it
-- [ ] If the rule mentions multiple modes (e.g., "specific" AND "repeating") or multiple roles (e.g., "PM" AND "TM"), verify EACH mode/role has code
-- [ ] If no code implements this BR → implement it now
-
-#### 9b. Sequence Diagrams (Section 5)
-
-For each flow diagram:
-
-- [ ] Count arrows between Service ↔ Repository. Each arrow = 1 repo call in service code
-- [ ] If diagram shows INSERT after UPDATE (e.g., temporal split, close + create), verify BOTH operations exist — not just one
-
-#### 9c. Scope/Permission Completeness
-
-For each role in Section 3 (Actors):
-
-- [ ] Role has scope enforcement on ALL operations: **list**, add, update, delete
-- [ ] GET (list) has the same scope check as write operations — missing = data leak
-
-#### 9d. Multi-Mode Validation Parity
-
-When entity has multiple modes:
-
-- [ ] Every temporal/past-month validation applies to ALL modes (using mode-appropriate fields)
-- [ ] Example: if `specific_date < current_month` rejects for specific mode, then `end_month < current_month` must reject for repeating mode
-
-#### 9e. Repository Method Placement
-
-- [ ] Each repo method queries the entity it belongs to. Cross-domain queries → move to correct repository
-
-#### 9f. Code Quality
-
-- [ ] All imports at file top (no function-level imports)
-- [ ] No type aliases as backward-compat shims
-- [ ] Service list methods query ALL entity modes (not just one)
-
-#### 9g. Actor Coverage Completeness (NEW)
-
-Re-open spec §3 Actors. Count the number of roles listed.
-
-- [ ] **Count roles in spec**: How many roles? (e.g., HR Admin, PM, TM = 3 roles)
-- [ ] **Count role branches in code**: Run the grep below and count distinct role checks:
-
-  ```bash
-  grep -n "hr_admin\|pm\|team_manager\|team_lead\|employee\|bod" backend/app/services/{feature}_service.py | grep -v "^#"
-  ```
-
-- [ ] **Match?** If spec says 3 roles but code only handles 1 or 2 → **implement the missing role branches NOW.** Each role with different scope/behavior in the spec MUST have its own code path.
-
-#### 9h. Dependency Injection Quality
-
-- [ ] Does the router inject `DatabaseDep` directly? → **Must be No.** Router uses service; service uses repository. No `db` in router signature.
-- [ ] Does any service constructor have `repository: XxxRepository | None = None`? → **Must be No.** Fix the caller (deps file) to always provide the repository. Optional repos lead to defensive null checks.
-- [ ] Is any repository factory function (e.g., `_get_user_repository`) duplicated in a new deps file when it already exists elsewhere? → **Must be No.** Import from the existing location or centralize in `shared_deps.py`.
-
-#### 9i. Mandatory Gate — common-mistakes.md Cross-Reference
-
-**STOP and answer every subsection below.** This section is NEVER optional. For each subsection:
-
-- If you wrote code in that area → answer Yes/No with evidence (file + line or grep output)
-- If you did NOT write code in that area → write `N/A — {reason}` for that subsection
-
-**Do NOT omit any subsection header.** An output with missing subsection headers fails the section completeness check.
-
-Re-open `.claude/skills/api-layer/references/common-mistakes-backend.md` before answering.
-
-##### Service / Router code
-
-- [ ] Does any code use `hasattr(entity.field, "value")` workaround for enum comparison? → **Must be No.** Compare directly: `entity.status != ExcuseStatus.PENDING`. Python str enums support `==` with both enum members and strings.
-- [ ] Does any code compare roles/status with hardcoded strings (`"pm"`, `"pending"`) instead of enum constants (`UserRole.PM`, `ExcuseStatus.PENDING`)? → **Must be No.** Use enum imports from `app.core.enums`.
-- [ ] Does any service method call `self._db.execute()` or does any router call `db.execute()` directly? → **Must be No.** All DB ops go through repository methods.
-- [ ] Does the router contain business logic (object construction, data transformation, conditional logic beyond simple null checks)? → **Must be No.** Move to service.
-- [ ] Does any function/method prefixed with `_` get imported or used outside its own module? → **Must be No.** Rename to public or keep internal.
-- [ ] Is there any variable assigned a value that is immediately overwritten on the next line(s) without being read? → **Must be No.** Remove the dead assignment.
-- [ ] Are success messages (MSG\_\*) imported from `app.core.success_messages`? (not from `error_messages`) → **Must be Yes.**
-- [ ] Are shared constants (email domain, regex, thresholds, timezone, file extensions) imported from `app.core.constants`? (not defined locally in service) → **Must be Yes.**
-- [ ] Does any function parameter use `Any` when the concrete type is known? (e.g., `registration_month: Any` when it's always `date`) → **Must be No.** Use concrete types; `Any` defeats mypy.
-- [ ] Does any helper manually build a dict from a Pydantic model instead of using `.model_dump()`? → **Must be No.** Use `.model_dump()` for Pydantic → dict conversion.
-- [ ] When service imports only enums (not entity classes), are they imported from `app.core.enums`? (not from `app.models.entities.*`) → **Must be Yes.**
-
-###### If you wrote SQLAlchemy filter expressions
-
-- [ ] Does any expression combine `==` with `|` or `&` WITHOUT parentheses around each comparison? (e.g., `X == a | b`) → **Must be No.** Always: `(X == a) | b`. Python operator precedence: `|` > `==`.
-
-###### If you wrote entity models
-
-- [ ] Entity uses `sa.Enum` (not `postgresql.ENUM`)? → **Must be Yes.**
-- [ ] All timestamps have `DateTime(timezone=True)` explicitly? → **Must be Yes.**
-- [ ] Every FK in schema doc has `ForeignKey("table.id")` in entity? → **Must be Yes.**
-- [ ] Alembic migration created for new entity? → **Must be Yes.**
-- [ ] Every column's `nullable` matches `docs/database/schema.md`? (no `NULL` marker = `nullable=False`) → **Must be Yes.** Cross-check EVERY column, not just FKs.
-- [ ] Every `UniqueConstraint` validated against business context? → **Must be Yes.** For each constraint: "Can multiple rows share this column combo in real usage?" If a column is a low-cardinality enum (e.g., `reviewer_role` with 2-3 values), and the table references users via FK (`reviewer_id`), prefer constraining on FK over enum to allow multiple users with the same role.
-- [ ] No already-executed migrations modified? → **Must be Yes.** Schema changes post-merge require NEW migration files.
-
-###### If you wrote schemas
-
-- [ ] All Pydantic schemas live in `models/requests/` or `models/responses/`? (not inline in router) → **Must be Yes.**
-- [ ] Status/enum fields in API responses are English strings? (not Vietnamese) → **Must be Yes.**
-- [ ] Enum/status field VALUES match spec and DB schema exactly? (e.g., `approved`/`reject`, NOT `pass`/`fail` if schema says otherwise) → **Must be Yes.**
-- [ ] Do any `PydanticCustomError` calls in request models use hardcoded string literals for error codes or messages? → **Must be No.** Import constants from `app.core.error_codes` (code) and `app.core.error_messages` (message).
-
-###### If the feature will be consumed by FE
-
-- [ ] Every field the UI needs (per spec §10 UI Rules) exists in the BE response schema? → **Must be Yes.**
-- [ ] Response field nullability matches spec? (`X | None` only when spec says nullable) → **Must be Yes.**
-
-#### 9j. Automated Architecture Violation Scan
-
-Run these commands. ANY output = violation. Fix before proceeding.
-
-```bash
-# Migration exists for every new entity (list most recent files — must include your new migration)
-ls -t backend/alembic/versions/ | head -5
-
-# Service must NOT import SQLAlchemy or use db directly
-grep -rn "from sqlalchemy\|self\._db" app/services/ | grep -v __pycache__
-# Router must NOT inject DatabaseDep or call db.execute
-grep -rn "DatabaseDep\|db\.execute\|\.flush()" app/api/endpoints/ | grep -v __pycache__
-# Error codes/messages must come from centralized files
-grep -rn 'code="[A-Z]' app/services/ app/api/endpoints/ app/dependencies/ | grep -v __pycache__ | grep -v error_codes.py
-# PydanticCustomError must use constants, not hardcoded strings
-grep -Prn 'PydanticCustomError\(\s*"' app/models/requests/ | grep -v __pycache__
-# No Vietnamese in API messages or service constants (milestone names, labels, type defs)
-grep -Prn '[\x{0080}-\x{FFFF}]' app/services/ app/api/endpoints/ app/core/constants.py | grep -v __pycache__ | grep -v error_messages.py
-# No hasattr workaround for enum comparison (compare directly)
-grep -rn 'hasattr.*"value"' app/services/ | grep -v __pycache__
-# No hardcoded role/status strings in service comparisons (use enum constants)
-grep -Prn '== "(pm|team_manager|employee|hr_admin|bod|pending|approved|rejected|expired)"' app/services/ | grep -v __pycache__
-# Success messages must come from success_messages.py (not error_messages.py)
-grep -rn 'from app\.core\.error_messages import.*MSG_' app/services/ app/api/endpoints/ | grep -v __pycache__
-# No inline constants that belong in app/core/constants.py
-grep -rn '_ALLOWED_EMAIL_DOMAIN\|_ALLOWED_EXTENSIONS\|_MONTH_RE\|_DATE_RE\|_EMAIL_PATTERN\|_ACCESS_TOKEN_EXPIRE' app/services/ | grep -v __pycache__
-# Enums imported from core.enums (not entity files) when no entity class is needed
-grep -rn 'from app\.models\.entities\.\(audit_log\|notification\|violation\|user\) import.*\(AuditAction\|NotificationType\|ViolationType\|ViolationSource\|UserRole\)' app/services/ | grep -v __pycache__ | grep -v 'import.*\(User\|Violation\|AuditLog\|Notification\),'
-```
-
-> **Note**: The last grep may produce false positives when a file imports both an entity class AND its enum from the same module (e.g., `from app.models.entities.user import User, UserRole`). That pattern is acceptable — only flag files importing ONLY enums from entity modules.
-
-**Evidence format**: Paste the ACTUAL terminal output for each grep command into the `## Compliance Gate Results` section of the review output file. Format:
-
-```text
-### 9j Scan Results
-$ grep -rn "from sqlalchemy\|self\._db" app/services/xxx_service.py
-(no output — clean ✓)
-
-$ grep -rn "DatabaseDep\|db\.execute" app/api/endpoints/xxx.py
-(no output — clean ✓)
-
-$ grep -Prn '[\x{0080}-\x{FFFF}]' app/services/xxx_service.py
+### 8h Scan Results
+$ grep -rn "from '../lib/prisma'" backend/src/controllers/xxx.controller.ts
 (no output — clean ✓)
 ```
 
-Writing "No violations found" WITHOUT pasted terminal output = insufficient evidence. Re-run the scans.
+Ghi "No violations found" mà KHÔNG paste output = chưa đủ evidence. Chạy lại scan.
 
-### Phase 10 — Verification (Pre-commit Compliance)
+### Phase 9 — Verification (Pre-commit Compliance)
 
-Follow `.claude/skills/api-layer/references/pre-commit-backend.md`. Run all 4 hooks and fix failures.
+Follow `.claude/skills/api-layer/references/pre-commit-backend.md`. Chạy đủ hook và fix failure.
 
 Also check:
 
-- **Import check**: `cd backend && uv run python -c "from app.main import app; print('OK')"`
-- **Env sync**: new settings in `config.py` must be in `backend/.env.example`
+- **Import check**: `cd backend && pnpm tsc --noEmit` chạy sạch (không lỗi type)
+- **Env sync**: setting mới trong `config/env.ts` phải có trong `backend/.env.example`
+- **Prisma Client sync**: `pnpm prisma generate` đã chạy lại nếu `schema.prisma` đổi
 
 > All generated code MUST pass these checks. Do NOT commit code that fails pre-commit hooks.
 
 ## 5. Output Specifications
 
-**Language**: Code and comments in English
+**Language**: Code và comment bằng tiếng Anh
 
-**File naming**: `snake_case.py` for all Python files
+**File naming**: `kebab-case.ts` với suffix theo layer (`{entity}.service.ts`, `{entity}.controller.ts`, `{entity}.routes.ts`, `{entity}.schema.ts`)
 
 **Response format** (API):
 
@@ -414,29 +312,25 @@ Also check:
 
 ## 6. Success Criteria
 
-- All pre-commit checks pass (backend: ruff, mypy, pytest-cov)
-- **100% test coverage** for all new feature code (uncoverable lines must have `# pragma: no cover` with justification)
-- **Spec Compliance Check (Phase 9) completed** — every BR verified, every sequence diagram arrow has matching code, every role has scope enforcement on all CRUD+list operations
-- All layers created in correct directories under `backend/`
-- Entity uses `Mapped`/`mapped_column` with `snake_case`
-- Schemas inherit from `AppBaseModel` (no manual aliases)
-- API returns `camelCase` JSON automatically
-- Repository uses async operations only
-- Service contains business logic with structlog logging
-- Router has correct HTTP status codes
-- No hardcoded config (uses `settings`)
-- No raw SQL with string concatenation
-- All inputs validated at API boundary
+- Toàn bộ pre-commit check pass (eslint, prettier, tsc strict)
+- **Manual/Integration Verification hoàn tất** — mọi endpoint/case chính đã gọi thử và ghi kết quả (Phase 7) — KHÔNG có automated test coverage requirement (chưa quyết định cho Phase 4)
+- **Spec Compliance Check (Phase 8) hoàn tất** — mọi BR verified, mọi sequence diagram arrow có code tương ứng, mọi role có scope enforcement trên tất cả CRUD+list operation (nếu có role)
+- Toàn bộ layer đặt đúng thư mục dưới `backend/src/`
+- Prisma model map đúng `@map`/`@@map`, migration tồn tại cho mọi thay đổi schema
+- Zod schema field khớp `camelCase` với Prisma model
+- Controller không gọi Prisma trực tiếp; Route không gọi Service/Prisma trực tiếp
+- Service chứa business logic, gọi Prisma trực tiếp, throw `AppError`
+- Không hardcode config (dùng `env`)
+- Mọi input validate tại Zod middleware trước khi vào controller
 
 ## 7. Common Mistakes to Avoid
 
-See `.claude/skills/api-layer/references/common-mistakes-backend.md` for shared rules.
+Xem `.claude/skills/api-layer/references/common-mistakes-backend.md` cho danh sách đầy đủ.
 
-**Architecture-specific gotchas** (not in the shared file):
+**Architecture-specific gotchas** (không có trong file chung):
 
-- Putting business logic in the router (belongs in service)
-- Putting HTTP concerns in the service (belongs in router)
-- **Defining Pydantic schemas inside router files** — ALL schemas MUST live in `models/requests/` or `models/responses/`
-- **Using raw `Depends()` in router function signatures** — use typed aliases (`DatabaseDep`, `XxxServiceDep`) from `dependencies/`
-- Missing `__init__.py` files in new directories
-- Forgetting to register the router in the app
+- Đặt business logic ở controller (thuộc về service)
+- Đặt HTTP concern ở service (thuộc về controller)
+- **Định nghĩa Zod schema inline trong file route/controller** — MỌI schema PHẢI sống trong `schemas/`
+- Thêm lớp Repository không cần thiết — Prisma Client đã là data-access layer, gọi trực tiếp từ Service
+- Quên đăng ký router trong `app.ts`

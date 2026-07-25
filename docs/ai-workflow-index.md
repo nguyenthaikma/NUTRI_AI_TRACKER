@@ -27,8 +27,8 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 | ----------------------- | ------------------------------------------- |
 | `business-analyst`      | PRD, User Stories, Spec, Screen List, BF    |
 | `system-architect`      | Architecture (SAD), DB Schema               |
-| `backend-developer`     | API layer (FastAPI + SQLAlchemy async)      |
-| `frontend-developer`    | Feature module (React 19 + Vite)            |
+| `backend-developer`     | API layer (ExpressJS + Prisma, Phase 4 — deferred) |
+| `frontend-developer`    | Feature module (React Native / Expo)        |
 | `fullstack-implementer` | BE + FE gộp (Simple US / CODE task)         |
 | `qa`                    | Thiết kế IT / E2E test case                 |
 | `project-manager`       | Planning, tracking, backlog, bug/CR logging |
@@ -103,11 +103,10 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 
 | Command                          | Skill                          | Agent                   | Output                                                               |
 | ---------------------------------- | ------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
-| `execute US-X.X-BE`               | `api-layer`                    | `backend-developer`     | `backend/app/` + API tests (viết theo IT-API TC) -> GREEN              |
-| `execute US-X.X-FE`               | `frontend-feature`             | `frontend-developer`    | `frontend/src/features/` + component tests (theo IT-FE TC) -> GREEN    |
+| `execute US-X.X-BE`               | `api-layer`                    | `backend-developer`     | `backend/src/` (Phase 4 — deferred) + manual/integration verification  |
+| `execute US-X.X-FE`               | `frontend-feature`             | `frontend-developer`    | `src/features/` + manual verification (không có automated test — ADR-009) |
 | `execute US-X.X-CODE`              | `api-layer`+`frontend-feature` | `fullstack-implementer` | BE + FE (Simple US)                                                   |
-| _(auto/skill)_ `backend-quality`  | `backend-quality`              | `backend-developer`     | Repo-layer unit tests (gap fill)                                      |
-| _(skill)_ `database`              | `database`                     | `backend-developer`     | Alembic migration                                                     |
+| _(skill)_ `database`              | `database`                     | `backend-developer`     | Prisma Migrate (Phase 4 — deferred)                                    |
 
 ### 3.6 Test Automation & Execution (nhánh còn thiếu trong mạch chính)
 
@@ -181,7 +180,7 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
   sprint plan -> sync-est {N} -> tasks ready
   (SPEC ∥ API) -> self-review-spec
   (IT-API ∥ IT-FE) design
-  (BE ∥ FE) hoặc CODE  -> viết test theo IT-API/IT-FE TC -> GREEN
+  (BE ∥ FE) hoặc CODE  -> manual/integration verification theo IT-API/IT-FE TC
   (TC ∥ E2E) design
   IT manual (QC) -> [log-bug -> fix-bug -> sync-bugs -> retest]
   E2E manual / run-e2e-us
@@ -198,8 +197,8 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 - **Human-in-the-loop**: AI không tự approve; mọi output qua `approve`/`reject`.
 - **State machine bằng Markdown**: status `🆕 new -> 🔄 in_progress -> 👀 review -> ✅ done`.
 - **Gate & dependency**: `execute` chặn nếu prerequisite chưa done (blocker check).
-- **Test trước, code sau**: BE/FE developer viết test theo IT-API/IT-FE test case design trước, implement source cho tới khi GREEN.
-- **Compliance Gate**: BE/FE bắt buộc qua Phase 9 (grep scan) + paste evidence.
+- **IT test case design trước, implement sau**: BE/FE developer đọc IT-API/IT-FE test case design trước khi code, verify thủ công theo từng case (không có automated test tự động chạy — BE Phase 4 chưa quyết định testing strategy, FE ADR-009).
+- **Compliance Gate**: BE bắt buộc qua `api-layer` Phase 8 (grep scan), FE qua `frontend-feature` Phase 9 (grep scan) + paste evidence.
 - **Delta-first cho CR**: chỉ xử lý phần thay đổi, tránh under/over-implementation.
 
 ---

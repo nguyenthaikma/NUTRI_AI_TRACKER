@@ -9,9 +9,9 @@
 ## File Naming
 
 - Markdown docs: `kebab-case.md` (e.g., `api-auth-register.md`)
-- Backend (Python): `snake_case.py` (e.g., `user_service.py`, `auth_router.py`)
-- Frontend (TypeScript): `PascalCase` for components, `camelCase` for utilities
-- Test files: `test_*.py` (backend) / `*.spec.ts` or `*.test.ts` (frontend)
+- Backend (ExpressJS/TypeScript, Phase 4 — deferred): `kebab-case.ts` với suffix theo layer (e.g., `team.service.ts`, `team.controller.ts`, `team.routes.ts`)
+- Frontend (React Native/TypeScript): `PascalCase` for components/screens, `camelCase` for hooks/utilities
+- Test files: `*.spec.ts` or `*.test.ts` (khi có automated test — hiện dự án không đầu tư automated test, xem PRD §7.3/ADR-009; áp dụng nếu Phase 4 sau này quyết định thêm test)
 - Directories: `kebab-case`
 
 ## Markdown Format
@@ -22,16 +22,18 @@
 - Use code blocks with language identifier (`python,`typescript, ```sql)
 - Heading hierarchy: H1 for title, H2 for sections, H3 for subsections
 
-## Code Style — Backend (Python/FastAPI)
+## Code Style — Backend (ExpressJS/TypeScript, Phase 4 — deferred)
 
-- Python 3.13 (strictly use 3.13 features), type hints required
-- 4-space indentation
-- Double quotes for strings (Black formatter default)
-- Pydantic v2 for request/response schemas
-- SQLAlchemy async for database operations
+> Chưa có code thật chạy theo convention này (Phase 4 post-MVP). Xem `.claude/skills/api-layer/references/backend-tech-stack.md` cho chi tiết đầy đủ.
+
+- TypeScript strict mode, type hints bắt buộc trên public function
+- 2-space indentation
+- Single quotes for strings, semicolons required
+- Zod cho request/response schema validation
+- Prisma cho database operations (không raw SQL string concatenation)
 - Async/await for all I/O operations
 
-## Code Style — Frontend (TypeScript/React)
+## Code Style — Frontend (TypeScript/React Native)
 
 - TypeScript strict mode
 - 2-space indentation

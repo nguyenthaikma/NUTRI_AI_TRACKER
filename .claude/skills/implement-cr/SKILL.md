@@ -87,12 +87,12 @@ Tạo file `docs/tasks/changes/CR-impl/CR-{NNN}-{TYPE}-checklist.md`:
 
 ## Checklist
 
-| #   | File                | Layer      | Change Type | Delta Reference                         | Status     |
-| --- | ------------------- | ---------- | ----------- | --------------------------------------- | ---------- |
-| 1   | `path/to/file.py`   | BE Service | Update      | BR-US-X.X-Y: [1 dòng tóm tắt delta]     | ⬜ pending |
-| 2   | `path/to/schema.py` | BE Schema  | Update      | Validation: [field] constraint thay đổi | ⬜ pending |
-| 3   | `path/to/test_*.py` | TC         | Update      | New test case: [tên scenario]           | ⬜ pending |
-| ... |                     |            |             |                                         |            |
+| #   | File                  | Layer      | Change Type | Delta Reference                         | Status     |
+| --- | --------------------- | ---------- | ----------- | --------------------------------------- | ---------- |
+| 1   | `path/to/file.service.ts` | BE Service | Update | BR-US-X.X-Y: [1 dòng tóm tắt delta]     | ⬜ pending |
+| 2   | `path/to/file.schema.ts`  | BE Schema  | Update | Validation: [field] constraint thay đổi | ⬜ pending |
+| 3   | `path/to/file.test.ts`    | TC         | Update | New test case: [tên scenario]           | ⬜ pending |
+| ... |                       |            |             |                                         |            |
 
 ## Change Type Legend
 
@@ -175,13 +175,13 @@ Implement CR-{NNN} BE changes.
 - Follow patterns trong .claude/skills/api-layer/references/
 
 ## DB Migration (bắt buộc nếu checklist có migration item)
-- NEVER tạo file migration thủ công với hardcoded revision ID
-- LUÔN dùng: `uv run alembic revision --autogenerate -m "short_description"` để Alembic sinh revision ID unique
-- Sau khi file được sinh: chỉnh sửa nội dung upgrade()/downgrade() theo CR-SPEC nếu autogenerate không đủ
-- Verify: `uv run alembic heads` phải trả về đúng 1 head sau khi tạo migration
+- NEVER tạo file migration thủ công
+- LUÔN dùng: `pnpm prisma migrate dev --name short_description` để Prisma sinh migration
+- Sau khi file được sinh: review SQL, chỉnh sửa thủ công nếu autogenerate không đủ (xem `.claude/skills/database/SKILL.md` Phase 3.5–3.7)
+- Verify: `pnpm prisma migrate status` phải báo "up to date" sau khi tạo migration
 
 ## Compliance Gate
-Sau khi xong: chạy Phase 9 compliance check từ .claude/skills/api-layer/SKILL.md
+Sau khi xong: chạy Phase 8 compliance check từ .claude/skills/api-layer/SKILL.md
 ```
 
 #### Template prompt cho FE agent
@@ -238,7 +238,7 @@ Update test cases cho CR-{NNN}.
 Với mỗi method bị thay đổi return type hoặc signature trong CR-SPEC:
 
 ```bash
-grep -rn "method_name" backend/app --include="*.py" | grep -v __pycache__
+grep -rn "method_name" backend/src --include="*.ts"
 ```
 
 Tất cả callers tìm được **phải có trong checklist** — không được bỏ sót dù caller không được liệt kê trong trace index.
@@ -256,13 +256,13 @@ Sau khi sub-agent(s) hoàn thành, đọc lại `CR-{NNN}-{TYPE}-checklist.md`:
 ```text
 ⚠️ Incomplete: {N} items vẫn còn ⬜ pending trong checklist.
 Items chưa xử lý:
-  - #3: path/to/file.py (BE Service)
-  - #5: path/to/test.py (TC)
+  - #3: path/to/file.service.ts (BE Service)
+  - #5: path/to/file.test.ts (TC)
 → Yêu cầu agent xử lý các items này trước khi submit.
 ```
 
 1. **Scope check**: Grep diff/changed files, verify không có file nào bị modify ngoài checklist
-2. **Full test suite**: Chạy `uv run pytest --tb=no -q` (BE) hoặc `pnpm vitest run` (FE) — KHÔNG chỉ chạy targeted files. Nếu có test fail ngoài scope checklist → phân tích: test bug (update test) hay code bug (thêm item vào checklist và fix) trước khi submit.
+2. **Manual/Integration verify**: Chưa có automated test suite được quyết định cho BE (Phase 4 — PRD §7.3) lẫn FE (ADR-009) — verify thủ công theo case bị ảnh hưởng bởi CR (BE: gọi API qua Postman/curl theo `api-layer` Phase 7; FE: thao tác qua UI theo `frontend-feature` Phase 8), không chỉ case trong checklist mà cả case liên quan có thể bị regression.
 
 ---
 
@@ -272,7 +272,7 @@ Items chưa xử lý:
 
 ### BE Compliance
 
-Verify sub-agent đã chạy Phase 9 của `api-layer` skill:
+Verify sub-agent đã chạy Phase 8 của `api-layer` skill:
 
 - Output file phải có section `## Compliance Gate Results`
 - Phải có grep output paste (không được viết "No violations" mà không có evidence)

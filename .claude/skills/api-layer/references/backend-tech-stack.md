@@ -1,121 +1,95 @@
 # General Backend Rules & Tech Stack
 
+> Backend ExpressJS là **Phase 4 (post-MVP, deferred)** — xem `docs/requirements/PRD.md` §7.2/§7.4 và `docs/infra/system-architecture.md` ADR-002. MVP (Phase 1→3) là client-only, không có backend riêng. File này chuẩn bị convention TRƯỚC cho Phase 4 — chưa có code thật nào chạy theo convention này tại thời điểm viết (2026-07-25).
+
 ## 1. Core Technology
 
-| Component           | Technology                                                                       |
-| ------------------- | -------------------------------------------------------------------------------- |
-| **Language**        | Python 3.13 (strictly use 3.13 features)                                         |
-| **Framework**       | FastAPI                                                                          |
-| **Package Manager** | `uv`                                                                             |
-| **Database**        | PostgreSQL                                                                       |
-| **ORM**             | SQLAlchemy 2.0 (Async) with `Mapped`/`mapped_column`                             |
-| **Migrations**      | Alembic                                                                          |
-| **Validation**      | Pydantic V2                                                                      |
-| **Logging**         | structlog                                                                        |
-| **Cache / Queue**   | Redis 7+ (session cache, Celery broker) + Celery 5 (async jobs, scheduled tasks) |
-| **Task Scheduling** | Celery Beat (monthly cycle creation, eligibility batch, import session TTL)      |
+| Component | Technology |
+| --- | --- |
+| **Language** | TypeScript (strict mode) |
+| **Runtime** | Node.js LTS |
+| **Framework** | ExpressJS 5 (native async error propagation — không cần `express-async-errors`) |
+| **Package Manager** | `pnpm` |
+| **Database** | PostgreSQL |
+| **ORM** | Prisma |
+| **Migrations** | Prisma Migrate (`prisma migrate dev` / `prisma migrate deploy`) |
+| **Validation** | Zod |
+| **Logging** | `pino` + `pino-http` (structured JSON, request-scoped) |
 
-## 2. Project Architecture (Layered)
+> **Testing**: Chưa quyết định. PRD §7.3 chỉ chốt "không automated test" cho MVP client-only; chiến lược test cho Phase 4 backend "sẽ được xem xét lại" (chưa xảy ra). KHÔNG tự thêm Jest/Vitest/Supertest vào stack cho tới khi có quyết định chính thức — xem `pre-commit-backend.md`.
 
-See full directory layout: `.claude/skills/setup/references/backend-project-structure.md`
+## 2. Project Architecture (Layered — Idiomatic Express, KHÔNG map 1-1 từ FastAPI)
 
-| Layer            | Directory                                                       | Responsibility                                                                                                                                                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **API**          | `backend/app/api/endpoints/`                                    | HTTP routing, request validation, response serialization                                                                                                                                                                                                                                                    |
-| **Service**      | `backend/app/services/`                                         | Business logic, orchestration                                                                                                                                                                                                                                                                               |
-| **Repository**   | `backend/app/repositories/`                                     | Database CRUD operations                                                                                                                                                                                                                                                                                    |
-| **Entity**       | `backend/app/models/entities/`                                  | SQLAlchemy ORM models (inherit `Base` from `base_entity.py`)                                                                                                                                                                                                                                                |
-| **Schemas**      | `backend/app/models/requests/`, `backend/app/models/responses/` | Pydantic V2 models (inherit `AppBaseModel`)                                                                                                                                                                                                                                                                 |
-| **Core**         | `backend/app/core/`                                             | Configuration (`config.py`), logging (`logging_config.py`), error codes (`error_codes.py`), error messages (`error_messages.py`), success messages (`success_messages.py`), shared constants (`constants.py`), enum re-exports (`enums.py`), Redis client (`redis_client.py`), Celery app (`celery_app.py`) |
-| **Tasks**        | `backend/app/tasks/`                                            | Celery async jobs and scheduled tasks (Beat): cycle creation, eligibility batch, import session TTL                                                                                                                                                                                                         |
-| **Exceptions**   | `backend/app/exceptions/`                                       | `AppError` base + global handlers                                                                                                                                                                                                                                                                           |
-| **Dependencies** | `backend/app/dependencies/`                                     | FastAPI `Depends()` providers                                                                                                                                                                                                                                                                               |
-| **Middleware**   | `backend/app/middleware/`                                       | Custom middleware                                                                                                                                                                                                                                                                                           |
-| **Tests**        | `tests/`                                                        | `pytest` + `pytest-asyncio` test cases                                                                                                                                                                                                                                                                      |
+| Layer | Directory | Responsibility |
+| --- | --- | --- |
+| **Routes** | `backend/src/routes/` | Khai báo `express.Router()`, gắn middleware validate + controller, KHÔNG chứa logic |
+| **Controller** | `backend/src/controllers/` | Parse `req` (params/query/body đã qua Zod validate), gọi Service, gửi `res` — KHÔNG chứa business logic, KHÔNG gọi Prisma trực tiếp |
+| **Service** | `backend/src/services/` | Business logic, orchestration, gọi **Prisma trực tiếp** (Prisma Client đã là data-access layer — KHÔNG cần thêm Repository layer riêng) |
+| **Schemas** | `backend/src/schemas/` | Zod schema cho request body/query/params + response shape (nếu cần) |
+| **Prisma** | `backend/prisma/schema.prisma`, `backend/prisma/migrations/` | Data model + migration history |
+| **Middlewares** | `backend/src/middlewares/` | `validate(schema)` (Zod), `errorHandler`, auth guard (khi có), CORS |
+| **Errors** | `backend/src/errors/` | `AppError` class + centralized error codes/messages |
+| **Config** | `backend/src/config/env.ts` | Load + validate `process.env` bằng Zod schema tại startup |
+| **Utils** | `backend/src/utils/` | Helper thuần, không phụ thuộc layer khác |
+| **Prisma Client singleton** | `backend/src/lib/prisma.ts` | 1 instance `PrismaClient` duy nhất, import từ đây ở mọi Service |
+
+> **Vì sao bỏ Repository layer**: Prisma Client đã là abstraction over SQL (type-safe query builder) — thêm 1 lớp Repository bọc quanh Prisma chỉ tạo indirection không cần thiết (gọi thẳng `prisma.team.findMany()` trong Service đã đủ rõ ràng và type-safe). Đây là pattern phổ biến nhất trong codebase Express+Prisma production, khác với SQLAlchemy (nơi Repository tách session/query logic khỏi ORM model có giá trị thật).
 
 ## 3. Naming Conventions & Mapping (STRICT)
 
-| Context                                | Convention      | Example                   |
-| -------------------------------------- | --------------- | ------------------------- |
-| **Database** (tables, columns)         | `snake_case`    | `users`, `created_at`     |
-| **API Payloads** (JSON)                | `camelCase`     | `firstName`, `createdAt`  |
-| **Python Code** (variables, functions) | `snake_case`    | `get_user_by_id`          |
-| **Python Classes**                     | `PascalCase`    | `UserService`, `AppError` |
-| **Python Files**                       | `snake_case.py` | `user_service.py`         |
+| Context | Convention | Example |
+| --- | --- | --- |
+| **Database** (tables, columns) | `snake_case` | `users`, `created_at` |
+| **Prisma model / field** (schema.prisma) | `PascalCase` model, `camelCase` field, map về `snake_case` bằng `@map`/`@@map` | `model Team { departmentId Int @map("department_id") } @@map("teams")` |
+| **API Payloads** (JSON) | `camelCase` | `firstName`, `createdAt` |
+| **TypeScript variables/functions** | `camelCase` | `getUserById` |
+| **TypeScript types/interfaces/classes** | `PascalCase` | `UserService`, `AppError` |
+| **TypeScript files** | `kebab-case` với suffix theo layer | `team.controller.ts`, `team.service.ts`, `team.routes.ts`, `team.schema.ts` |
 
-> `AppBaseModel` handles `snake_case` -> `camelCase` conversion automatically. Do NOT define manual aliases.
+> Vì Prisma field đã là `camelCase` (qua `@map` về cột `snake_case`), Prisma Client trả về object `camelCase` NGAY, không cần lớp chuyển đổi tương tự `AppBaseModel` của Pydantic — Zod response schema chỉ cần định nghĩa field `camelCase` khớp với Prisma model.
 
-### Enum Column Convention
+### Enum Convention
 
-- **Entity models**: Use `sa.Enum` (generic SQLAlchemy) — e.g., `Enum(MyEnum, name="my_type", values_callable=...)`
-- **Alembic migrations**: Use `postgresql.ENUM(..., create_type=False)` + explicit `DO $$ CREATE TYPE ... END $$`
-- **Reason**: `sa.Enum` does NOT support `create_type=False` (silently ignored). Only `postgresql.ENUM` supports it. Without it, asyncpg causes `DuplicateObjectError`.
+- Định nghĩa `enum` trong `schema.prisma` (Prisma tự tạo PostgreSQL native `ENUM` type qua migration) — KHÔNG cần thao tác `create_type=False` thủ công như Alembic, Prisma Migrate tự xử lý idempotent.
+- Zod: dùng `z.enum([...])` hoặc `z.nativeEnum(PrismaEnum)` (import enum từ `@prisma/client`) để validate request field khớp đúng giá trị Prisma enum.
 
 ### Transaction Pattern (STRICT)
 
-- `get_db()` auto-commits on success and rolls back on exception — **never call `session.commit()` manually** in repository or service
-- Repository uses `flush()` only (to populate auto-generated IDs within the current transaction)
-- If request succeeds → `get_db()` commits. If exception → `get_db()` rolls back. This ensures atomicity per request
+- Không có "auto-commit per request" như `get_db()` của FastAPI — Service tự quyết định transaction boundary.
+- Single-write operation: gọi thẳng `prisma.team.create(...)` — Prisma tự transaction ngầm cho 1 write.
+- Multi-step write (vd. tạo record + update record khác trong cùng nghiệp vụ): PHẢI bọc trong `prisma.$transaction(async (tx) => { ... })`, dùng `tx` thay vì `prisma` bên trong callback — đảm bảo atomic.
 
 ### CORS Middleware (STRICT)
 
-- `main.py` MUST include `CORSMiddleware` with `settings.CORS_ORIGINS`
-- Without CORS, browser blocks all cross-origin requests from SPA frontend (different port)
-- `CORS_ORIGINS` is a comma-separated string in `config.py` (e.g., `http://localhost:5173,http://localhost:3000`)
+- `app.ts` PHẢI dùng middleware `cors()` với `origin` là whitelist từ `env.CORS_ORIGINS` (mảng, không dùng `"*"` production).
+- Thiếu CORS → browser chặn toàn bộ cross-origin request từ FE.
 
-### Trailing Slash Handling (STRICT)
+### Trailing Slash
 
-- `main.py` MUST set `redirect_slashes=False` on the `FastAPI()` instance
-- Without it, FastAPI returns 307 redirect for trailing-slash URLs (e.g., `/api/v1/users/` → `/api/v1/users`), which can cause unexpected behavior with SPA frontends and CORS
-- Router collection routes use `""` (empty string), not `"/"` — e.g., `@router.get("")`
-- Frontend API calls MUST NOT include trailing slashes in endpoint paths
+- Express (default, non-strict routing) coi `/api/v1/teams` và `/api/v1/teams/` là CÙNG route — không cần cấu hình đặc biệt như `redirect_slashes=False` của FastAPI. Không bật `strict routing` trừ khi có lý do cụ thể.
+- Route collection dùng `router.get("/", ...)` như bình thường (khác FastAPI, Express không có vấn đề `""` vs `"/"`).
 
 ## 4. RESTful API Standards
 
-- Plural nouns for resources (e.g., `/api/v1/users`, not `/api/v1/user`)
-- Proper HTTP methods: `GET` (read), `POST` (create), `PATCH` (partial update), `PUT` (full update), `DELETE` (remove)
-- Proper status codes: `200` (OK), `201` (Created), `204` (No Content for DELETE)
+- Danh từ số nhiều cho resource (vd. `/api/v1/users`, không phải `/api/v1/user`)
+- HTTP method đúng ngữ nghĩa: `GET` (read), `POST` (create), `PATCH` (partial update), `PUT` (full update), `DELETE` (remove)
+- Status code đúng: `200` (OK), `201` (Created), `204` (No Content cho DELETE)
 
 ## 5. Environment Variables
 
-- All configuration settings live in `backend/app/core/config.py` (`Settings` class)
-- When adding a new setting to `config.py`, **always** add a corresponding entry in `backend/.env.example` with a safe placeholder value (never real secrets)
-- Keep `backend/.env.example` in sync with `config.py` — it serves as documentation for required env vars
+- Toàn bộ config sống trong `backend/src/config/env.ts` — parse + validate `process.env` bằng 1 Zod schema tại startup (fail-fast nếu thiếu/sai type), export object `env` đã validate cho toàn app dùng.
+- Khi thêm biến mới vào `env.ts`, LUÔN thêm entry tương ứng vào `backend/.env.example` với placeholder an toàn (không phải secret thật).
 
 ## 6. Coding Standards & Documentation (STRICT)
 
-- **Language**: All code comments, docstrings, and commit messages MUST be in **English**
-- Vietnamese is ONLY allowed in external documentation (business docs) if explicitly requested
-- Use `async def` for all DB operations and API endpoints
-- 100% type hints on public functions and methods
-- 4-space indentation, double quotes (Black/ruff formatter)
+- **Ngôn ngữ**: Code comment, docstring, commit message bằng **tiếng Anh**
+- Tiếng Việt CHỈ được phép trong tài liệu nghiệp vụ ngoài code (nếu được yêu cầu rõ ràng)
+- `async/await` cho mọi thao tác I/O (DB, external API)
+- TypeScript strict mode: không `any`, không unused locals/params
+- 2-space indent, single quotes, semicolons bắt buộc (khớp convention FE — xem Prettier config)
 
 ## 7. Pre-commit Compliance (MANDATORY)
 
 > **Single source of truth**: `.claude/skills/api-layer/references/pre-commit-backend.md`
 >
-> All generated code — both `app/` and `tests/` — MUST pass 4 hooks: ruff lint, ruff format, mypy strict, pytest-cov.
-> See the checklist for commands, key rules, and common failures.
-
-## 8. Test Database (STRICT)
-
-Tests run against **real PostgreSQL** via Docker Compose — never SQLite.
-
-| Item                 | Value                                                   |
-| -------------------- | ------------------------------------------------------- |
-| **Config file**      | `docker-compose.test.yml` (project root)                |
-| **Default URL**      | `postgresql+asyncpg://test:test@localhost:5433/test_db` |
-| **Override env var** | `TEST_DATABASE_URL`                                     |
-
-### Setup
-
-```bash
-docker-compose -f docker-compose.test.yml up -d
-```
-
-### Rules
-
-- Entity models MUST use native PostgreSQL types (`ARRAY`, `JSONB`, `ENUM`, etc.) — no `with_variant()` or type swaps
-- CHECK constraints belong in entity `__table_args__` (same as production)
-- Tests MUST create parent records before inserting children (PostgreSQL enforces FK constraints)
-- `conftest.py` creates tables once at session start, truncates per test for isolation
+> Toàn bộ code sinh ra PHẢI pass: eslint, prettier, tsc strict. Xem checklist đầy đủ cho command và common failures.

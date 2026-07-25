@@ -1,22 +1,29 @@
-# Pre-commit Checklist — Backend
+# Pre-commit Checklist — Backend (ExpressJS / TypeScript)
 
-Run all: `cd backend && uv run ruff check app/ tests/ --fix && uv run ruff format app/ tests/ && uv run mypy app/ tests/ && uv run pytest --cov=app --cov-fail-under=80 -q`
+> Không có bước test tự động — chiến lược test cho backend Phase 4 CHƯA được quyết định (PRD §7.3 chỉ chốt "không automated test" cho MVP client-only; Phase 4 "sẽ được xem xét lại" khi thực sự triển khai). KHÔNG tự thêm bước Jest/Vitest/Supertest vào checklist này cho tới khi có quyết định chính thức.
 
-| Hook            | Command                                          | Key rules                                                                                                                |
-| --------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| **ruff lint**   | `uv run ruff check app/ tests/ --fix`            | Rules E, F, I (isort), N (naming), W. Line-length 88. No unused imports/vars. Import order: stdlib → third-party → local |
-| **ruff format** | `uv run ruff format app/ tests/`                 | 88 chars, double quotes, trailing commas, 4-space indent                                                                 |
-| **mypy strict** | `uv run mypy app/ tests/`                        | Applies to BOTH `app/` AND `tests/`. See common failures below                                                           |
-| **pytest-cov**  | `uv run pytest --cov=app --cov-fail-under=80 -q` | Min 80%, target 100%. Uncoverable: `# pragma: no cover — <reason>`                                                       |
+Run all: `cd backend && pnpm eslint . && pnpm prettier --check "src/**/*.ts" && pnpm tsc --noEmit`
 
-## mypy strict — common failures
+| Hook | Command | Key rules |
+| --- | --- | --- |
+| **eslint** | `pnpm eslint .` | `@typescript-eslint` recommended + `eslint-plugin-import` (import order: builtin → external → internal). No unused imports/vars |
+| **prettier** | `pnpm prettier --check "src/**/*.ts"` | singleQuote, printWidth 100, trailingComma all, semi true, 2-space indent |
+| **tsc strict** | `pnpm tsc --noEmit` | Xem common failures bên dưới |
 
-- Bare `dict` / `list` / `tuple` → add type params: `dict[str, Any]`, `list[int]`, `tuple[str, ...]`
-- `Optional[X]` → use `X | None` (Python 3.10+)
-- Missing return type → add `-> ReturnType`
-- Untyped mock → annotate: `mock: MagicMock = MagicMock()`
-- Test helpers need typed params AND return types
+## tsc strict — common failures
+
+- Bare `any` → dùng type cụ thể, hoặc `unknown` nếu thật sự chưa biết type
+- Thiếu return type trên function public → thêm `: ReturnType`
+- `noUnusedLocals`/`noUnusedParameters` → xoá biến/import không dùng hoặc prefix `_`
+- Import Prisma enum/type sai path → luôn import từ `@prisma/client`
 
 ## Environment Variable Sync
 
-When adding new config/env vars: `backend/app/core/config.py` → must also update `backend/.env.example` (safe placeholder)
+Khi thêm config/env var mới: `backend/src/config/env.ts` → phải đồng thời cập nhật `backend/.env.example` (placeholder, không phải giá trị thật).
+
+## Prisma Sync Check
+
+Trước khi coi task hoàn thành, verify:
+
+- Mọi thay đổi `schema.prisma` đã có migration tương ứng trong `backend/prisma/migrations/` (xem `database/SKILL.md`)
+- `pnpm prisma generate` đã chạy lại nếu `schema.prisma` thay đổi (Prisma Client type phải khớp schema mới nhất)

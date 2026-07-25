@@ -340,8 +340,7 @@ Skill tự chạy 2 lớp kiểm tra trước khi submit — không cần chạy
 
 | Lớp | Nội dung |
 | --- | -------- |
-| **Compliance Audit Phase 9** | BE: BR, repo placement, grep scan (9a–9j). FE: UI rules, Figma match, component reachability, grep scan (9a–9g) |
-| **Quality Gap Fill** | `backend-quality` (repo unit tests, repository layer only) |
+| **Compliance Audit** | BE: BR, layer boundary, grep scan (`api-layer` Phase 8, 8a–8h). FE: UI rules, component reachability, grep scan (`frontend-feature` Phase 9, 9a–9f) |
 
 ```bash
 approve US-1.1-BE

@@ -78,13 +78,13 @@ Rules áp dụng khi thiết kế Database Schema. Dùng kết hợp với skill
 
 - Các column có ý nghĩa là giá trị cố định (không quản lý master) thì datatype phải là kiểu `enum` ví dụ: role, status...
 
-### SQLAlchemy Enum Implementation (PostgreSQL)
+### Prisma Enum Implementation (PostgreSQL) — Backend Phase 4
 
 | Context                     | Type                                                                                           | Lý do                                                                                 |
 | --------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| **Entity model** (ORM)      | `sa.Enum(MyEnum, name="my_type", values_callable=...)`                                         | Generic, không trigger DDL — ORM runtime only                                         |
-| **Alembic migration**       | `postgresql.ENUM(..., name="my_type", create_type=False)`                                      | Cần `create_type=False` để ngăn auto `CREATE TYPE` — `sa.Enum` KHÔNG hỗ trợ param này |
-| **Migration type creation** | `op.execute("DO $$ BEGIN CREATE TYPE ... EXCEPTION WHEN duplicate_object THEN null; END $$;")` | Idempotent, tương thích asyncpg                                                       |
+| **Prisma schema** | `enum MyType { VALUE_A VALUE_B }` block riêng | Khai báo 1 lần, dùng trực tiếp làm field type |
+| **Migration** | Tự sinh bởi `prisma migrate dev` (`CREATE TYPE`) | Prisma Migrate tự track idempotent qua migration history — không cần thao tác thủ công như Alembic |
+| **Field sử dụng enum** | `workType MyType` | Prisma Client tự export enum từ `@prisma/client` để code dùng lại (`z.nativeEnum()`) |
 
 ---
 
@@ -98,7 +98,7 @@ Rules áp dụng khi thiết kế Database Schema. Dùng kết hợp với skill
 | `created_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP`                             | `TIMESTAMPTZ NOT NULL DEFAULT NOW()` | Luôn có       |
 | `updated_at` | `DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` | `TIMESTAMPTZ NOT NULL DEFAULT NOW()` | Luôn có       |
 
-> **SQLAlchemy entity models**: Luôn khai báo `DateTime(timezone=True)` tường minh cho tất cả cột timestamp (`created_at`, `updated_at`, `deleted_at`). Kết hợp `server_default=text("CURRENT_TIMESTAMP")` và `default=lambda: datetime.now(UTC)`. Nếu không chỉ định `DateTime(timezone=True)`, `Mapped[datetime]` suy ra `TIMESTAMP WITHOUT TIME ZONE`, gây lỗi khi insert `datetime.now(UTC)` (timezone-aware) vào PostgreSQL. Bảng trên áp dụng cho raw SQL / Alembic migration DDL.
+> **Prisma model (backend Phase 4)**: Luôn khai báo `@db.Timestamptz` tường minh cho tất cả field timestamp (`createdAt`, `updatedAt`, `deletedAt`). Dùng `@default(now())` cho `createdAt`, `@updatedAt` cho `updatedAt` (Prisma tự set mỗi lần update). Nếu không chỉ định `@db.Timestamptz`, Prisma dùng `timestamp` (without timezone) mặc định trên PostgreSQL. Bảng trên áp dụng cho raw SQL / migration DDL.
 
 ## **Soft delete**: dùng `deleted_at`
 
@@ -193,4 +193,4 @@ Kiểm tra từng bảng theo thứ tự:
 4. **Soft delete check**: Xóa dữ liệu là `SET deleted_at = NOW()`, không phải DELETE?
 5. **Naming check**: Tên cột có mô tả rõ ý nghĩa? Không có `data`, `info`, `value`?
 6. **Data type check**: Có cột nào còn mark `[PENDING]`? Nếu có → hỏi reviewer trước khi finalize.
-7. **Unique constraint sync**: Mỗi `UNIQUE (...)` trong schema doc phải có `UniqueConstraint(...)` tương ứng trong entity `__table_args__` VÀ `op.create_unique_constraint(...)` trong Alembic migration. Regular `Index(...)` KHÔNG thay thế được unique constraint.
+7. **Unique constraint sync**: Mỗi `UNIQUE (...)` trong schema doc phải có `@@unique([...])` tương ứng trong Prisma model (backend Phase 4) VÀ migration Prisma tự sinh phải chứa `CREATE UNIQUE INDEX`/`ADD CONSTRAINT ... UNIQUE`. `@@index([...])` KHÔNG thay thế được unique constraint.

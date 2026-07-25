@@ -1,9 +1,11 @@
 ---
 name: database
-description: Handle Alembic database migrations after SQLAlchemy model changes. Use when creating new entities, modifying columns, or managing migration history.
+description: Handle Prisma Migrate database migrations after schema.prisma changes. Use when creating new models, modifying fields, or managing migration history.
 ---
 
 # database-migration
+
+> Backend ExpressJS/Prisma là Phase 4 (post-MVP, deferred) — xem `docs/requirements/PRD.md` §7.2/§7.4.
 
 ## Reference Files
 
@@ -13,7 +15,7 @@ Read these before executing the workflow:
 
 ## 1. Overview
 
-Handle Alembic migrations for SQLAlchemy async models. This skill ensures that database schema changes are properly tracked, generated, and applied using Alembic with `uv` as the package manager.
+Handle Prisma Migrate cho thay đổi `schema.prisma`. Skill này đảm bảo thay đổi database schema được track, sinh ra, và apply đúng cách bằng Prisma CLI với `pnpm`.
 
 ## 2. Usage
 
@@ -23,7 +25,7 @@ Handle Alembic migrations for SQLAlchemy async models. This skill ensures that d
 Read `.claude/skills/database/SKILL.md` and follow the workflow.
 ```
 
-**Standalone** (after creating or modifying entities):
+**Standalone** (sau khi tạo/sửa model trong `schema.prisma`):
 
 ```text
 /database-migration
@@ -31,153 +33,103 @@ Read `.claude/skills/database/SKILL.md` and follow the workflow.
 
 ## 3. Tools
 
-| Tool                                | Purpose                                                                  |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `Read`                              | Read entity files in `backend/app/models/entities/` and `alembic/env.py` |
-| `Edit`                              | Update `alembic/env.py` to import new models                             |
-| `Bash`                              | Run `uv run alembic` commands                                            |
-| `Glob`                              | Check existing migration files in `alembic/versions/`                    |
-| `mcp__context7__resolve-library-id` | Resolve library name → context7 ID                                       |
-| `mcp__context7__query-docs`         | Fetch up-to-date library docs before coding                              |
+| Tool | Purpose |
+| --- | --- |
+| `Read` | Read `backend/prisma/schema.prisma` và migration files hiện có |
+| `Edit` | Update `schema.prisma` |
+| `Bash` | Run `prisma migrate`/`prisma generate` commands |
+| `Glob` | Check migration files hiện có trong `prisma/migrations/` |
+| `mcp__context7__resolve-library-id` | Resolve library name → context7 ID |
+| `mcp__context7__query-docs` | Fetch up-to-date library docs before coding |
 
 ## 4. Workflow
 
 ### Phase 0 — Fetch Library Docs (Context7)
 
-Fetch docs if using non-standard SQLAlchemy or Alembic patterns:
+Fetch docs nếu dùng pattern Prisma không chuẩn:
 
 ```text
-# SQLAlchemy — column types, constraints, relationships
-mcp__context7__resolve-library-id: "sqlalchemy"
-mcp__context7__query-docs: topic relevant to change (e.g. "column types", "UniqueConstraint", "relationship")
-
-# Alembic — migration operations
-mcp__context7__resolve-library-id: "alembic"
-mcp__context7__query-docs: topic relevant to change (e.g. "op.add_column", "batch_alter_table", "enum type")
+mcp__context7__resolve-library-id: "prisma"
+mcp__context7__query-docs: topic liên quan (vd. "relation", "enum migration", "$transaction")
 ```
 
-Skip if migration is a straightforward add/rename column.
+Bỏ qua nếu migration chỉ là add/rename field đơn giản.
 
 ### Phase 1 — Review Model Changes
 
-1. Read the latest/modified files in `backend/app/models/entities/`
-2. Read `docs/database/schema.md` to verify entity models match the DB design (especially **foreign keys** and **relationships**)
-3. Identify new or changed models, columns, relationships, constraints
+1. Read `backend/prisma/schema.prisma` — xác định model/field/enum mới hoặc đã đổi
+2. Read `docs/database/schema.md` để verify model khớp DB design (đặc biệt **foreign keys** và **relations**)
+3. Xác định thay đổi: model mới, field mới, đổi type, đổi relation, đổi constraint
 
-### Phase 2 — Verify Alembic Configuration
+### Phase 2 — Verify Schema Validity
 
-1. Read `alembic/env.py`
-2. Ensure all new entity models are imported and included in `target_metadata`
-   - `target_metadata` must reference `Base.metadata` from `backend/app/models/entities/base_entity.py`
-   - If a new entity file was created, add its import to `env.py`
+Chạy `pnpm prisma validate` để verify `schema.prisma` hợp lệ trước khi generate migration — bắt lỗi cú pháp/relation sai sớm.
 
 ### Phase 3 — Generate Migration
 
-> **CRITICAL — Read before proceeding:**
+> **CRITICAL — Đọc trước khi tiếp tục:**
 >
-> - **NEVER create migration files manually** using `Write` or `Edit` tool. Always use `alembic revision --autogenerate`. Manual files use hardcoded revision IDs that collide with existing migrations.
-> - **If Docker is not running**, STOP and tell the user: _"Docker container cần được khởi động để sinh migration. Chạy `docker compose up -d` trước."_ Do NOT fabricate migration files or shell output.
+> - **KHÔNG BAO GIỜ tự viết migration SQL bằng tay.** Luôn dùng `prisma migrate dev --name`. File viết tay dễ lệch với migration history table (`_prisma_migrations`) mà Prisma track.
+> - **Nếu Docker/DB không chạy**, STOP và báo user: _"Database container cần được khởi động để sinh migration. Chạy `docker compose up -d` trước."_ Không tự bịa migration file hoặc output.
 
-First, verify no multiple heads exist:
+Chạy lệnh sinh migration:
 
 ```bash
-docker compose exec backend uv run alembic heads
+cd backend && pnpm prisma migrate dev --name short_description_of_change
 ```
 
-If output shows **more than one head**, STOP and report to the user — do not generate a new migration until the branched heads are merged.
+- Dùng message mô tả rõ ràng, `snake_case` (vd. `add_teams_table`, `add_email_to_employees`)
+- Prisma tự sinh migration SQL + apply luôn vào DB dev + chạy `prisma generate` (cập nhật Prisma Client types)
+- Review file SQL vừa sinh trong `backend/prisma/migrations/{timestamp}_{name}/migration.sql`
 
-Then run the autogenerate command:
+### Phase 3.5 — Verify Enum & Relation trong Migration SQL
 
-```bash
-docker compose exec backend uv run alembic revision --autogenerate -m "short_description_of_change"
-```
+Nếu migration tạo enum PostgreSQL (từ `enum` block trong `schema.prisma`), Prisma tự sinh `CREATE TYPE ... AS ENUM (...)` — không cần thao tác thủ công như Alembic (Prisma Migrate tự xử lý idempotent qua migration history, không cần `DO $$ ... EXCEPTION` block).
 
-- Use a descriptive message in `snake_case` (e.g., `add_users_table`, `add_email_to_employees`)
-- Review the generated migration file for correctness
-- The revision ID is auto-generated by Alembic — do NOT change it
+Review migration SQL để verify:
 
-### Phase 3.5 — Fix Enum Types in Migration (if applicable)
+1. Enum type được tạo đúng giá trị khai báo trong `schema.prisma`
+2. FK constraint (`ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY`) khớp `onDelete` đã khai báo trong `@relation`
+3. Index tự động tạo cho FK column (Prisma tự thêm index cho relation scalar field)
 
-If the migration creates tables with PostgreSQL ENUM columns, **manually fix** the autogenerated code:
+### Phase 3.7 — Verify Foreign Keys & Unique Constraints
 
-1. **Replace `sa.Enum` with `postgresql.ENUM`** and set `create_type=False`:
+Sau khi migrate, cross-check migration SQL với `docs/database/schema.md`:
 
-   ```python
-   from sqlalchemy.dialects.postgresql import ENUM
+1. Mọi FK column trong schema doc (vd. `position_id REFERENCES m_positions(id)`) phải có `@relation` tương ứng trong `schema.prisma` — nếu thiếu, Prisma sẽ KHÔNG tạo FK constraint. Thêm `@relation(fields: [...], references: [...])` vào model rồi chạy lại `prisma migrate dev`
+2. Mọi `UNIQUE (...)` trong schema doc phải có `@@unique([...])` tương ứng trong model
 
-   my_enum = ENUM("value_a", "value_b", name="my_enum_type", create_type=False)
-   ```
+> **Root cause của FK thiếu**: nếu model khai báo field FK dạng `Int` trần mà không có `@relation`, Prisma sẽ KHÔNG tạo FK constraint. Luôn khai báo `@relation` tường minh cho mọi FK trong model.
 
-2. **Add explicit type creation** via `DO $$ ... END $$` block before `op.create_table`:
+### Phase 4 — Apply Migration (Production/Staging)
 
-   ```python
-   op.execute("""
-       DO $$ BEGIN
-           CREATE TYPE my_enum_type AS ENUM ('value_a', 'value_b');
-       EXCEPTION
-           WHEN duplicate_object THEN null;
-       END $$;
-   """)
-   ```
-
-3. **In downgrade**, drop the type after dropping the table:
-
-   ```python
-   my_enum.drop(op.get_bind(), checkfirst=True)
-   ```
-
-> **Why**: `sa.Enum` does NOT support `create_type=False` — that parameter is silently ignored. Only `postgresql.ENUM` supports it. Without `create_type=False`, SQLAlchemy auto-emits `CREATE TYPE` during `op.create_table`, causing `DuplicateObjectError` with asyncpg.
->
-> **Rule**: Entity models use `sa.Enum` (generic). Migration files use `postgresql.ENUM(create_type=False)` + explicit `DO $$ ... END $$` for type creation.
-
-### Phase 3.7 — Verify Foreign Keys in Migration
-
-After autogenerate, review the generated migration file and cross-check with `docs/database/schema.md`:
-
-1. Every FK column in the schema doc (e.g., `position_id REFERENCES m_positions(id)`) must have a corresponding `sa.ForeignKeyConstraint` or `ForeignKey` in the migration
-2. If Alembic autogenerate missed FKs (common when entity models lack `ForeignKey()` declarations), **add them manually** to the migration:
-
-   ```python
-   op.create_foreign_key(
-       "fk_users_position_id_m_positions",
-       "users", "m_positions",
-       ["position_id"], ["id"],
-       ondelete="RESTRICT",
-   )
-   ```
-
-3. Add corresponding FK index if not already present:
-
-   ```python
-   op.create_index("idx_users_position_id", "users", ["position_id"])
-   ```
-
-> **Root cause of missing FKs**: If entity models define FK columns as plain `mapped_column(BigInteger)` without `ForeignKey("table.id")`, Alembic autogenerate will NOT create FK constraints. Always define `ForeignKey()` in entity models.
-
-### Phase 4 — Apply Migration
-
-Run the upgrade command:
+Ở môi trường ngoài dev (staging/production), dùng `migrate deploy` (không tự tạo migration mới, chỉ áp dụng migration đã có sẵn trong repo):
 
 ```bash
-uv run alembic upgrade head
+cd backend && pnpm prisma migrate deploy
 ```
 
 ### Phase 5 — Verify
 
-1. Check that migration applied without errors
-2. If needed, verify with: `uv run alembic current`
+1. Check migration applied không lỗi
+2. Verify: `pnpm prisma migrate status` — phải báo "Database schema is up to date"
+3. Verify Prisma Client type đã sync: `pnpm prisma generate`
 
 ## 5. Success Criteria
 
-- New entity is importable in `alembic/env.py`
-- Migration file is generated with correct `upgrade()` and `downgrade()` operations
-- `alembic upgrade head` completes without errors
-- Database schema matches the SQLAlchemy models
+- `schema.prisma` valid (`prisma validate` pass)
+- Migration file được sinh với SQL đúng cho thay đổi model
+- `prisma migrate dev` (dev) hoặc `prisma migrate deploy` (staging/prod) chạy không lỗi
+- Database schema khớp `schema.prisma`
+- Prisma Client types đã regenerate
 
 ## 6. Rollback
 
-If migration needs to be reverted:
+Prisma Migrate KHÔNG có lệnh `down` tự động như Alembic — rollback bằng cách tạo migration MỚI đảo ngược thay đổi:
 
 ```bash
-uv run alembic downgrade -1
+# Sửa schema.prisma về trạng thái trước đó, rồi:
+cd backend && pnpm prisma migrate dev --name revert_{change_description}
 ```
+
+> Đối với môi trường dev sạch, có thể dùng `pnpm prisma migrate reset` (XOÁ TOÀN BỘ DATA + chạy lại mọi migration từ đầu) — CHỈ dùng khi chắc chắn không cần giữ data hiện tại.

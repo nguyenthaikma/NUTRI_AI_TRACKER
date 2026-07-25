@@ -6,13 +6,16 @@
 
 ## Tech Stack
 
-| Layer         | Technology                    |
-| ------------- | ----------------------------- |
-| Backend       | Python + FastAPI              |
-| Frontend      | React 19 + Vite (SPA, no SSR) |
-| Database      | PostgreSQL                    |
-| ORM           | SQLAlchemy (async)            |
-| Cache / Queue | Redis + Celery                |
+> Nguồn chính thức: `docs/requirements/PRD.md` §7 và `docs/infra/system-architecture.md` (SAD). Bảng dưới đây PHẢI đồng bộ với 2 file đó — nếu lệch, PRD/SAD thắng.
+
+| Layer                  | Technology                                       | Ghi chú                                     |
+| ----------------------- | ------------------------------------------------- | --------------------------------------------- |
+| Frontend (MVP)         | React Native (Expo) + TypeScript                 | Mobile, client-only (ADR-002)               |
+| Local Storage (MVP)    | `expo-sqlite` + `expo-file-system`               | Không có backend riêng ở MVP                |
+| Validation (MVP + Phase 4) | Zod                                           | Dùng chung FE và BE                         |
+| Backend (Phase 4 — deferred) | ExpressJS (Node.js) + TypeScript            | Post-MVP, chưa thiết kế chi tiết            |
+| Database (Phase 4 — deferred) | PostgreSQL                                 | Ngoài phạm vi MVP                           |
+| ORM (Phase 4 — deferred) | Prisma + Prisma Migrate                         | Ngoài phạm vi MVP                           |
 
 ---
 

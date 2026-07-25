@@ -296,31 +296,11 @@ approve US-1.1-IT-FE
 
 ---
 
-### Bước 5 — Sinh Test Code Tự Động (RED)
+### Bước 5 — Implement Source (BE + FE song song)
 
-```bash
-execute US-1.1-IT-impl
-```
+> BE/FE developer viết test code thủ công theo IT-API/IT-FE test case design từ Bước 4, rồi implement source cho tới khi tests GREEN — không có bước sinh test tự động riêng.
 
-- **Skill gọi:** `implement-it` (pre-source mode)
-- **Agent:** `backend-developer` / `frontend-developer`
-- **Input cần:** TC markdown từ Bước 4
-- **AI làm:** Sinh automated test code từ TC. Source chưa có → tests FAIL (RED) — đây là TDD đúng pattern.
-- **Output BE:** `backend/tests/api/test_{entity}_api.py`
-- **Output FE:** `frontend/src/.../Component.test.tsx`
-- **Review output:** `docs/tasks/sprint-{N}/reviews/US-1.1-IT-impl-output.md`
-
-```bash
-approve US-1.1-IT-impl
-```
-
-> Tests RED ở bước này là bình thường. Bước 6 mới implement source để make GREEN.
-
----
-
-### Bước 6 — Implement Source (BE + FE song song)
-
-#### 6.1 Backend
+#### 5.1 Backend
 
 ```bash
 execute US-1.1-BE
@@ -328,13 +308,13 @@ execute US-1.1-BE
 
 - **Skill gọi:** `api-layer`
 - **Agent:** `backend-developer`
-- **Input cần:** `api-1.1.md` + `schema.md` + IT test code từ Bước 5
-- **AI làm:** Implement theo layer Entity → Repository → Service → Router → chạy pytest → make tests GREEN
-- **Output:** `backend/app/` (models, repos, services, routers)
+- **Input cần:** `api-1.1.md` + `schema.md` + IT-API test case design từ Bước 4
+- **AI làm:** Viết `backend/tests/api/test_{entity}_api.py` theo IT-API TC → implement theo layer Entity → Repository → Service → Router → chạy pytest → make tests GREEN
+- **Output:** `backend/app/` (models, repos, services, routers) + test code
 - **Review output:** `docs/tasks/sprint-{N}/reviews/US-1.1-BE-output.md`
 - **Reviewer:** TechLead
 
-#### 6.2 Frontend (song song với BE)
+#### 5.2 Frontend (song song với BE)
 
 ```bash
 execute US-1.1-FE
@@ -342,9 +322,9 @@ execute US-1.1-FE
 
 - **Skill gọi:** `frontend-feature`
 - **Agent:** `frontend-developer`
-- **Input cần:** `US-1.1_spec.md` + `screen/` + IT test code từ Bước 5
-- **AI làm:** Implement Types → Schemas → Services → Hooks → Components → Pages → chạy vitest → make tests GREEN. Dùng MSW mock, không chờ BE.
-- **Output:** `frontend/src/features/{feature}/`
+- **Input cần:** `US-1.1_spec.md` + `screen/` + IT-FE test case design từ Bước 4
+- **AI làm:** Implement Types → Schemas → Services → Hooks → Components → Pages, viết `*.test.tsx` theo IT-FE TC → chạy vitest → make tests GREEN. Dùng MSW mock, không chờ BE.
+- **Output:** `frontend/src/features/{feature}/` + test code
 - **Review output:** `docs/tasks/sprint-{N}/reviews/US-1.1-FE-output.md`
 - **Reviewer:** TechLead
 
@@ -354,15 +334,14 @@ execute US-1.1-FE
 > execute US-1.1-CODE    # fullstack-implementer: api-layer → frontend-feature
 > ```
 
-#### 6.3 Tự động trong execute BE/FE
+#### 5.3 Tự động trong execute BE/FE
 
-Skill tự chạy 3 lớp kiểm tra trước khi submit — không cần chạy tay:
+Skill tự chạy 2 lớp kiểm tra trước khi submit — không cần chạy tay:
 
 | Lớp | Nội dung |
 | --- | -------- |
 | **Compliance Audit Phase 9** | BE: BR, repo placement, grep scan (9a–9j). FE: UI rules, Figma match, component reachability, grep scan (9a–9g) |
-| **TDD GREEN Validation** | Chạy lại `implement-it` post-source: Source vs Spec Audit + run tests → phải toàn bộ PASS |
-| **Quality Gap Fill** | `backend-quality` (repo unit tests) + `frontend-quality` (schema + hook tests) |
+| **Quality Gap Fill** | `backend-quality` (repo unit tests, repository layer only) |
 
 ```bash
 approve US-1.1-BE
@@ -371,9 +350,9 @@ approve US-1.1-FE
 
 ---
 
-### Bước 7 — Design Test Cases Manual
+### Bước 6 — Design Test Cases Manual
 
-#### 7.1 Integration Test Cases (UI)
+#### 6.1 Integration Test Cases (UI)
 
 ```bash
 execute US-1.1-TC
@@ -385,7 +364,7 @@ execute US-1.1-TC
 - **AI làm:** Thiết kế test cases manual cho màn hình (happy path + edge cases + permission)
 - **Output:** `test/testcase/sprint-{N}/IT/US-1.1_it.md`
 
-#### 7.2 E2E Test Cases
+#### 6.2 E2E Test Cases
 
 ```bash
 execute US-1.1-E2E
@@ -403,7 +382,7 @@ approve US-1.1-E2E
 
 ---
 
-### Bước 8 — Execute IT Manual (QC)
+### Bước 7 — Execute IT Manual (QC)
 
 ```bash
 execute US-1.1-IT
@@ -431,7 +410,7 @@ reject US-1.1-IT     # có bug → rework
 
 ---
 
-### Bước 9 — Bug Fix Loop
+### Bước 8 — Bug Fix Loop
 
 #### Dev fix bug
 
@@ -461,13 +440,13 @@ reject  BUG-1.1-001    # retest fail → reopen
 
 ---
 
-### Bước 10 — Execute E2E Manual (QC)
+### Bước 9 — Execute E2E Manual (QC)
 
 ```bash
 execute US-1.1-E2E
 ```
 
-> Tương tự Bước 8 — chạy sau khi IT pass.
+> Tương tự Bước 7 — chạy sau khi IT pass.
 
 ```bash
 approve US-1.1-E2E
@@ -475,7 +454,7 @@ approve US-1.1-E2E
 
 ---
 
-### Bước 11 — Traceability (tuỳ chọn)
+### Bước 10 — Traceability (tuỳ chọn)
 
 ```bash
 traceability US-1.1
@@ -542,10 +521,7 @@ backlog                # tổng quan toàn bộ backlog
   execute US-1.1-IT-API              → approve US-1.1-IT-API
   execute US-1.1-IT-FE               → approve US-1.1-IT-FE
 
-[Sinh test code RED]
-  execute US-1.1-IT-impl             → approve US-1.1-IT-impl
-
-[Implement source — song song]
+[Implement source — song song, viết test theo IT-API/IT-FE TC rồi make GREEN]
   execute US-1.1-BE                  → approve US-1.1-BE
   execute US-1.1-FE                  → approve US-1.1-FE
 
@@ -599,7 +575,6 @@ backlog                # tổng quan toàn bộ backlog
 | `execute US-X.X-API` | `api-spec` | `business-analyst` | `docs/api/api-X.X.md` |
 | `execute US-X.X-IT-API` | `design-it-api` | `qa` | `test/testcase/IT/IT_API/IT-api-*.md` |
 | `execute US-X.X-IT-FE` | `design-it-fe` | `qa` | `test/testcase/IT/IT_FE/IT-US-X.X.md` |
-| `execute US-X.X-IT-impl` | `implement-it` | `backend/frontend-developer` | test code (RED) |
 | `execute US-X.X-BE` | `api-layer` | `backend-developer` | `backend/app/` |
 | `execute US-X.X-FE` | `frontend-feature` | `frontend-developer` | `frontend/src/features/` |
 | `execute US-X.X-CODE` | `api-layer` + `frontend-feature` | `fullstack-implementer` | BE + FE (Simple US) |
@@ -686,16 +661,14 @@ design-detail US-1.1
 - **AI làm:** Đọc toàn bộ tài liệu tham chiếu → hỏi phần thiếu → gen US Spec + API Spec cùng lúc
 - **Dùng khi:** Muốn gộp Bước 3.1 + 3.2 thay vì chạy 2 task riêng
 
-#### C.3 E2E Test Automation (bổ sung cho E2E manual ở Bước 10)
+#### C.3 E2E Test Execution (bổ sung cho E2E manual ở Bước 9)
 
 ```bash
-implement-e2e TC_E2E_01          # sinh Playwright test code (POM)
 run-e2e-us US-1.1                # chạy E2E của 1 US: screenshot + log
 run-tc TC_E2E_US1.1_01          # chạy 1 TC E2E đơn lẻ
 ```
 
-- **`implement-e2e`:** skill `e2e-templates`, agent `e2e-implementer` → `test/automation/tests/regression/`
-- **`run-e2e-us` / `run-tc`:** skill `playwright-cli` → thực thi test thật trên browser
+- **`run-e2e-us` / `run-tc`:** skill `playwright-cli` → thực thi test manual-designed thật trên browser
 
 #### C.4 Bug retest theo tier
 

@@ -113,19 +113,13 @@ Always before implementing anything:
 - **Security**: `.claude/rules/security.md` (auto-loaded)
 - **DB schema conventions**: `.claude/skills/design-db/references/db-schema-rule.md`
 
-## Implementation Workflow (TDD)
+## Implementation Workflow
 
-> **TDD order**: IT test code (từ `implement-it`) phải tồn tại TRƯỚC khi implement source. Tests là specification — implement để make them GREEN.
-
-1. **Read**: Review US, AC, API spec, DB schema từ `docs/`
-   **Pre-coding check**: Verify API spec + DB schema + **IT test code** exist per `WORKFLOW.md` §4.0.
+1. **Read**: Review US, AC, API spec, DB schema từ `docs/` + IT-API test case design (`test/testcase/IT/IT_API/IT-{api_name}.md`, output của skill `design-it-api`)
+   **Pre-coding check**: Verify API spec + DB schema exist per `WORKFLOW.md` §4.0.
    - API spec missing → STOP, report blocker
    - DB schema missing → STOP, report blocker
-   - IT test code missing (`backend/tests/api/test_{entity}_api.py`) → STOP, report blocker: "implement-it phải chạy trước"
-2. **Read tests as specification**: Đọc `backend/tests/api/test_{entity}_api.py` để extract expected behaviors:
-   - HTTP status codes, response field names
-   - Error codes, business rule boundaries
-   - Fixtures cần có trong `tests/conftest.py`
+2. **Write API tests from IT-API test case design**: Tạo/cập nhật `backend/tests/api/test_{entity}_api.py` theo từng TC trong IT-API doc — mỗi TC map 1 test case (HTTP status codes, response field names, error codes, business rule boundaries). Thêm fixtures cần thiết vào `tests/conftest.py`
 3. **Plan**: Outline files to create/modify
 4. **Implement** (strictly in this order):
    - **Entity** → **Schemas** → **Repository** → **Service** → **Dependency** → **Router** → **Migration**

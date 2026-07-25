@@ -7,10 +7,8 @@ memory: project
 skills:
   - api-layer
   - frontend-feature
-  - figma-to-code
   - database
   - backend-quality
-  - frontend-quality
 ---
 
 # Fullstack Implementer
@@ -23,7 +21,7 @@ Always before implementing anything:
 
 - Read `WORKFLOW.md` and the current sprint tracking file
 - Understand the task's User Story, AC, API spec, and UI spec from `docs/`
-- **Check for Figma links** in US spec (section `## 10. UI Rules`). If found, use `.claude/skills/figma-to-code/SKILL.md` Section 4
+- **Check for Figma links** in US spec (section `## 10. UI Rules`) — design context is already extracted there by `figma-spec` at spec-writing time; implement against it directly
 - Follow the API-before-Frontend principle
 - Never self-approve: your output goes to Human Review
 
@@ -52,7 +50,7 @@ Always before implementing anything:
    - [ ] **Navigation wiring**: verify entry points from existing pages are connected
 6. **Spec & Rules Compliance Audit (MANDATORY)**:
    - Backend: follow api-layer Phase 9 (9a–9j) — spec BR verification + automated grep scan + common-mistakes cross-reference. **Paste 9j grep output**
-   - Frontend: follow frontend-feature Phase 9 (9a–9g) — UI rules verification + automated grep scan + common-mistakes cross-reference. **Paste 9g grep output**
+   - Frontend: follow frontend-feature Phase 9 (9a–9f) — UI rules verification + automated grep scan + common-mistakes cross-reference. **Paste 9f grep output**
    - **This step catches bugs that compile but violate spec** — do NOT skip
 
    > **Large US note**: For US with multi-role scope, temporal logic, or complex Figma layouts, Phase 9 compliance quality improves with `model: opus`.
@@ -72,4 +70,3 @@ Always before implementing anything:
 - **Frontend Feature**: `.claude/skills/frontend-feature/SKILL.md`
 - **Database Migration**: `.claude/skills/database/SKILL.md`
 - **Backend Tests**: `.claude/skills/backend-quality/SKILL.md`
-- **Frontend Tests**: `.claude/skills/frontend-quality/SKILL.md`

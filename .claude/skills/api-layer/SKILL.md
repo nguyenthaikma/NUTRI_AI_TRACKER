@@ -148,68 +148,24 @@ If YES: follow `.claude/skills/database/SKILL.md`, run `uv run alembic revision 
 
 Verify: `ls -t backend/alembic/versions/ | head -3` — if no new file → go back and create it.
 
-### Phase 8 — Read Tests & Verify GREEN (TDD)
+### Phase 8 — Write Tests & Verify GREEN
 
-> **TDD workflow**: IT test code được `implement-it` generate TRƯỚC khi BE implementation. Phase này đọc tests đó như specification và chạy chúng để verify source code đúng.
+> BE developer viết API test code thủ công theo IT-API test case design (`test/testcase/IT/IT_API/IT-{api_name}.md`, output của skill `design-it-api`) — không có bước sinh test tự động.
 
-#### Bước 1 — Kiểm tra IT test code tồn tại
+#### Bước 1 — Viết/cập nhật API test theo IT-API test case design
 
-```bash
-# Glob: backend/tests/api/test_{entity}_api.py
-# Glob: backend/tests/services/test_{entity}_svc.py  (nếu có)
-```
+Đọc IT-API test case doc, map mỗi TC sang 1 test trong `backend/tests/api/test_{entity}_api.py` (và `tests/services/test_{entity}_svc.py` nếu cần): HTTP status codes, response field names/values, error codes, business rule boundaries. Thêm fixtures cần thiết vào `tests/conftest.py`.
 
-- Nếu test files chưa tồn tại → **STOP**: IT task (implement-it) phải chạy trước. Báo blocker.
-- Nếu đã tồn tại → tiếp tục Bước 2
-
-#### Bước 2 — Đọc tests như specification
-
-Đọc test files để hiểu: HTTP status codes, response field names/values, error codes, business rule boundaries, fixtures cần có trong `tests/conftest.py`.
-
-#### Bước 3 — Chạy tests
+#### Bước 2 — Chạy tests
 
 ```bash
 cd backend && uv run pytest tests/api/test_{entity}_api.py -v --tb=short
 ```
 
-- Tests **PASS** → tiếp tục Bước 3.5 rồi Bước 4 trước khi sang Phase 9
-- Tests **FAIL** → đọc error, xác định layer sai, fix source → chạy lại. **KHÔNG sửa test** — tests là ground truth
+- Tests **PASS** → tiếp tục Bước 3
+- Tests **FAIL** → đọc error, xác định layer sai, fix source → chạy lại
 
-#### Bước 3.5 — TDD State Update (MANDATORY sau khi IT tests GREEN)
-
-> **BẮT BUỘC.** Không được bỏ qua. Đây là bước close the TDD loop — đảm bảo trạng thái RED/GREEN luôn chính xác trong cả test file lẫn IT-impl output.
-
-**3.5.1 — Cập nhật TDD State comment trong test file:**
-
-Tìm dòng `TDD State: 🔴 RED — source not yet implemented` trong mỗi test file đã GREEN, thay bằng:
-
-```text
-TDD State: ✅ GREEN — {N} tests passed ({date})
-```
-
-**3.5.2 — Cập nhật IT-impl output file:**
-
-Tìm file `docs/tasks/sprint-{N}/reviews/{US-X.X}-IT-impl-output.md`:
-
-- Thay thế `### TDD Red State` bằng:
-
-  ```text
-  ### TDD GREEN State ✅
-  ✅ {N} tests — ALL PASSED (validated by BE task {task-id} on {date})
-  - Validated date: {date}
-  - Source-Spec audit: passed
-  ```
-
-- Cập nhật TC Coverage table: tất cả `🔴 pending` → `✅ pass`
-- Cập nhật Run result: `PRE-SOURCE: ...` → `POST-SOURCE: All {N} tests passed.`
-
-> Nếu chỉ pass 1 phần (IT_API GREEN nhưng IT_FE chưa chạy): chỉ update phần đã GREEN, giữ nguyên 🔴 cho phần chưa validate.
-
-**3.5.3 (OPTIONAL) — Source vs Spec Audit nếu nghi ngờ test có lỗi:**
-
-`/implement-it {API-ID}` — tự detect post-source mode, chạy source vs spec audit và existing test audit.
-
-#### Bước 4 — Repository gap-fill (sau khi IT tests GREEN)
+#### Bước 3 — Repository gap-fill (sau khi IT tests GREEN)
 
 Invoke `backend-quality` (Repository layer ONLY — `tests/unit/repositories/`):
 
@@ -239,10 +195,6 @@ Target ≥ 80%, goal 100%. Uncoverable lines: `# pragma: no cover` với justifi
 >    ```text
 >    TOTAL   NNN   M   XX%
 >    ```
->
-> 3. TDD State updated (Bước 3.5):
->    - Test file docstring: `TDD State: ✅ GREEN — N tests passed (date)` ✅
->    - IT-impl output file: `### TDD RED State` → `### TDD GREEN State ✅` ✅
 >
 > Writing "tests pass" WITHOUT the pasted terminal output = insufficient evidence. Re-run.
 

@@ -9,7 +9,6 @@ description: "Sub-skill: fetch Figma design data for screens of a given US. Auto
 
 Read these before executing the workflow:
 
-- `.claude/skills/figma-to-code/SKILL.md`
 - `docs/spec/screen/screen-list.md`
 - `.claude/rules/markdownlint-output.md` — output quality: mọi file `.md` do skill sinh/sửa phải pass markdownlint
 

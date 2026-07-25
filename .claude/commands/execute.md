@@ -23,7 +23,7 @@ Thực hiện task hoặc bug `$ARGUMENTS` trong sprint hiện tại.
   - ID bắt đầu bằng `DP-` → **Basic Design task** → đọc `docs/tasks/basic-design/basic-design-tracking.md`
   - ID bắt đầu bằng `CR-` và **không có suffix task type** (VD: `CR-024`) → **CR Status View** → thực hiện theo **CR Status View** bên dưới, DỪNG
   - ID bắt đầu bằng `CR-` và **có suffix task type** (VD: `CR-023-BE`) → **CR task** → extract CR-ID → đọc `docs/tasks/changes/CR-tasks/CR-NNN.md` → thực hiện theo **CR Flow** bên dưới
-  - Còn lại → **Sprint task** (SPEC/API/TC/IT-API/IT-FE/IT-impl/BE/FE/CODE/E2E) → xác định US-ID từ task-id (VD: `US-9.1-BE` → `US-9.1`) → đọc `docs/tasks/sprint-{N}/us-tasks/US-X.X.md`
+  - Còn lại → **Sprint task** (SPEC/API/TC/IT-API/IT-FE/BE/FE/CODE/E2E-US) → xác định US-ID từ task-id (VD: `US-9.1-BE` → `US-9.1`) → đọc `docs/tasks/sprint-{N}/us-tasks/US-X.X.md`
 - Verify status = `new` hoặc `in_progress` (không execute task/bug đang blocked hoặc đã done)
 - **Xác định task mode** từ cột `Mode` trong tracking file (Sprint task / Basic Design):
   - `AI` (default) → AI thực hiện, gen output, submit review
@@ -127,13 +127,12 @@ _Nếu input là `#NNN`:_
 
 Verify prerequisites exist per `WORKFLOW.md` §4.0:
 
-- **BE task**: API spec (`docs/api/api-{feature}.md`) ✅ + DB schema updated ✅ + **IT test code** (`backend/tests/api/test_{entity}_api.py`) ✅
-- **FE task**: API spec ✅ + US spec (`docs/spec/US-spec/US-*_spec.md`) ✅ + **IT test code** (`frontend/src/features/{feature}/components/*.test.tsx`) ✅
+- **BE task**: API spec (`docs/api/api-{feature}.md`) ✅ + DB schema updated ✅
+- **FE task**: API spec ✅ + US spec (`docs/spec/US-spec/US-*_spec.md`) ✅
 - **IT-API task**: SPEC done ✅ + API spec done ✅ (không cần BE done)
 - **IT-FE task**: SPEC done ✅ + API spec done ✅ (không cần FE done)
-- **IT-impl task**: TC markdown file tồn tại (`test/testcase/IT/IT_API/IT-*.md` hoặc `test/testcase/IT/IT_FE/IT-US-*.md`) ✅
 
-> **TDD workflow note**: IT test code phải được generate bởi `implement-it` TRƯỚC khi BE/FE task chạy. Thứ tự đúng: IT-API/IT-FE (design) → implement-it (generate RED tests) → BE/FE (implement source → GREEN). Nếu IT test code chưa có → report blocker "Cần chạy implement-it trước".
+> **Ghi chú**: MVP không có automated test (manual verification only, per PRD §7.3). IT-API/IT-FE là test case design cho QC chạy manual (skill `design-it-api`/`design-it-fe`) — không sinh test code tự động.
 
 If any prerequisite missing → status stays `new`, report blocker, STOP.
 
@@ -196,13 +195,9 @@ AI không thực hiện task. Thay vào đó:
 - **E2E-US**: Agent `qa` → skill `design-e2e-us`.
 - **IT-API**: Agent `qa` → skill `design-it-api`. Output: `test/testcase/IT/IT_API/IT-{api_name}.md`. **KHÔNG update trace index trong bước này** — trace update chỉ chạy qua skill traceability ở approve flow.
 - **IT-FE**: Agent `qa` → skill `design-it-fe`. Input: US spec (`docs/spec/US-spec/US-{id}_spec.md`) + API spec để tạo mock data. Output: `test/testcase/IT/IT_FE/IT-US-{id}.md`. **KHÔNG update trace index trong bước này** — trace update chỉ chạy qua skill traceability ở approve flow.
-- **IT-impl** (generate test code từ TC markdown): Skill `implement-it`. Input: US ID hoặc API ID. Chạy TRƯỚC BE/FE task — generate RED tests từ TC spec.
-  - IT-impl pre-source: implement-it Phase 0.5 detect source chưa có → skip audit → generate RED tests
-  - IT-impl post-source: implement-it Phase 0.5 detect source đã có → chạy đầy đủ audit + validate GREEN
-- **BE**: Agent `backend-developer` → skill `api-layer`. Input: API spec (`docs/api/api-*.md`) + DB schema (`docs/database/schema.md`) + IT test code. Rules `security.md` + `content-conventions.md` auto-loaded. **BE phải make IT tests GREEN** — chạy `uv run pytest tests/api/test_{entity}_api.py -v` cuối task.
-- **FE**: Agent `frontend-developer` → skill `frontend-feature`. Input: US spec (`docs/spec/US-spec/US-*_spec.md`) + screen spec (`docs/spec/screen/*.md`) + IT test code. Rules `content-conventions.md` auto-loaded. **FE phải make IT tests GREEN** — chạy `pnpm vitest run {test file}` cuối task.
-- **CODE** (BE+FE gộp — Simple US only): Agent `fullstack-implementer`. BE trước (api-layer), FE sau (frontend-feature). **Phải make IT tests GREEN** cho cả BE và FE.
-- **Auto**: Agent `e2e-implementer` → skill `e2e-templates`.
+- **BE**: Agent `backend-developer` → skill `api-layer`. Input: API spec (`docs/api/api-*.md`) + DB schema (`docs/database/schema.md`). Rules `security.md` + `content-conventions.md` auto-loaded.
+- **FE**: Agent `frontend-developer` → skill `frontend-feature`. Input: US spec (`docs/spec/US-spec/US-*_spec.md`) + screen spec (`docs/spec/screen/*.md`). Rules `content-conventions.md` auto-loaded.
+- **CODE** (BE+FE gộp — Simple US only): Agent `fullstack-implementer`. BE trước (api-layer), FE sau (frontend-feature).
 
 ### 3.5. MANDATORY Compliance Gate (AI mode — BE/FE/CODE only)
 
@@ -235,65 +230,6 @@ Bước này là **verification rằng skill đã chạy Phase 9 (STOP GATE)**. 
    - Kết quả Actor Coverage (số roles trong spec vs số branches trong code)
 
 3. **Final check**: output file PHẢI có `## Compliance Gate Results` section VỚI pasted grep output. Thiếu evidence → task chưa qua gate → **KHÔNG submit review**.
-
-### 3.6. TDD GREEN Validation (AI mode — BE/FE/CODE only)
-
-> **BẮT BUỘC.** Step này đảm bảo source code mới implement ĐÚNG spec thông qua IT tests đã generate ở IT-impl (RED) trước đó.
-
-#### Quy trình
-
-1. **Chạy lại implement-it ở post-source mode**:
-   - BE task: `/implement-it {API-ID}` (ví dụ: `/implement-it RCARD-001`)
-   - FE task: `/implement-it {US-ID}` (ví dụ: `/implement-it US-6.1`)
-   - CODE task: chạy cả API-ID và US-ID
-
-2. **implement-it sẽ auto-detect post-source mode** (Phase 0.5) → chạy đầy đủ:
-   - Phase 2.5: Source vs Spec Audit → phát hiện source-spec mismatch
-   - Phase 3.5: Existing Test Audit → phát hiện legacy tests sai logic
-   - Phase 7: Run tests → tất cả phải GREEN
-
-3. **Kết quả:**
-   - ✅ Tất cả tests GREEN + no blockers → proceed to Step 4 (Submit)
-   - ❌ Tests FAIL hoặc có blockers → fix source code → chạy lại → lặp cho đến GREEN
-   - ⛔ Blocker không fix được (spec drift, missing feature) → report blocker, STOP
-
-4. **Paste test result** vào **BE/FE output file** section `## TDD GREEN Validation`:
-
-   ```text
-   ## TDD GREEN Validation
-   - implement-it mode: POST-SOURCE
-   - IT tests: {N}/{N} passed ✅
-   - Source-Spec mismatches: 0
-   - Legacy test issues: 0
-   ```
-
-5. **Update IT-impl output file** — cập nhật RED → GREEN:
-   - Tìm file: `docs/tasks/sprint-{N}/reviews/US-X.X-IT-impl-output.md`
-   - **Thay thế** section `### TDD Red State` bằng:
-
-     ```text
-     ### TDD GREEN State ✅
-     ✅ {N} tests — ALL PASSED (validated by Step 3.6 of {BE/FE task-id})
-     - Validated date: {ngày hôm nay}
-     - Source-Spec audit: passed
-     ```
-
-   - **Cập nhật** TC Coverage table: tất cả `🔴 pending` → `✅ pass`
-   - **Cập nhật** Run result: `PRE-SOURCE: ...` → `POST-SOURCE: All {N} tests passed.`
-   - **Cập nhật TDD State comment** trong chính file test code:
-     - BE: `backend/tests/api/test_*_api.py` → `TDD State: 🔴 RED — source not yet implemented` → `TDD State: ✅ GREEN — {N} tests passed ({date})`
-     - FE: `frontend/src/.../pages/*.test.tsx` → tương tự
-
-   > Nếu chỉ pass 1 phần (IT_API GREEN nhưng IT_FE chưa chạy): chỉ update phần đã GREEN, giữ nguyên 🔴 cho phần chưa validate.
-
-6. **Verification gate trước khi submit** — orchestrator kiểm tra output file từ sub-agent:
-   - BE output file có section `## TDD GREEN Validation`? Nếu **không** → sub-agent đã bỏ qua step này → **KHÔNG submit**, yêu cầu sub-agent update.
-   - IT-impl output file đã flip sang `### TDD GREEN State ✅`? Nếu **không** → thực hiện ngay trước khi submit.
-   - Test file docstring đã có `TDD State: ✅ GREEN`? Nếu **không** → update ngay.
-
-> **Lý do step này tồn tại**: IT-impl (RED) tạo tests trước khi có source. BE/FE implement source. Nếu không re-validate, source có thể "pass tests vì sửa tests" hoặc có mismatch spec mà không ai biết. Step 3.6 close the TDD loop — và update IT-impl output để trạng thái RED/GREEN luôn chính xác.
->
-> **Root cause của bug này** (2026-05-17): api-layer SKILL.md Phase 8 Bước 3.5 đánh dấu OPTIONAL → sub-agent bỏ qua → TDD State không bao giờ được update. Fix: Bước 3.5 trong api-layer đã được đổi thành MANDATORY.
 
 ### 4. Submit for review
 

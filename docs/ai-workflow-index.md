@@ -21,7 +21,7 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 
 ---
 
-## 2. Agents (11)
+## 2. Agents (9)
 
 | Agent                   | Vai trò                                     |
 | ----------------------- | ------------------------------------------- |
@@ -31,7 +31,6 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 | `frontend-developer`    | Feature module (React 19 + Vite)            |
 | `fullstack-implementer` | BE + FE gộp (Simple US / CODE task)         |
 | `qa`                    | Thiết kế IT / E2E test case                 |
-| `e2e-implementer`       | Automation Playwright (POM)                 |
 | `project-manager`       | Planning, tracking, backlog, bug/CR logging |
 | `devops-engineer`       | Docker, dependencies, CI/CD, code quality   |
 | `infra-engineer`        | AWS infra (Terraform)                       |
@@ -102,23 +101,18 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 
 ### 3.5 Implementation (Dev)
 
-| Command                                   | Skill                          | Agent                        | Output                            |
-| ----------------------------------------- | ------------------------------ | ---------------------------- | --------------------------------- |
-| `execute US-X.X-IT-impl`                  | `implement-it`                 | `backend/frontend-developer` | Test code RED (chưa có source)    |
-| `execute US-X.X-BE`                       | `api-layer`                    | `backend-developer`          | `backend/app/` -> tests GREEN     |
-| `execute US-X.X-FE`                       | `frontend-feature`             | `frontend-developer`         | `frontend/src/features/` -> GREEN |
-| `execute US-X.X-CODE`                     | `api-layer`+`frontend-feature` | `fullstack-implementer`      | BE + FE (Simple US)               |
-| _(auto/skill)_ `implement-it` post-source | `implement-it`                 | dev                          | Re-validate GREEN (TDD loop)      |
-| _(auto/skill)_ `backend-quality`          | `backend-quality`              | `backend-developer`          | Repo-layer unit tests (gap fill)  |
-| _(auto/skill)_ `frontend-quality`         | `frontend-quality`             | `frontend-developer`         | Schema + hook tests (gap fill)    |
-| _(skill)_ `database`                      | `database`                     | `backend-developer`          | Alembic migration                 |
-| _(skill)_ `figma-to-code`                 | `figma-to-code`                | `frontend-developer`         | React component từ Figma URL      |
+| Command                          | Skill                          | Agent                   | Output                                                               |
+| ---------------------------------- | ------------------------------- | ------------------------- | ----------------------------------------------------------------------- |
+| `execute US-X.X-BE`               | `api-layer`                    | `backend-developer`     | `backend/app/` + API tests (viết theo IT-API TC) -> GREEN              |
+| `execute US-X.X-FE`               | `frontend-feature`             | `frontend-developer`    | `frontend/src/features/` + component tests (theo IT-FE TC) -> GREEN    |
+| `execute US-X.X-CODE`              | `api-layer`+`frontend-feature` | `fullstack-implementer` | BE + FE (Simple US)                                                   |
+| _(auto/skill)_ `backend-quality`  | `backend-quality`              | `backend-developer`     | Repo-layer unit tests (gap fill)                                      |
+| _(skill)_ `database`              | `database`                     | `backend-developer`     | Alembic migration                                                     |
 
 ### 3.6 Test Automation & Execution (nhánh còn thiếu trong mạch chính)
 
 | Command                   | Skill                            | Agent             | Output / Tác dụng                     |
 | ------------------------- | -------------------------------- | ----------------- | ------------------------------------- |
-| `implement-e2e TC_E2E_NN` | `e2e-templates`                  | `e2e-implementer` | Playwright test code (POM)            |
 | `run-e2e-us US-X.X`       | `playwright-cli`                 | —                 | Chạy E2E của 1 US, screenshot + log   |
 | `run-tc TC_E2E_USX.X_NN`  | `playwright-cli`                 | —                 | Chạy 1 TC E2E đơn lẻ                  |
 | `retest #NNN`             | `test-strategy`+`playwright-cli` | —                 | Test 1 bug theo tier phù hợp          |
@@ -186,12 +180,11 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 [Giai đoạn II — Per Sprint / Per US]
   sprint plan -> sync-est {N} -> tasks ready
   (SPEC ∥ API) -> self-review-spec
-  (IT-API ∥ IT-FE) -> IT-impl (RED)
-  (BE ∥ FE) hoặc CODE  -> tests GREEN
+  (IT-API ∥ IT-FE) design
+  (BE ∥ FE) hoặc CODE  -> viết test theo IT-API/IT-FE TC -> GREEN
   (TC ∥ E2E) design
   IT manual (QC) -> [log-bug -> fix-bug -> sync-bugs -> retest]
   E2E manual / run-e2e-us
-  implement-e2e                      # (tùy chọn) automation regression
   traceability
 
 [Bảo trì sau khi done — Change Request]
@@ -205,7 +198,7 @@ Trung tâm điều phối là [execute.md](../.claude/commands/execute.md) — n
 - **Human-in-the-loop**: AI không tự approve; mọi output qua `approve`/`reject`.
 - **State machine bằng Markdown**: status `🆕 new -> 🔄 in_progress -> 👀 review -> ✅ done`.
 - **Gate & dependency**: `execute` chặn nếu prerequisite chưa done (blocker check).
-- **TDD RED -> GREEN**: sinh test trước -> code sau -> re-validate.
+- **Test trước, code sau**: BE/FE developer viết test theo IT-API/IT-FE test case design trước, implement source cho tới khi GREEN.
 - **Compliance Gate**: BE/FE bắt buộc qua Phase 9 (grep scan) + paste evidence.
 - **Delta-first cho CR**: chỉ xử lý phần thay đổi, tránh under/over-implementation.
 

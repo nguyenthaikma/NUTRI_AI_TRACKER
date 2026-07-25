@@ -1,6 +1,6 @@
 ---
 name: backend-quality
-description: Write Pytest repository-layer unit tests to fill DB-layer coverage gaps after implement-it has generated TC-mapped API tests. Run AFTER IT tests are GREEN. Scope is repository layer only — service and API tests are owned by implement-it.
+description: Write Pytest repository-layer unit tests to fill DB-layer coverage gaps after BE developer has manually written TC-mapped API tests. Run AFTER IT tests are GREEN. Scope is repository layer only — service and API tests are owned by the BE developer per IT test case design.
 ---
 
 # backend-quality
@@ -21,18 +21,18 @@ Read these before executing the workflow:
 
 ## 1. Overview
 
-**Vai trò trong TDD workflow**: Coverage gap filler — chạy SAU KHI implement-it đã generate TC-mapped API tests VÀ BE developer đã implement source code GREEN.
+**Vai trò**: Coverage gap filler — chạy SAU KHI BE developer đã viết API/service tests theo IT test case design (skill `design-it-api`) VÀ source code đã GREEN.
 
 **Scope**: Repository layer ONLY — `tests/unit/repositories/`.
 
 - Repository tests test DB operations (CRUD, constraints, FK handling) — **spec-independent**
-- Service, API, E2E tests thuộc về **implement-it** — KHÔNG viết ở đây
+- Service, API, E2E tests thuộc về BE developer (viết thủ công theo IT test case) — KHÔNG viết ở đây
 
 **Lý do scope giới hạn**:
 
 - Repository layer là pure technical (SQL, constraints) — không phụ thuộc business spec
-- Service layer implement business rules từ spec → test phải do implement-it sở hữu để đảm bảo spec-accuracy
-- Nếu backend-quality viết service tests, khi implement-it fix source bug, service tests cũ sẽ break (cascade problem)
+- Service layer implement business rules từ spec → test phải do BE developer sở hữu để đảm bảo spec-accuracy
+- Nếu backend-quality viết service tests, khi BE developer fix source bug, service tests cũ sẽ break (cascade problem)
 
 ## 2. Usage
 
@@ -56,8 +56,8 @@ Input: Feature name (e.g., "Red Cards")
 cd backend && uv run pytest tests/api/test_{entity}_api.py -v --tb=short
 ```
 
-- Nếu IT tests **không tồn tại** → STOP. Chạy `implement-it` trước để generate tests.
-- Nếu IT tests **FAIL** → STOP. Source code chưa đúng spec — BE developer phải fix source cho đến khi GREEN. Chạy `execute.md` Step 3.6 (TDD GREEN Validation) trước.
+- Nếu IT tests **không tồn tại** → STOP. BE developer phải viết API tests theo IT test case design (`design-it-api`) trước.
+- Nếu IT tests **FAIL** → STOP. Source code chưa đúng spec — BE developer phải fix source cho đến khi GREEN trước khi chạy backend-quality.
 - **Chỉ chạy backend-quality khi tất cả IT tests PASS** — nếu không, repository tests có thể được viết trên codebase sai.
 
 ## 3. Tools
@@ -115,9 +115,9 @@ async def test_create_entity_duplicate_raises_constraint(db_session: AsyncSessio
 
 **KHÔNG viết** tests cho:
 
-- Business rules (thuộc implement-it)
-- HTTP status codes (thuộc implement-it)
-- Authentication/authorization logic (thuộc implement-it)
+- Business rules (thuộc BE developer)
+- HTTP status codes (thuộc BE developer)
+- Authentication/authorization logic (thuộc BE developer)
 
 ### Phase 4 — Coverage Analysis & Gap Filling
 
@@ -159,7 +159,7 @@ tests/
 │   └── repositories/
 │       └── test_{entity}_repository.py    ← backend-quality output
 ├── api/
-│   └── test_{entity}_api.py              ← implement-it output (DO NOT TOUCH)
+│   └── test_{entity}_api.py              ← BE developer output (DO NOT TOUCH)
 └── conftest.py
 ```
 
@@ -176,7 +176,7 @@ tests/
 
 ## 7. Common Mistakes to Avoid
 
-- **Writing service tests here** — service tests are owned by implement-it
+- **Writing service tests here** — service tests are owned by the BE developer
 - **Duplicating IT test scenarios** — check uncovered lines first, only fill gaps
 - **Adding `@pytest.mark.asyncio`** — redundant, remove if seen
 - **Sharing mutable state between tests** — use fixtures with proper scope

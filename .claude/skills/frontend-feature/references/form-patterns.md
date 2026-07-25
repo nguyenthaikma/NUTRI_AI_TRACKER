@@ -1,182 +1,143 @@
 # React Hook Form + Zod Patterns
 
-Quick-reference patterns for forms in this project.
+Quick-reference patterns for forms trong dự án này (React Native/Expo). Logic validation (Zod) giữ nguyên tinh thần so với web — chỉ khác input component (Paper thay vì shadcn/ui) và cách bind (`Controller` bắt buộc thay vì `register()`).
 
-## Basic Form Setup
+## Basic Form Setup — DailyGoal Settings Form
 
 ```typescript
-// features/teams/schemas.ts
-import { z } from "zod";
+// features/goals/schemas.ts
+import { z } from 'zod';
 
-export const teamCreateSchema = z.object({
-  name: z.string().min(1, "team.nameRequired").max(100),
-  departmentId: z.number().positive("team.departmentRequired"),
-  description: z.string().optional(),
+export const dailyGoalSchema = z.object({
+  calories: z.coerce.number().positive('goal.errors.caloriesRequired'),
+  protein: z.coerce.number().nonnegative('goal.errors.proteinInvalid'),
+  fat: z.coerce.number().nonnegative('goal.errors.fatInvalid'),
+  carbs: z.coerce.number().nonnegative('goal.errors.carbsInvalid'),
 });
 
-export type TeamCreateForm = z.infer<typeof teamCreateSchema>;
+export type DailyGoalFormData = z.infer<typeof dailyGoalSchema>;
 ```
 
 ```tsx
-// features/teams/pages/components/TeamCreateForm.tsx
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { teamCreateSchema, type TeamCreateForm } from "../../schemas";
-import { useCreateTeam } from "../../hooks/useCreateTeam";
+// features/goals/components/DailyGoalForm.tsx
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+import { TextInput, Button, HelperText } from 'react-native-paper';
+import { dailyGoalSchema, type DailyGoalFormData } from '../schemas';
 
-export function TeamCreateForm() {
-  const { t } = useTranslation();
-  const createTeam = useCreateTeam();
-
-  const form = useForm<TeamCreateForm>({
-    resolver: zodResolver(teamCreateSchema),
-    defaultValues: {
-      name: "",
-      departmentId: 0,
-      description: "",
-    },
-  });
-
-  const onSubmit = (data: TeamCreateForm) => {
-    createTeam.mutate(data, {
-      onSuccess: () => form.reset(),
-    });
-  };
-
-  return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        data-testid="team-create-form"
-      >
-        <FormField
-          control={form.control}
-          name="name"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t("team.name")}</FormLabel>
-              <FormControl>
-                <Input {...field} data-testid="team-name-input" />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <Button
-          type="submit"
-          variant="brand"
-          disabled={createTeam.isPending}
-          data-testid="team-create-submit-btn"
-        >
-          {t("common.create")}
-        </Button>
-      </form>
-    </Form>
-  );
-}
-```
-
-## isDirty Guard Pattern
-
-```tsx
-import { useBlocker } from "react-router-dom";
-
-// Inside form component
-const isDirty = form.formState.isDirty;
-
-useBlocker(
-  ({ currentLocation, nextLocation }) =>
-    isDirty && currentLocation.pathname !== nextLocation.pathname,
-);
-```
-
-## Create ↔ Edit Shared Form
-
-```tsx
-interface TeamFormProps {
-  defaultValues?: TeamCreateForm;
-  onSubmit: (data: TeamCreateForm) => void;
+interface DailyGoalFormProps {
+  defaultValues?: DailyGoalFormData;
+  onSubmit: (data: DailyGoalFormData) => void;
   isSubmitting: boolean;
-  mode: "create" | "edit";
 }
 
-export function TeamForm({
-  defaultValues,
-  onSubmit,
-  isSubmitting,
-  mode,
-}: TeamFormProps) {
+export function DailyGoalForm({ defaultValues, onSubmit, isSubmitting }: DailyGoalFormProps) {
   const { t } = useTranslation();
-
-  const form = useForm<TeamCreateForm>({
-    resolver: zodResolver(teamCreateSchema),
-    defaultValues: defaultValues ?? {
-      name: "",
-      departmentId: 0,
-    },
+  const form = useForm<DailyGoalFormData>({
+    resolver: zodResolver(dailyGoalSchema),
+    mode: 'onChange',
+    defaultValues: defaultValues ?? { calories: 0, protein: 0, fat: 0, carbs: 0 },
   });
 
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)}>
-        {/* ...fields... */}
-        <Button type="submit" variant="brand" disabled={isSubmitting}>
-          {mode === "create" ? t("common.create") : t("common.save")}
-        </Button>
-      </form>
-    </Form>
+    <View className="gap-4 p-4" testID="daily-goal-form">
+      <Controller
+        name="calories"
+        control={form.control}
+        render={({ field, fieldState }) => (
+          <View>
+            <TextInput
+              label={t('goal.calories')}
+              value={String(field.value)}
+              onChangeText={field.onChange}
+              keyboardType="numeric"
+              testID="daily-goal-calories-input"
+            />
+            {fieldState.error && (
+              <HelperText type="error">{t(fieldState.error.message ?? '')}</HelperText>
+            )}
+          </View>
+        )}
+      />
+      {/* protein, fat, carbs fields — same Controller pattern */}
+      <Button
+        mode="contained"
+        onPress={form.handleSubmit(onSubmit)}
+        disabled={!form.formState.isDirty || !form.formState.isValid || isSubmitting}
+        testID="daily-goal-submit-btn"
+      >
+        {t('common.save')}
+      </Button>
+    </View>
   );
 }
 ```
 
-## Select/Dropdown with API Data
+## isDirty + isValid Guard Pattern
 
 ```tsx
-<FormField
-  control={form.control}
-  name="departmentId"
-  render={({ field }) => (
-    <FormItem>
-      <FormLabel>{t("team.department")}</FormLabel>
-      <Select
-        onValueChange={(val) => field.onChange(Number(val))}
-        value={field.value ? String(field.value) : undefined}
-      >
-        <FormControl>
-          <SelectTrigger data-testid="team-department-select">
-            <SelectValue placeholder={t("team.selectDepartment")} />
-          </SelectTrigger>
-        </FormControl>
-        <SelectContent>
-          {departments?.map((dept) => (
-            <SelectItem key={dept.id} value={String(dept.id)}>
-              {dept.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <FormMessage />
-    </FormItem>
-  )}
-/>
+const isDirty = form.formState.isDirty;
+const isValid = form.formState.isValid;
+
+<Button disabled={!isDirty || !isValid || isSubmitting} onPress={form.handleSubmit(onSubmit)}>
+  {t('common.save')}
+</Button>;
 ```
+
+- `mode: 'onChange'` trong `useForm()` để `isValid` cập nhật real-time
+- Không dùng riêng `isDirty` — field có thể "dirty" nhưng chưa hợp lệ
+
+## Navigation Guard Pattern (rời màn hình khi form chưa lưu)
+
+> Expo Router (React Navigation) API cho việc chặn rời màn hình khác `useBlocker` của `react-router-dom`. Xác nhận tên hook chính xác (`unstable_usePreventRemove` hoặc tương đương) qua Context7/docs Expo Router tại thời điểm implement — API này còn đang thay đổi giữa các version.
+
+```tsx
+import { unstable_usePreventRemove as usePreventRemove } from 'expo-router';
+
+const isDirty = form.formState.isDirty;
+usePreventRemove(isDirty, ({ data }) => {
+  // hiển thị confirm dialog (Paper Dialog) trước khi cho phép rời màn hình
+});
+```
+
+## Free-text Correction Form Pattern (Re-prompt, FR3/BR3.1)
+
+> Không phải mọi form trong app đều là CRUD entity — luồng re-prompt là 1 ô nhập text/voice tự do để sửa kết quả AI, KHÔNG sửa tay từng field macro (BR3.1 cấm sửa tay).
+
+```tsx
+// features/meals/schemas.ts
+export const repromptSchema = z.object({
+  correctionText: z.string().min(1, 'meal.errors.correctionRequired').max(500),
+});
+
+export type RepromptFormData = z.infer<typeof repromptSchema>;
+```
+
+```tsx
+const form = useForm<RepromptFormData>({
+  resolver: zodResolver(repromptSchema),
+  defaultValues: { correctionText: '' },
+});
+
+const onSubmit = (data: RepromptFormData) => {
+  repromptMutation.mutate(data.correctionText, {
+    onSuccess: () => form.reset(),
+  });
+};
+```
+
+## Select/Dropdown Field trong Form
+
+Dùng `MealTypeMenu` (xem `component-patterns.md`) bọc trong `Controller` — không có pattern riêng cho form vì Paper `Menu` vốn đã cần `Controller` để tích hợp RHF.
 
 ## Key Rules
 
-- Always use `zodResolver` — never manual validation
-- Always add `data-testid` on form, inputs, and submit button
-- All labels via `useTranslation()` — never hardcode strings
-- Use `form.reset()` on success (create) or `form.reset(newData)` on success (edit)
-- Use shadcn/ui `Form*` components — never raw `<input>`
-- Nullable fields: use `z.string().optional()` or `z.number().nullable()`
+- Luôn dùng `zodResolver` — không tự viết validation thủ công
+- **Luôn dùng `Controller`** cho Paper input trong RHF — Paper `TextInput`/`Menu` là controlled component, không tương thích an toàn với `register()` uncontrolled ref binding
+- `testID` trên form container, mọi input, và submit button
+- Toàn bộ label/placeholder/error message qua `useTranslation()` — không hardcode
+- `form.reset()` sau khi submit thành công
+- `keyboardType="numeric"` cho input số (calories, protein, fat, carbs) + `z.coerce.number()` trong schema để convert string input sang number trước validate
+- Không có khái niệm "Create ↔ Edit" chung cho phần lớn form trong app này (không có sửa tay theo BR3.1) — chỉ áp dụng nếu 1 US cụ thể thật sự có 2 chế độ (vd. DailyGoal có thể tạo lần đầu hoặc cập nhật lại, nhưng dùng chung 1 form vì cùng field)

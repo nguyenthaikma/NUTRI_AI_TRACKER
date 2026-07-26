@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
-import { ActivityIndicator, Snackbar, Text } from 'react-native-paper';
+import { ActivityIndicator, IconButton, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -45,9 +45,19 @@ export function LogMealHomeScreen() {
         testID="log-meal-home-screen"
       >
         <ScrollView contentContainerClassName="gap-6 p-4">
-          <View className="gap-1">
-            <Text variant="headlineSmall">{t('meal.logHome.title')}</Text>
-            <Text variant="bodyMedium">{t('meal.logHome.subtitle')}</Text>
+          <View className="flex-row items-start justify-between gap-3">
+            <View className="flex-1 gap-1">
+              <Text variant="headlineSmall">{t('meal.logHome.title')}</Text>
+              <Text variant="bodyMedium">{t('meal.logHome.subtitle')}</Text>
+            </View>
+
+            {/* Entry point of SCR_SETTINGS_001 (US-6.1 spec §5 step 1). */}
+            <IconButton
+              icon="cog-outline"
+              accessibilityLabel={t('settings.title')}
+              onPress={() => router.push('/settings')}
+              testID="open-settings-btn"
+            />
           </View>
 
           <MealInputMethodActions

@@ -60,10 +60,21 @@
       "openSettings": "Open Settings"
     }
   },
+  "settings": {
+    "title": "Settings",
+    "language": {
+      "sectionTitle": "Language",
+      "description": "Choose the display language of the app",
+      "optionVi": "Vietnamese",
+      "optionEn": "English",
+      "activeHint": "Currently applied: {{language}}"
+    }
+  },
   "errors": {
     "MEAL-004": "The app needs Microphone access to record your meal description",
     "MEAL-005": "Cannot record audio right now, please try again",
     "VAL-001": "Please enter a meal description before submitting",
+    "SETTINGS-001": "Could not save the language setting, please try again",
     "SYS-001": "Something went wrong, please try again"
   }
 }

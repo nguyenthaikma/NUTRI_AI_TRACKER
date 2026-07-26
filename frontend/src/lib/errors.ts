@@ -4,7 +4,8 @@
  * Catalog rule (error-catalog.md §6): the UI maps by `code`, never by hardcoding the user message.
  * Each code has an i18n key `errors.<CODE>` in both `vi.json` and `en.json`.
  * Codes are added here by the User Story that first needs them — this file currently holds the
- * codes used by US-1.2 (voice meal logging) and US-1.3 (text meal logging).
+ * codes used by US-1.2 (voice meal logging), US-1.3 (text meal logging) and US-6.1 (language
+ * switching).
  */
 
 export const ERROR_CODES = {
@@ -16,6 +17,8 @@ export const ERROR_CODES = {
   AUDIO_RECORDING_FAILED: 'MEAL-005',
   /** VAL-001 — typed meal description is empty or whitespace only (US-1.3, BR-US1.3-1). */
   MEAL_TEXT_DESCRIPTION_EMPTY: 'VAL-001',
+  /** SETTINGS-001 — writing the locale preference to local storage failed (US-6.1, AC-3). */
+  LOCALE_SAVE_FAILED: 'SETTINGS-001',
 } as const;
 
 export type AppErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

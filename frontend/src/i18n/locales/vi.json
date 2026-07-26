@@ -60,10 +60,21 @@
       "openSettings": "Mở Cài đặt"
     }
   },
+  "settings": {
+    "title": "Cài đặt",
+    "language": {
+      "sectionTitle": "Ngôn ngữ",
+      "description": "Chọn ngôn ngữ hiển thị của ứng dụng",
+      "optionVi": "Tiếng Việt",
+      "optionEn": "Tiếng Anh",
+      "activeHint": "Đang áp dụng: {{language}}"
+    }
+  },
   "errors": {
     "MEAL-004": "Ứng dụng cần quyền truy cập Microphone để ghi âm mô tả bữa ăn",
     "MEAL-005": "Không thể ghi âm lúc này, vui lòng thử lại",
     "VAL-001": "Vui lòng nhập mô tả bữa ăn trước khi gửi",
+    "SETTINGS-001": "Không thể lưu thiết lập ngôn ngữ, vui lòng thử lại",
     "SYS-001": "Đã có lỗi xảy ra, vui lòng thử lại"
   }
 }

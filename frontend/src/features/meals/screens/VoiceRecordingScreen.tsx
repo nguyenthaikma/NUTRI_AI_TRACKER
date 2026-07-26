@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { useTranslation } from 'react-i18next';
-import { ERROR_CODES, errorMessageKey } from '@/lib/errors';
+import { RECOVERY_ACTIONS, errorMessageKey, recoveryActionFor } from '@/lib/errors';
 import { useVoiceRecorder } from '../hooks/useVoiceRecorder';
 import { RecordingIndicator } from '../components/RecordingIndicator';
 import { VoiceRecordingControls } from '../components/VoiceRecordingControls';
@@ -68,9 +68,11 @@ export function VoiceRecordingScreen() {
         onDismiss={returnToLogMealHome}
         duration={ERROR_SNACKBAR_DURATION_MS}
         action={
-          errorCode === ERROR_CODES.MICROPHONE_PERMISSION_DENIED
+          // BR-US1.2-4: MEAL-004 carries RecoveryAction = OPEN_OS_SETTINGS; read it off the code
+          // instead of comparing against a hardcoded code here.
+          errorCode !== null && recoveryActionFor(errorCode) === RECOVERY_ACTIONS.OPEN_OS_SETTINGS
             ? {
-                label: t('meal.errors.openSettings'),
+                label: t('common.openSettings'),
                 onPress: () => Linking.openSettings(),
               }
             : undefined

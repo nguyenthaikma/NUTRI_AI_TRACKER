@@ -5,9 +5,9 @@ import { ActivityIndicator, IconButton, Snackbar, Text } from 'react-native-pape
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { RECOVERY_ACTIONS, errorMessageKey, recoveryActionFor, toAppErrorCode } from '@/lib/errors';
+import type { AppErrorCode } from '@/lib/errors';
 import { MealInputMethodActions } from '../components/MealInputMethodActions';
-import { getMealErrorMessageKey, isPermissionError, toMealCaptureError } from '../errors';
-import type { MealErrorCode } from '../errors';
 import { useCaptureMealImage } from '../hooks/useCaptureMealImage';
 import { useMealStore } from '../store';
 import type { MealImageSource } from '../types';
@@ -28,12 +28,12 @@ export function LogMealHomeScreen() {
   const pendingImage = useMealStore((state) => state.pendingImage);
   const clearPendingImage = useMealStore((state) => state.clearPendingImage);
   const capture = useCaptureMealImage();
-  const [errorCode, setErrorCode] = useState<MealErrorCode | null>(null);
+  const [errorCode, setErrorCode] = useState<AppErrorCode | null>(null);
 
   const handleCapture = (source: MealImageSource) => {
     setErrorCode(null);
     capture.mutate(source, {
-      onError: (error) => setErrorCode(toMealCaptureError(error).code),
+      onError: (error) => setErrorCode(toAppErrorCode(error)),
     });
   };
 
@@ -84,16 +84,17 @@ export function LogMealHomeScreen() {
           visible={errorCode !== null}
           onDismiss={() => setErrorCode(null)}
           action={
-            errorCode !== null && isPermissionError(errorCode)
+            // BR-US1.1-5: the affordance follows the code's RecoveryAction, not a screen-local list.
+            errorCode !== null && recoveryActionFor(errorCode) === RECOVERY_ACTIONS.OPEN_OS_SETTINGS
               ? {
-                  label: t('meal.errors.openSettings'),
+                  label: t('common.openSettings'),
                   onPress: () => Linking.openSettings(),
                 }
               : undefined
           }
           testID="meal-capture-error-snackbar"
         >
-          {errorCode !== null ? t(getMealErrorMessageKey(errorCode)) : ''}
+          {errorCode !== null ? t(errorMessageKey(errorCode)) : ''}
         </Snackbar>
       </View>
     </ErrorBoundary>

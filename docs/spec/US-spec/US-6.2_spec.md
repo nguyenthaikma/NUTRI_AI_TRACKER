@@ -123,6 +123,8 @@ Không có API — MVP là kiến trúc client-only, không có backend thuộc 
 | Fat | Bắt buộc; phải là số; giá trị ≥ 0 | [VAL-002](../../common/error-catalog.md) |
 | Carbs | Bắt buộc; phải là số; giá trị ≥ 0 | [VAL-002](../../common/error-catalog.md) |
 
+> **Không có giới hạn độ dài hoặc giá trị tối đa** cho 4 field này (chốt 2026-07-26). Ba rule ở trên là đầy đủ — implementation KHÔNG được thêm `maxLength` hay ngưỡng trần nào khác. Ghi rõ ở đây vì US-6.2-FE từng thêm `maxLength = 7` theo `.claude/rules/security.md` rồi được yêu cầu bỏ để bám đúng spec; test case của `US-6.2-TC` phải bám bảng này, không bám code.
+
 ## 10. UI Rules
 
 - Không có Figma link cho US này — dự án chưa cấu hình `FIGMA_API_KEY`/`FIGMA_FILE_KEY` (Xem `screen-list.md` mục Ghi Chú Phạm Vi). Thiết kế chi tiết UI dựa trên mô tả chức năng tại `screen-list.md` (`SCR_SETTINGS_002`).
@@ -186,3 +188,4 @@ Then hệ thống hiển thị lỗi SETTINGS-002 và giữ nguyên giá trị n
 | Version | Date | Change | Author |
 | --- | --- | --- | --- |
 | 1.0 | 2026-07-25 | Khởi tạo US-6.2 spec từ UserStories.md v1.0, BusinessFlows.md BF-04, schema.md, screen-list.md. Không có Figma context (thiếu config). Dùng error-catalog.md đã tạo ở US-1.1 (thêm VAL-002, SETTINGS-002). | AI (business-analyst) |
+| 1.1 | 2026-07-26 | Ghi rõ ở §9: **không** có giới hạn độ dài/giá trị tối đa — `maxLength = 7` mà US-6.2-FE tự thêm đã được yêu cầu bỏ khỏi code. Không đổi rule, không đổi AC gốc; chỉ đóng khoảng trống khiến code có ràng buộc mà spec không có. | Human decision (ghi nhận bởi AI) |

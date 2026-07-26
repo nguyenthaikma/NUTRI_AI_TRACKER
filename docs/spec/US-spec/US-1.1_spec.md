@@ -16,6 +16,8 @@ Người dùng cuối ghi nhận một bữa ăn bằng cách chụp một tấm
 | BR-US1.1-1 | Ảnh đầu vào (từ camera hoặc thư viện) phải được nén trước khi chuyển sang bước xử lý tiếp theo (Xem PRD BR1.1). |
 | BR-US1.1-2 | Hủy thao tác chụp ảnh hoặc chọn ảnh từ thư viện không tạo bữa ăn mới và không lưu trạng thái tạm nào lại. |
 | BR-US1.1-3 | Ảnh đã chụp/chọn chỉ là đầu vào tạm thời (in-memory) — bữa ăn chỉ được xem là đã ghi nhận thành công sau khi US-2.1 xử lý AI thành công; US-1.1 không tự lưu bữa ăn vào cơ sở dữ liệu. |
+| BR-US1.1-4 _(CR-001-New)_ | Toàn bộ mã lỗi của US-1.1 (MEAL-001, MEAL-002, MEAL-003, SYS-001) thuộc một error contract dùng chung của ứng dụng; mỗi mã lỗi có đúng một thông báo hiển thị, được chọn theo mã lỗi (Xem `error-catalog.md` mục 6). |
+| BR-US1.1-5 _(CR-001-New)_ | Hành động "Mở Cài đặt" chỉ hiển thị cho mã lỗi có `RecoveryAction = OPEN_OS_SETTINGS` trong `error-catalog.md` — trong US-1.1 là MEAL-001 và MEAL-002. |
 
 ## 3. Actor & Participant
 
@@ -59,8 +61,8 @@ Kết thúc: Ảnh đã nén sẵn sàng làm đầu vào cho bước xử lý A
 
 | Condition | ErrorID | Description |
 | --- | --- | --- |
-| Người dùng từ chối cấp quyền truy cập Camera khi mở camera để chụp ảnh | [MEAL-001](../../common/error-catalog.md) | Hiển thị thông báo yêu cầu quyền + hướng dẫn mở Settings hệ điều hành; không mở camera, không tạo bữa ăn |
-| Người dùng từ chối cấp quyền truy cập Thư viện ảnh khi mở thư viện để chọn ảnh | [MEAL-002](../../common/error-catalog.md) | Hiển thị thông báo yêu cầu quyền + hướng dẫn mở Settings hệ điều hành; không mở thư viện ảnh, không tạo bữa ăn |
+| Người dùng từ chối cấp quyền truy cập Camera khi mở camera để chụp ảnh _(CR-001-Update)_ | [MEAL-001](../../common/error-catalog.md) | Hiển thị thông báo yêu cầu quyền kèm hành động mở Settings hệ điều hành (`RecoveryAction = OPEN_OS_SETTINGS`, Xem BR-US1.1-5); không mở camera, không tạo bữa ăn |
+| Người dùng từ chối cấp quyền truy cập Thư viện ảnh khi mở thư viện để chọn ảnh _(CR-001-Update)_ | [MEAL-002](../../common/error-catalog.md) | Hiển thị thông báo yêu cầu quyền kèm hành động mở Settings hệ điều hành (`RecoveryAction = OPEN_OS_SETTINGS`, Xem BR-US1.1-5); không mở thư viện ảnh, không tạo bữa ăn |
 | Nén ảnh thất bại sau khi đã chụp/chọn ảnh thành công (ảnh lỗi định dạng, file corrupt) | [MEAL-003](../../common/error-catalog.md) | Hiển thị thông báo lỗi; quay lại màn hình Ghi Nhận Bữa Ăn ban đầu, không tạo bữa ăn |
 | Lỗi hệ thống không xác định khác trong quá trình chụp/chọn/nén ảnh | [SYS-001](../../common/error-catalog.md) | Hiển thị thông báo lỗi chung; quay lại màn hình Ghi Nhận Bữa Ăn ban đầu, không tạo bữa ăn |
 
@@ -125,7 +127,7 @@ Không có validation rule field-level trong US này — không có form nhập 
 - Khi camera hoặc thư viện ảnh đang mở (native picker của OS) — màn hình `SCR_MEAL_001` giữ nguyên trạng thái phía sau, không hiển thị loading riêng của app (loading là của OS picker).
 - Trong lúc hệ thống nén ảnh (sau khi picker trả về ảnh) — hiển thị trạng thái loading ngắn trên `SCR_MEAL_001` cho tới khi chuyển sang luồng xử lý AI (US-2.1).
 - Khi người dùng hủy thao tác picker (không chụp/không chọn ảnh nào) — quay lại `SCR_MEAL_001` ở trạng thái ban đầu, không hiển thị lỗi (đây là hành vi hủy bình thường, không phải error path).
-- Khi gặp lỗi permission hoặc nén ảnh thất bại — hiển thị thông báo lỗi dạng banner/toast trên `SCR_MEAL_001`, không điều hướng sang màn hình khác.
+- Khi gặp lỗi permission hoặc nén ảnh thất bại — hiển thị thông báo lỗi dạng banner/toast trên `SCR_MEAL_001`, không điều hướng sang màn hình khác. Banner hiển thị thêm hành động "Mở Cài đặt" (mở trực tiếp Settings hệ điều hành) khi mã lỗi có `RecoveryAction = OPEN_OS_SETTINGS` — MEAL-001 và MEAL-002; các mã lỗi khác chỉ hiển thị thông báo _(CR-001-Update)_.
 
 ## 11. Acceptance Criteria (BDD)
 
@@ -155,21 +157,23 @@ When người dùng hủy thao tác mà không chụp hoặc chọn ảnh nào
 Then hệ thống quay lại màn hình Ghi Nhận Bữa Ăn ban đầu và không tạo bữa ăn mới
 ```
 
-**AC-4: Từ chối quyền truy cập Camera**
+**AC-4: Từ chối quyền truy cập Camera** _(CR-001-Update)_
 
 ```gherkin
 Given người dùng chọn chụp ảnh trên màn hình Ghi Nhận Bữa Ăn (SCR_MEAL_001)
 When hệ điều hành báo quyền truy cập Camera đã bị từ chối
 Then hệ thống hiển thị thông báo yêu cầu cấp quyền và không mở camera
+And thông báo hiển thị kèm hành động mở Cài đặt hệ điều hành
 And hệ thống không tạo bữa ăn mới
 ```
 
-**AC-5: Từ chối quyền truy cập Thư viện ảnh**
+**AC-5: Từ chối quyền truy cập Thư viện ảnh** _(CR-001-Update)_
 
 ```gherkin
 Given người dùng chọn chọn ảnh từ thư viện trên màn hình Ghi Nhận Bữa Ăn (SCR_MEAL_001)
 When hệ điều hành báo quyền truy cập Thư viện ảnh đã bị từ chối
 Then hệ thống hiển thị thông báo yêu cầu cấp quyền và không mở thư viện ảnh
+And thông báo hiển thị kèm hành động mở Cài đặt hệ điều hành
 And hệ thống không tạo bữa ăn mới
 ```
 

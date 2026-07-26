@@ -1,6 +1,6 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
-import { APP_LOCALES, detectDeviceLocale, FALLBACK_APP_LOCALE, type AppLocale } from './appLocale';
+import { APP_LOCALES, FALLBACK_APP_LOCALE, type AppLocale } from './appLocale';
 import vi from './locales/vi.json';
 import en from './locales/en.json';
 
@@ -12,7 +12,7 @@ i18n.use(initReactI18next).init({
   },
   // Boot language: init is synchronous, reading the saved choice is not. `LocaleBootGate` replaces
   // this with the stored locale before the first screen renders (US-6.1, BR-US6.1-3).
-  lng: detectDeviceLocale(),
+  lng: FALLBACK_APP_LOCALE, // Vietnamese on first launch — spec §10 v1.1, không theo locale thiết bị
   fallbackLng: FALLBACK_APP_LOCALE, // Fallback tiếng Việt (frontend-developer.md §Internationalization)
   supportedLngs: APP_LOCALES,
   interpolation: { escapeValue: false },

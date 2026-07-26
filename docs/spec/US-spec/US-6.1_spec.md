@@ -88,7 +88,7 @@ Không có validation rule field-level trong US này — chỉ có 2 lựa chọ
 - `SCR_SETTINGS_001` hiển thị lựa chọn ngôn ngữ dưới dạng 2 option loại trừ lẫn nhau (ví dụ: radio button hoặc segmented control) — chỉ chọn được 1 trong 2.
 - Ngôn ngữ hiện tại đang áp dụng phải được highlight rõ ràng trên UI (không để người dùng phải đoán ngôn ngữ nào đang active).
 - Không cần dialog xác nhận khi đổi ngôn ngữ — áp dụng ngay khi người dùng chọn (Xem BR-US6.1-2).
-- `[TBD: ngôn ngữ mặc định lần đầu mở app]` — chưa elicit rõ app mặc định tiếng Việt hay tự động theo locale thiết bị khi chưa có lựa chọn nào được lưu.
+- **Ngôn ngữ mặc định lần đầu mở app = tiếng Việt** (chốt 2026-07-26). Khi chưa có lựa chọn nào được lưu, app luôn mở ở tiếng Việt và **không** đọc locale của thiết bị — người dùng mục tiêu là người Việt (PRD §3.1), nên một người dùng Việt để máy ở tiếng Anh vẫn phải thấy app tiếng Việt ở lần chạy đầu. Người dùng muốn tiếng Anh thì tự đổi tại `SCR_SETTINGS_001`, và lựa chọn đó được ghi nhớ (BR-US6.1-3).
 
 ## 11. Acceptance Criteria (BDD)
 
@@ -120,7 +120,7 @@ Then hệ thống hiển thị thông báo lỗi SETTINGS-001 và giữ nguyên 
 
 - **Level**: 🟡 Medium
 - **AI Confidence %**: 70%
-- **Lý do**: Business rule cốt lõi (persist + apply instant) rõ ràng từ PRD/BusinessFlows, nhưng ngôn ngữ mặc định lần đầu mở app chưa được elicit — đã đánh dấu TBD trong UI Rules.
+- **Lý do**: Business rule cốt lõi (persist + apply instant) rõ ràng từ PRD/BusinessFlows. Ngôn ngữ mặc định lần đầu mở app ban đầu chưa được elicit (đánh dấu TBD ở v1.0) — đã được chốt ở v1.1.
 - **Self-Check**:
   - [x] Output matches acceptance criteria (1 AC gốc giữ nguyên, bổ sung 2 AC)
   - [x] All required sections included (11/11 sections, Sequence Diagram bỏ qua có lý do rõ ràng)
@@ -128,13 +128,14 @@ Then hệ thống hiển thị thông báo lỗi SETTINGS-001 và giữ nguyên 
   - [x] Edge cases fully covered (lưu thất bại, ghi nhớ sau restart)
   - [x] No obvious errors or omissions
 - **Uncertain Areas**:
-  - Ngôn ngữ mặc định lần đầu mở app (tiếng Việt cố định hay theo locale thiết bị)
+  - ~~Ngôn ngữ mặc định lần đầu mở app (tiếng Việt cố định hay theo locale thiết bị)~~ — **ĐÃ CHỐT 2026-07-26**: tiếng Việt cố định, không đọc locale thiết bị (xem §10)
 - **Questions for Reviewer**:
-  - App nên mặc định ngôn ngữ nào khi user chưa từng chọn (tiếng Việt cố định, hay detect theo locale hệ điều hành)?
-- **Recommendation**: Please clarify uncertain areas before deep review
+  - ~~App nên mặc định ngôn ngữ nào khi user chưa từng chọn (tiếng Việt cố định, hay detect theo locale hệ điều hành)?~~ — **ĐÃ TRẢ LỜI 2026-07-26**: tiếng Việt cố định
+- **Recommendation**: Ready for standard review — uncertain area duy nhất đã được chốt ở v1.1
 
 ## Change Log
 
 | Version | Date | Change | Author |
 | --- | --- | --- | --- |
 | 1.0 | 2026-07-25 | Khởi tạo US-6.1 spec từ UserStories.md v1.0, BusinessFlows.md BF-04, screen-list.md. Không có Figma context (thiếu config). Dùng error-catalog.md đã tạo ở US-1.1 (thêm SETTINGS-001). | AI (business-analyst) |
+| 1.1 | 2026-07-26 | Chốt `[TBD: ngôn ngữ mặc định lần đầu mở app]` ở §10 = **tiếng Việt cố định**, KHÔNG đọc locale thiết bị. Khác với hành vi đã implement ở US-6.1-FE (detect locale) → code đã được sửa theo spec: bỏ `detectDeviceLocale()`, dùng `FALLBACK_APP_LOCALE`. Không đổi AC gốc. | Human decision (ghi nhận bởi AI) |

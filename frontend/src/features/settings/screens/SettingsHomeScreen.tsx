@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
-import { Appbar, Snackbar, Text } from 'react-native-paper';
+import { Appbar, Button, Divider, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
@@ -23,8 +23,8 @@ const ERROR_SNACKBAR_DURATION_MS = 6000;
  * — in a Snackbar and leaves the language untouched, because the highlight follows the i18n runtime
  * and the runtime is only changed after the write succeeds (AC-3).
  *
- * The DailyGoal entry point that `screen-list.md` also places on this screen belongs to US-6.2 and is
- * deliberately not built here.
+ * It is also the entry point into `SCR_SETTINGS_002` (DailyGoalForm) that `screen-list.md` places
+ * here — added by US-6.2.
  */
 export function SettingsHomeScreen() {
   const { t } = useTranslation();
@@ -69,6 +69,23 @@ export function SettingsHomeScreen() {
             onSelect={handleSelectLocale}
             disabled={changeLocale.isPending}
           />
+
+          <Divider />
+
+          {/* US-6.2 Main Flow step 1 — entry point into SCR_SETTINGS_002. */}
+          <View className="gap-1">
+            <Text variant="titleMedium">{t('settings.dailyGoal.sectionTitle')}</Text>
+            <Text variant="bodyMedium">{t('settings.dailyGoal.description')}</Text>
+          </View>
+
+          <Button
+            mode="outlined"
+            icon="target"
+            onPress={() => router.push('/settings/daily-goal')}
+            testID="open-daily-goal-btn"
+          >
+            {t('settings.dailyGoal.openBtn')}
+          </Button>
         </ScrollView>
 
         <Snackbar

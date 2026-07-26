@@ -26,25 +26,40 @@
 
 | Type | Path | File |
 | :--- | :--- | :--- |
-| — | — | TODO |
+| Expo Router screen | `/settings` | `frontend/app/settings/index.tsx` |
+| Root layout (bọc `LocaleBootGate`) | — | `frontend/app/_layout.tsx` |
 
 ### Components
 
 | Component | File |
 | :--- | :--- |
-| — | TODO |
+| `SettingsHomeScreen` (SCR_SETTINGS_001) | `frontend/src/features/settings/screens/SettingsHomeScreen.tsx` |
+| `LanguageSelector` (Paper `SegmentedButtons`, 2 option loại trừ) | `frontend/src/features/settings/components/LanguageSelector.tsx` |
+| `LocaleBootGate` (chặn render tới khi locale đã lưu được áp dụng — BR-US6.1-3) | `frontend/src/features/settings/components/LocaleBootGate.tsx` |
+| `ErrorBoundaryFallback` (đổi ngôn ngữ theo runtime — BR-US6.1-2) | `frontend/src/components/ErrorBoundary.tsx` |
+| `LogMealHomeScreen` (SCR_MEAL_001 — nút ⚙️ `open-settings-btn`) | `frontend/src/features/meals/screens/LogMealHomeScreen.tsx` |
 
 ### FE Services / API Clients
 
 | Purpose | File | Function |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| Persist/đọc lựa chọn ngôn ngữ — nửa "persist" của participant `LocaleService` (spec §3), seam duy nhất (ADR-004) | `frontend/src/features/settings/repositories/LocaleSettingRepository.ts` | `getStoredLocale`, `saveLocale` |
+| Key-value store on-device (`expo-sqlite/kv-store`) | `frontend/src/data/datasources/KeyValueStoreDataSource.ts` | `getItem`, `setItem` |
+| Áp dụng locale vào i18n runtime — nửa còn lại của `LocaleService` | `frontend/src/i18n/index.ts` | `applyLocaleToRuntime` |
 
 ### State / Hooks
 
 | Type | File | Symbol |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| TanStack Query — query (locale khởi động) | `frontend/src/features/settings/hooks/useBootstrapLocale.ts` | `useBootstrapLocale`, `settingsKeys` |
+| Đọc ngôn ngữ đang hiển thị từ i18next runtime | `frontend/src/features/settings/hooks/useActiveLocale.ts` | `useActiveLocale` |
+| TanStack Query — mutation (ghi trước, áp dụng sau — AC-3) | `frontend/src/features/settings/hooks/useChangeLocale.ts` | `useChangeLocale` |
+| Zod schema (boundary cho giá trị đọc từ storage) | `frontend/src/features/settings/schemas.ts` | `appLocaleSchema` |
+| Types | `frontend/src/features/settings/types.ts` | `AppLocale`, `LanguageOption` |
+| i18n primitives | `frontend/src/i18n/appLocale.ts` | `APP_LOCALES`, `FALLBACK_APP_LOCALE`, `isAppLocale` |
+| Error codes (catalog) | `frontend/src/lib/errors.ts` | `LOCALE_SAVE_FAILED` (SETTINGS-001), SYS-001 |
+
+> Không có Zustand store cho US này — locale đến từ Repository nên do TanStack Query quản lý (SAD §6.1).
 
 ## Backend Trace
 
@@ -86,7 +101,7 @@
 
 | Layer | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| — | TODO | — | — |
+| N/A (ADR-009) | — | — | MVP không đầu tư automated test infra (PRD §7.3) — verification là manual IT |
 
 ### Backend Unit Tests (BE-UT)
 
@@ -104,7 +119,7 @@
 
 | Screen | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| SCR_SETTINGS_001 | TODO | — | — |
+| SCR_SETTINGS_001 | TODO (chờ `US-6.1-TC` — 🆕 new sau khi FE approve 2026-07-26) | — | — |
 
 ### End-to-End Tests (E2E)
 
@@ -114,10 +129,12 @@
 
 ## Trace Summary
 
-US-6.1 đã có US-spec (`docs/spec/US-spec/US-6.1_spec.md`, approved 2026-07-25). Chưa có code (FE task đang `🚫 blocked` chờ `FOUND-RN-SETUP`) và chưa có test case (`TC` task chưa chạy). Cập nhật tiếp khi `FE`/`TC` tasks approve.
+US-6.1 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-6.1-TC` đã unblock, `🆕 new`) và thực thi manual IT trên thiết bị thật (3 AC chưa verify trên device). Lưu ý cho impact analysis: US này dựng hạ tầng i18n dùng chung cho **toàn app**, nên mọi US sau đều phụ thuộc `src/i18n/` — đổi `APP_LOCALES` là breaking change diện rộng. `[TBD]` ở spec §10 đã được chốt 2026-07-26: **ngôn ngữ mặc định lần đầu = tiếng Việt cố định**, không đọc locale thiết bị (spec v1.1). Code đã được sửa theo: `detectDeviceLocale()` bị xoá, `expo-localization` không còn được dùng ở đâu (dependency vẫn giữ trong `package.json`). Cập nhật cột File của UI-IT khi `US-6.1-TC` approve.
 
 ## Change Log
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-07-25 | 1.0 | Khởi tạo trace index sau khi approve US-6.1-SPEC | AI (approve flow) |
+| 2026-07-26 | 1.1 | Điền Frontend Code Trace + FE-UT (N/A theo ADR-009) sau khi approve US-6.1-FE | AI (approve flow) |
+| 2026-07-26 | 1.2 | Bỏ `detectDeviceLocale` khỏi State / Hooks sau quyết định A3-2 (ngôn ngữ mặc định = tiếng Việt cố định, spec §10 v1.1) | Human decision (ghi nhận bởi AI) |

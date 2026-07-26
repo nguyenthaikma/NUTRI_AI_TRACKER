@@ -29,25 +29,32 @@
 
 | Type | Path | File |
 | :--- | :--- | :--- |
-| — | — | TODO |
+| Expo Router screen | `/` | `frontend/app/index.tsx` |
 
 ### Components
 
 | Component | File |
 | :--- | :--- |
-| — | TODO |
+| `LogMealHomeScreen` (SCR_MEAL_001) | `frontend/src/features/meals/screens/LogMealHomeScreen.tsx` |
+| `MealInputMethodActions` (4 entry action theo spec §8.5) | `frontend/src/features/meals/components/MealInputMethodActions.tsx` |
+| `PendingCapturePreview` (ảnh đã nén, chờ US-2.1) | `frontend/src/features/meals/screens/components/PendingCapturePreview.tsx` |
 
 ### FE Services / API Clients
 
 | Purpose | File | Function |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| Chụp/chọn ảnh + nén (ADR-004 — seam duy nhất tới Data Source) | `frontend/src/features/meals/repositories/MealRepository.ts` | `captureMealImage` |
+| Camera / photo library + permission | `frontend/src/data/datasources/ImagePickerDataSource.ts` | `requestCameraPermission`, `requestMediaLibraryPermission`, `launchCamera`, `launchMediaLibrary` |
+| Nén ảnh (BR-US1.1-1) | `frontend/src/data/datasources/ImageFileDataSource.ts` | `compressImage` |
 
 ### State / Hooks
 
 | Type | File | Symbol |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| TanStack Query — mutation | `frontend/src/features/meals/hooks/useCaptureMealImage.ts` | `useCaptureMealImage` |
+| Zustand store (draft in-memory, BR-US1.1-3) | `frontend/src/features/meals/store.ts` | `useMealStore.pendingImage` |
+| Types | `frontend/src/features/meals/types.ts` | `MealImageSource`, `CapturedMealImage` |
+| Error codes (feature-local) | `frontend/src/features/meals/errors.ts` | `MealCaptureError`, MEAL-001/002/003 |
 
 ## Backend Trace
 
@@ -89,7 +96,7 @@
 
 | Layer | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| — | TODO | — | — |
+| N/A (ADR-009) | — | — | MVP không đầu tư automated test infra (PRD §7.3) — verification là manual IT |
 
 ### Backend Unit Tests (BE-UT)
 
@@ -107,7 +114,7 @@
 
 | Screen | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| SCR_MEAL_001 | TODO | — | — |
+| SCR_MEAL_001 | TODO (chờ `US-1.1-TC` — 🆕 new sau khi FE approve 2026-07-26) | — | — |
 
 ### End-to-End Tests (E2E)
 
@@ -117,10 +124,12 @@
 
 ## Trace Summary
 
-US-1.1 đã có US-spec (`docs/spec/US-spec/US-1.1_spec.md`, approved 2026-07-25). Chưa có code (FE task đang `🚫 blocked` chờ `FOUND-RN-SETUP`) và chưa có test case (`TC` task chưa chạy). Cập nhật tiếp khi `FE`/`TC` tasks approve.
+US-1.1 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-1.1-TC` đã unblock, `🆕 new`) và thực thi manual IT. ⚠️ Manual verification của FE task chỉ đóng được phần render tĩnh — **6/6 AC tương tác (camera, thư viện ảnh, hủy, 2 permission denied, nén lỗi) chưa chạy trên device thật**, xem `US-1.1-FE-output.md` §5.2. Đây là US có độ phủ verification thấp nhất sprint vì phụ thuộc quyền thiết bị. Cập nhật cột File của UI-IT khi `US-1.1-TC` approve. ⚠️ Dòng `Error codes (feature-local)` ở Frontend Code Trace **sẽ hết hiệu lực** khi `CR-001-FE` chạy — `frontend/src/features/meals/errors.ts` bị xoá, MEAL-001/002/003 chuyển vào `frontend/src/lib/errors.ts` (CR-001, approved 2026-07-26).
 
 ## Change Log
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-07-25 | 1.0 | Khởi tạo trace index sau khi approve US-1.1-SPEC | AI (approve flow) |
+| 2026-07-26 | 1.1 | Điền Frontend Code Trace + FE-UT (N/A theo ADR-009) sau khi approve US-1.1-FE | AI (approve flow) |
+| 2026-07-26 | 1.2 | CR-001-SPEC approved: spec thêm BR-US1.1-4/5 và cập nhật nội dung AC-4, AC-5 (affordance "Mở Cài đặt" theo `RecoveryAction`). **Không** đổi AC ID nào và không đổi Screen → 2 section do task type SPEC sở hữu (Acceptance Criteria, UI Trace) giữ nguyên. Dòng Error codes ở Frontend Code Trace sẽ đổi khi approve `CR-001-FE` | AI (approve flow) |

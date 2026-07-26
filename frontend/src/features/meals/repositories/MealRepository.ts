@@ -1,6 +1,6 @@
 import { imageFileDataSource } from '@/data/datasources/ImageFileDataSource';
 import { imagePickerDataSource } from '@/data/datasources/ImagePickerDataSource';
-import { MEAL_ERROR_CODES, MealCaptureError } from '../errors';
+import { AppError, ERROR_CODES } from '@/lib/errors';
 import type { CapturedMealImage, MealImageSource } from '../types';
 
 /**
@@ -15,8 +15,8 @@ export const mealRepository = {
    * Returns `null` when the user cancels the picker — that is a normal outcome,
    * not an error (AC-3 / BR-US1.1-2).
    *
-   * @throws {MealCaptureError} MEAL-001 / MEAL-002 (permission denied),
-   *   MEAL-003 (compression failed).
+   * @throws {AppError} MEAL-001 / MEAL-002 (permission denied),
+   *   MEAL-003 (compression failed). One shared error contract, per BR-US1.1-4.
    */
   async captureMealImage(source: MealImageSource): Promise<CapturedMealImage | null> {
     const granted =
@@ -25,10 +25,10 @@ export const mealRepository = {
         : await imagePickerDataSource.requestMediaLibraryPermission();
 
     if (!granted) {
-      throw new MealCaptureError(
+      throw new AppError(
         source === 'camera'
-          ? MEAL_ERROR_CODES.CAMERA_PERMISSION_DENIED
-          : MEAL_ERROR_CODES.PHOTO_LIBRARY_PERMISSION_DENIED,
+          ? ERROR_CODES.CAMERA_PERMISSION_DENIED
+          : ERROR_CODES.PHOTO_LIBRARY_PERMISSION_DENIED,
       );
     }
 
@@ -45,7 +45,11 @@ export const mealRepository = {
       const compressed = await imageFileDataSource.compressImage(picked);
       return { uri: compressed.uri, source };
     } catch (error) {
-      throw new MealCaptureError(MEAL_ERROR_CODES.IMAGE_COMPRESSION_FAILED, error);
+      // `message` is internal-only diagnostics; the user sees the MEAL-003 catalog message.
+      throw new AppError(
+        ERROR_CODES.IMAGE_COMPRESSION_FAILED,
+        error instanceof Error ? error.message : String(error),
+      );
     }
   },
 };

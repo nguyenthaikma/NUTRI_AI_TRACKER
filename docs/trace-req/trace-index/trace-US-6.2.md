@@ -28,25 +28,37 @@
 
 | Type | Path | File |
 | :--- | :--- | :--- |
-| — | — | TODO |
+| Expo Router screen | `/settings/daily-goal` | `frontend/app/settings/daily-goal.tsx` |
+| Expo Router screen (entry point) | `/settings` | `frontend/app/settings/index.tsx` |
 
 ### Components
 
 | Component | File |
 | :--- | :--- |
-| — | TODO |
+| `DailyGoalFormScreen` (SCR_SETTINGS_002) | `frontend/src/features/settings/screens/DailyGoalFormScreen.tsx` |
+| `DailyGoalForm` (4 macro input + inline VAL-002 + nút Lưu) | `frontend/src/features/settings/components/DailyGoalForm.tsx` |
+| `SettingsHomeScreen` (SCR_SETTINGS_001 — nút `open-daily-goal-btn`) | `frontend/src/features/settings/screens/SettingsHomeScreen.tsx` |
 
 ### FE Services / API Clients
 
 | Purpose | File | Function |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| Data access `daily_goals` — hiện thực participant `DailyGoalService` (spec §3) | `frontend/src/features/settings/repositories/DailyGoalRepository.ts` | `getDailyGoal`, `saveDailyGoal` |
+| SQLite Data Source `daily_goals` (DDL + UPSERT) | `frontend/src/data/datasources/SqliteDailyGoalDataSource.ts` | `findGoal`, `upsertGoal`, `ensureSchema` |
+| Kết nối SQLite dùng chung | `frontend/src/data/datasources/SqliteDatabase.ts` | `db` |
 
 ### State / Hooks
 
 | Type | File | Symbol |
 | :--- | :--- | :--- |
-| — | TODO | — |
+| TanStack Query — query | `frontend/src/features/settings/hooks/useDailyGoal.ts` | `useDailyGoal`, `goalKeys` |
+| TanStack Query — mutation | `frontend/src/features/settings/hooks/useSaveDailyGoal.ts` | `useSaveDailyGoal` |
+| Zod schemas | `frontend/src/features/settings/schemas.ts` | `dailyGoalFormSchema`, `dailyGoalRowSchema` |
+| Types | `frontend/src/features/settings/types.ts` | `DailyGoal`, `DailyGoalMacro`, `DailyGoalMacroField` |
+| Constants | `frontend/src/features/settings/constants.ts` | `DAILY_GOAL_MACRO_FIELDS` |
+| Error codes (catalog) | `frontend/src/lib/errors.ts` | `DAILY_GOAL_INVALID_VALUE` (VAL-002), `DAILY_GOAL_SAVE_FAILED` (SETTINGS-002) |
+
+> Không có Zustand store cho US này — goal đến từ Repository nên do TanStack Query quản lý (SAD §6.1).
 
 ## Backend Trace
 
@@ -68,13 +80,13 @@
 
 | File | Symbol |
 | :--- | :--- |
-| TODO (`DailyGoalService`, xem US-6.2_spec.md §3) | — |
+| N/A (client-only) — participant `DailyGoalService` (spec §3) hiện thực ở FE, xem Frontend Code Trace | — |
 
 ### Repository / Data Access
 
 | File | Symbol |
 | :--- | :--- |
-| TODO | — |
+| N/A (client-only) — `DailyGoalRepository` nằm ở FE, xem Frontend Code Trace | — |
 
 ## Database Trace
 
@@ -88,7 +100,7 @@
 
 | Layer | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| — | TODO | — | — |
+| N/A (ADR-009) | — | — | MVP không đầu tư automated test infra (PRD §7.3) — verification là manual IT |
 
 ### Backend Unit Tests (BE-UT)
 
@@ -106,7 +118,7 @@
 
 | Screen | File | Test Case ID | Scope |
 | :--- | :--- | :--- | :--- |
-| SCR_SETTINGS_002 | TODO | — | — |
+| SCR_SETTINGS_002 | TODO (chờ `US-6.2-TC` — 🆕 new sau khi FE approve 2026-07-26) | — | — |
 
 ### End-to-End Tests (E2E)
 
@@ -116,10 +128,12 @@
 
 ## Trace Summary
 
-US-6.2 đã có US-spec (`docs/spec/US-spec/US-6.2_spec.md`, approved 2026-07-25). Chưa có code (FE task đang `🚫 blocked` chờ `FOUND-RN-SETUP`) và chưa có test case (`TC` task chưa chạy). Đây là US duy nhất trong sprint có ghi dữ liệu xuống DB thật (`daily_goals`) — ưu tiên review kỹ Database Trace khi FE code được implement. Cập nhật tiếp khi `FE`/`TC` tasks approve.
+US-6.2 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Đây là US duy nhất trong sprint ghi dữ liệu xuống DB thật — bảng `daily_goals` được tạo bởi `SqliteDailyGoalDataSource` (US đầu tiên chạm bảng SQL của `schema.md`), UPSERT theo `id = 1` phục vụ cả AC-1 (tạo) và AC-2 (cập nhật). Còn thiếu: test case (`US-6.2-TC` đã unblock, `🆕 new`) và thực thi manual IT trên thiết bị thật (`US-6.2-IT` — toàn bộ 4 AC chưa verify trên device, xem `US-6.2-FE-output.md` §3). Cập nhật cột File của UI-IT khi `US-6.2-TC` approve.
 
 ## Change Log
 
 | Date | Version | Description | Author |
 | :--- | :--- | :--- | :--- |
 | 2026-07-25 | 1.0 | Khởi tạo trace index sau khi approve US-6.2-SPEC | AI (approve flow) |
+| 2026-07-26 | 1.1 | Điền Frontend Code Trace + FE-UT (N/A theo ADR-009) sau khi approve US-6.2-FE; giải quyết TODO ở Backend Trace thành N/A (client-only) | AI (approve flow) |
+| 2026-07-26 | 1.2 | Cập nhật đường dẫn sau 2 quyết định post-approve: feature module chuyển từ `features/goals/` sang `features/settings/` (A4-2) và bỏ `DAILY_GOAL_INPUT_MAX_LENGTH` để bám spec §9 v1.1 (A4-1) | Human decision (ghi nhận bởi AI) |

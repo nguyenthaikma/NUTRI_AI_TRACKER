@@ -1,6 +1,6 @@
 # NutriAITracker Error Message Catalog
 
-> **Version**: 1.0 | **Date**: 2026-07-25
+> **Version**: 1.1 | **Date**: 2026-07-26
 > **Nguồn**: Khởi tạo trong lúc viết US-spec cho Sprint 1 (US-1.1, US-1.2, US-1.3, US-6.1, US-6.2)
 
 ## 1. Overview
@@ -46,6 +46,24 @@ Tài liệu này quản lý tập trung toàn bộ error code dùng trong US-spe
 | `VAL-002` | DAILY_GOAL_INVALID_VALUE | Validation | N/A (client-only) | Giá trị phải là số và không được âm | Input không parse được thành số ≥ 0 cho 1 trong 4 field (Calories/Protein/Fat/Carbs) | Người dùng nhập giá trị âm hoặc không phải số cho Calories/Protein/Fat/Carbs | Hiển thị lỗi inline dưới field tương ứng, disable nút lưu cho tới khi tất cả field hợp lệ | SCR_SETTINGS_002 (US-6.2) |
 | `SETTINGS-002` | DAILY_GOAL_SAVE_FAILED | System | N/A (client-only) | Không thể lưu mục tiêu dinh dưỡng, vui lòng thử lại | Local storage write exception khi lưu/cập nhật `daily_goals` | Ghi giá trị DailyGoal vào `expo-sqlite` thất bại (hiếm — lỗi storage/DB) | Hiển thị thông báo lỗi; giữ nguyên form với giá trị vừa nhập để người dùng thử lưu lại | SCR_SETTINGS_002 (US-6.2) |
 
+### 4.1 RecoveryAction _(CR-001-New)_
+
+`RecoveryAction` là **thuộc tính khai báo** của mỗi error code, cho biết UI phải cung cấp hành động khôi phục nào kèm thông báo lỗi. Giá trị dẫn xuất trực tiếp từ cột `UIBehavior` ở mục 4 — đây là cách biểu diễn tường minh phần "hướng dẫn mở Settings hệ điều hành" để spec và code cùng đọc được một nguồn, thay cho một hàm phân loại lỗi đặt trong feature (Xem `CR-001-SPEC.md` D3).
+
+| Value | Ý nghĩa | UI affordance |
+| --- | --- | --- |
+| `OPEN_OS_SETTINGS` | Lỗi chỉ khôi phục được bằng cách người dùng cấp quyền ở Settings hệ điều hành | Thông báo lỗi hiển thị kèm hành động "Mở Cài đặt" (`common.openSettings`), mở trực tiếp Settings của OS |
+| `NONE` | Không có hành động khôi phục riêng | Chỉ hiển thị thông báo lỗi |
+
+| Code | RecoveryAction |
+| --- | --- |
+| `MEAL-001` | `OPEN_OS_SETTINGS` |
+| `MEAL-002` | `OPEN_OS_SETTINGS` |
+| `MEAL-004` | `OPEN_OS_SETTINGS` |
+| `SYS-001`, `MEAL-003`, `MEAL-005`, `VAL-001`, `VAL-002`, `SETTINGS-001`, `SETTINGS-002` | `NONE` |
+
+Khi thêm error code mới vào mục 4, **bắt buộc** gán `RecoveryAction` cho code đó tại bảng trên — mặc định `NONE` nếu `UIBehavior` không yêu cầu người dùng ra khỏi ứng dụng để khắc phục.
+
 ## 5. Client Error Handling Contract
 
 > Thay cho "API Response Contract" (không áp dụng — client-only). Đây là hình dạng object lỗi dùng nội bộ trong RN app để map code → message hiển thị.
@@ -61,6 +79,8 @@ Tài liệu này quản lý tập trung toàn bộ error code dùng trong US-spe
 
 - US-spec luôn reference `Code` từ catalog này ở Section 6 (Error Paths) — không tự tạo message mới trong spec.
 - FE map theo `Code` (constants/enum), không hardcode `UserMessage` rải rác nhiều nơi trong code.
+- **Khóa i18n sinh từ `Code`** _(CR-001-New)_: mỗi error code có **đúng một** khóa message, dạng `errors.<CODE>` (ví dụ `MEAL-001` → `errors.MEAL-001`). Không dùng khóa ngữ nghĩa tự đặt (`meal.errors.cameraPermissionDenied`) và không tạo khóa thứ hai cho cùng một code. Lý do: khóa suy ra được từ `Code` nên không thể tồn tại code thiếu khóa, và không thể có 2 khóa trùng nghĩa trôi khỏi nhau khi sửa text. Cần biết một code nghĩa là gì → tra `error-catalog-index.md` (bảng `Code` → `Name`).
+- Nhãn **hành động** (ví dụ "Mở Cài đặt") không phải message lỗi — đặt ở namespace `common.*`, không đặt trong `errors.*` _(CR-001-New)_.
 - QA thiết kế test case theo `Code` (mỗi code ≥ 1 test case negative).
 - Không tạo domain `AUTH` — MVP không có đăng nhập/tài khoản (ADR-008). Nếu Phase 4 bổ sung auth, tạo domain mới lúc đó.
 
@@ -69,3 +89,4 @@ Tài liệu này quản lý tập trung toàn bộ error code dùng trong US-spe
 | Version | Date | Change | Author |
 | --- | --- | --- | --- |
 | 1.0 | 2026-07-25 | Khởi tạo catalog khi viết US-spec cho US-1.1, US-1.2, US-1.3, US-6.1, US-6.2 (Sprint 1) — 10 error code, không có domain AUTH (MVP không có đăng nhập) | AI (business-analyst) |
+| 1.1 | 2026-07-26 | CR-001 (OQ-1): thêm mục 4.1 `RecoveryAction` (`OPEN_OS_SETTINGS` cho MEAL-001/002/004, `NONE` cho các code còn lại) và ghi rõ quy ước khóa i18n `errors.<CODE>` ở mục 6. Không thêm/xoá/đổi error code nào | AI (cr-spec, BA approved) |

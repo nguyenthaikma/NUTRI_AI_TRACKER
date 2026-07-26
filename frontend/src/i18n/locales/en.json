@@ -11,6 +11,7 @@
     "back": "Back",
     "yes": "Yes",
     "no": "No",
+    "openSettings": "Open Settings",
     "errorBoundary": {
       "title": "Something went wrong",
       "retry": "Try again"
@@ -51,13 +52,6 @@
       "finishBtn": "Finish",
       "minDurationHint": "Record for at least {{seconds}} second(s) before finishing",
       "readyForAi": "Recording received — ready for AI nutrition analysis"
-    },
-    "errors": {
-      "cameraPermissionDenied": "The app needs Camera access to take a photo of your food",
-      "photoLibraryPermissionDenied": "The app needs Photo Library access to choose a photo of your food",
-      "imageCompressionFailed": "This photo could not be processed, please try another one",
-      "unknown": "Something went wrong, please try again",
-      "openSettings": "Open Settings"
     }
   },
   "settings": {
@@ -68,13 +62,30 @@
       "optionVi": "Vietnamese",
       "optionEn": "English",
       "activeHint": "Currently applied: {{language}}"
+    },
+    "dailyGoal": {
+      "sectionTitle": "Daily goal",
+      "description": "Set your daily nutrition target so the Dashboard can compare your progress",
+      "openBtn": "Set nutrition goal",
+      "title": "Daily nutrition goal",
+      "formIntro": "Enter your target for each day. New values apply from the moment you save them and are not applied back to meals logged earlier.",
+      "caloriesLabel": "Calories (kcal)",
+      "proteinLabel": "Protein (g)",
+      "fatLabel": "Fat (g)",
+      "carbsLabel": "Carbs (g)",
+      "savedMessage": "Daily nutrition goal saved"
     }
   },
   "errors": {
+    "MEAL-001": "The app needs Camera access to take a photo of your food",
+    "MEAL-002": "The app needs Photo Library access to choose a photo of your food",
+    "MEAL-003": "This photo could not be processed, please try another one",
     "MEAL-004": "The app needs Microphone access to record your meal description",
     "MEAL-005": "Cannot record audio right now, please try again",
     "VAL-001": "Please enter a meal description before submitting",
     "SETTINGS-001": "Could not save the language setting, please try again",
+    "VAL-002": "The value must be a number and cannot be negative",
+    "SETTINGS-002": "Could not save the nutrition goal, please try again",
     "SYS-001": "Something went wrong, please try again"
   }
 }

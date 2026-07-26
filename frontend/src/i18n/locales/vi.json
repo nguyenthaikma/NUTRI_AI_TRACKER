@@ -11,6 +11,7 @@
     "back": "Quay lại",
     "yes": "Có",
     "no": "Không",
+    "openSettings": "Mở Cài đặt",
     "errorBoundary": {
       "title": "Đã xảy ra lỗi không mong muốn",
       "retry": "Thử lại"
@@ -51,13 +52,6 @@
       "finishBtn": "Kết thúc",
       "minDurationHint": "Thu âm ít nhất {{seconds}} giây trước khi kết thúc",
       "readyForAi": "Đã nhận bản ghi âm — sẵn sàng để AI bóc tách dinh dưỡng"
-    },
-    "errors": {
-      "cameraPermissionDenied": "Ứng dụng cần quyền truy cập Camera để chụp ảnh món ăn",
-      "photoLibraryPermissionDenied": "Ứng dụng cần quyền truy cập Thư viện ảnh để chọn ảnh món ăn",
-      "imageCompressionFailed": "Không thể xử lý ảnh vừa chọn, vui lòng thử ảnh khác",
-      "unknown": "Đã có lỗi xảy ra, vui lòng thử lại",
-      "openSettings": "Mở Cài đặt"
     }
   },
   "settings": {
@@ -68,13 +62,30 @@
       "optionVi": "Tiếng Việt",
       "optionEn": "Tiếng Anh",
       "activeHint": "Đang áp dụng: {{language}}"
+    },
+    "dailyGoal": {
+      "sectionTitle": "Mục tiêu hằng ngày",
+      "description": "Thiết lập mục tiêu dinh dưỡng mỗi ngày để Dashboard so sánh tiến độ",
+      "openBtn": "Thiết lập mục tiêu dinh dưỡng",
+      "title": "Mục tiêu dinh dưỡng hằng ngày",
+      "formIntro": "Nhập mục tiêu cho mỗi ngày. Giá trị mới được áp dụng từ thời điểm lưu, không tính lại cho các bữa ăn đã ghi trước đó.",
+      "caloriesLabel": "Calories (kcal)",
+      "proteinLabel": "Protein (g)",
+      "fatLabel": "Fat (g)",
+      "carbsLabel": "Carbs (g)",
+      "savedMessage": "Đã lưu mục tiêu dinh dưỡng hằng ngày"
     }
   },
   "errors": {
+    "MEAL-001": "Ứng dụng cần quyền truy cập Camera để chụp ảnh món ăn",
+    "MEAL-002": "Ứng dụng cần quyền truy cập Thư viện ảnh để chọn ảnh món ăn",
+    "MEAL-003": "Không thể xử lý ảnh vừa chọn, vui lòng thử ảnh khác",
     "MEAL-004": "Ứng dụng cần quyền truy cập Microphone để ghi âm mô tả bữa ăn",
     "MEAL-005": "Không thể ghi âm lúc này, vui lòng thử lại",
     "VAL-001": "Vui lòng nhập mô tả bữa ăn trước khi gửi",
     "SETTINGS-001": "Không thể lưu thiết lập ngôn ngữ, vui lòng thử lại",
+    "VAL-002": "Giá trị phải là số và không được âm",
+    "SETTINGS-002": "Không thể lưu mục tiêu dinh dưỡng, vui lòng thử lại",
     "SYS-001": "Đã có lỗi xảy ra, vui lòng thử lại"
   }
 }

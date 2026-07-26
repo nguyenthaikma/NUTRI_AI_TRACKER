@@ -24,6 +24,17 @@
         "backgroundColor": "#FF7F50"
       }
     },
-    "plugins": ["expo-router", "expo-sqlite", "expo-localization"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Ứng dụng cần quyền truy cập Camera để chụp ảnh món ăn.",
+          "photosPermission": "Ứng dụng cần quyền truy cập Thư viện ảnh để chọn ảnh món ăn."
+        }
+      ]
+    ]
   }
 }

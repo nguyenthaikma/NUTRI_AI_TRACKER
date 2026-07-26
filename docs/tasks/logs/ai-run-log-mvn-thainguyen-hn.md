@@ -8,3 +8,5 @@
 | 2026-07-24 10:40 | `/approve DP-PRD` |
 | 2026-07-24 17:19 | `/execute DP-US` |
 | 2026-07-24 17:19 | `/execute DP-ARCH` |
+| 2026-07-26 12:44 | `/execute US-1.1-FE` |
+| 2026-07-26 13:05 | `/execute US-1.1-FE` |

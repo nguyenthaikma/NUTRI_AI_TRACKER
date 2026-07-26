@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Linking, ScrollView, View } from 'react-native';
+import { ActivityIndicator, Snackbar, Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { MealInputMethodActions } from '../components/MealInputMethodActions';
+import { getMealErrorMessageKey, isPermissionError, toMealCaptureError } from '../errors';
+import type { MealErrorCode } from '../errors';
+import { useCaptureMealImage } from '../hooks/useCaptureMealImage';
+import { useMealStore } from '../store';
+import type { MealImageSource } from '../types';
+import { PendingCapturePreview } from './components/PendingCapturePreview';
+
+/**
+ * SCR_MEAL_001 — LogMealHome. Entry point of the meal logging flow (US-1.1).
+ *
+ * Errors surface as a Snackbar on this screen and never navigate away, per the
+ * spec UI rules; cancelling the OS picker is a normal outcome and shows nothing.
+ */
+export function LogMealHomeScreen() {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const pendingImage = useMealStore((state) => state.pendingImage);
+  const clearPendingImage = useMealStore((state) => state.clearPendingImage);
+  const capture = useCaptureMealImage();
+  const [errorCode, setErrorCode] = useState<MealErrorCode | null>(null);
+
+  const handleCapture = (source: MealImageSource) => {
+    setErrorCode(null);
+    capture.mutate(source, {
+      onError: (error) => setErrorCode(toMealCaptureError(error).code),
+    });
+  };
+
+  return (
+    <ErrorBoundary>
+      <View
+        className="flex-1"
+        style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}
+        testID="log-meal-home-screen"
+      >
+        <ScrollView contentContainerClassName="gap-6 p-4">
+          <View className="gap-1">
+            <Text variant="headlineSmall">{t('meal.logHome.title')}</Text>
+            <Text variant="bodyMedium">{t('meal.logHome.subtitle')}</Text>
+          </View>
+
+          <MealInputMethodActions
+            onTakePhoto={() => handleCapture('camera')}
+            onPickFromLibrary={() => handleCapture('library')}
+            disabled={capture.isPending}
+          />
+
+          {capture.isPending && (
+            <View className="flex-row items-center gap-3" testID="meal-capture-loading">
+              <ActivityIndicator />
+              <Text variant="bodyMedium">{t('meal.logHome.compressing')}</Text>
+            </View>
+          )}
+
+          {pendingImage !== null && !capture.isPending && (
+            <PendingCapturePreview image={pendingImage} onDiscard={clearPendingImage} />
+          )}
+        </ScrollView>
+
+        <Snackbar
+          visible={errorCode !== null}
+          onDismiss={() => setErrorCode(null)}
+          action={
+            errorCode !== null && isPermissionError(errorCode)
+              ? {
+                  label: t('meal.errors.openSettings'),
+                  onPress: () => Linking.openSettings(),
+                }
+              : undefined
+          }
+          testID="meal-capture-error-snackbar"
+        >
+          {errorCode !== null ? t(getMealErrorMessageKey(errorCode)) : ''}
+        </Snackbar>
+      </View>
+    </ErrorBoundary>
+  );
+}

@@ -15,5 +15,31 @@
       "title": "Đã xảy ra lỗi không mong muốn",
       "retry": "Thử lại"
     }
+  },
+  "meal": {
+    "logHome": {
+      "title": "Ghi Nhận Bữa Ăn",
+      "subtitle": "Chụp hoặc chọn ảnh món ăn để ghi nhận bữa ăn",
+      "takePhoto": "Chụp ảnh",
+      "pickFromLibrary": "Chọn từ thư viện",
+      "voiceInput": "Nhập bằng giọng nói",
+      "textInput": "Nhập bằng chữ",
+      "otherMethodsUnavailable": "Nhập bằng giọng nói và nhập bằng chữ sẽ có ở bản cập nhật sau.",
+      "compressing": "Đang xử lý ảnh..."
+    },
+    "capturePreview": {
+      "title": "Ảnh đã sẵn sàng",
+      "sourceCamera": "Ảnh chụp từ camera",
+      "sourceLibrary": "Ảnh chọn từ thư viện",
+      "aiPending": "Bước bóc tách dinh dưỡng bằng AI sẽ có ở bản cập nhật sau. Bữa ăn chưa được lưu.",
+      "discard": "Bỏ ảnh"
+    },
+    "errors": {
+      "cameraPermissionDenied": "Ứng dụng cần quyền truy cập Camera để chụp ảnh món ăn",
+      "photoLibraryPermissionDenied": "Ứng dụng cần quyền truy cập Thư viện ảnh để chọn ảnh món ăn",
+      "imageCompressionFailed": "Không thể xử lý ảnh vừa chọn, vui lòng thử ảnh khác",
+      "unknown": "Đã có lỗi xảy ra, vui lòng thử lại",
+      "openSettings": "Mở Cài đặt"
+    }
   }
 }

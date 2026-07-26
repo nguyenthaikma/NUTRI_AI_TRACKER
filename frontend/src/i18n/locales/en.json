@@ -15,5 +15,28 @@
       "title": "Something went wrong",
       "retry": "Try again"
     }
+  },
+  "meal": {
+    "logHome": {
+      "title": "Log a meal",
+      "subtitle": "Choose how you want to describe your meal",
+      "voiceOption": "Voice"
+    },
+    "voice": {
+      "title": "Record meal description",
+      "statusReady": "Ready to record",
+      "statusRecording": "Recording...",
+      "statusCompleted": "Recording captured",
+      "startBtn": "Start recording",
+      "finishBtn": "Finish",
+      "minDurationHint": "Record for at least {{seconds}} second(s) before finishing",
+      "readyForAi": "Recording received — ready for AI nutrition analysis",
+      "openSettingsBtn": "Open Settings"
+    }
+  },
+  "errors": {
+    "MEAL-004": "The app needs Microphone access to record your meal description",
+    "MEAL-005": "Cannot record audio right now, please try again",
+    "SYS-001": "Something went wrong, please try again"
   }
 }

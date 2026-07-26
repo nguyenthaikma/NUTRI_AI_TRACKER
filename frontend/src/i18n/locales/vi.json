@@ -15,5 +15,28 @@
       "title": "Đã xảy ra lỗi không mong muốn",
       "retry": "Thử lại"
     }
+  },
+  "meal": {
+    "logHome": {
+      "title": "Ghi nhận bữa ăn",
+      "subtitle": "Chọn cách mô tả bữa ăn của bạn",
+      "voiceOption": "Giọng nói"
+    },
+    "voice": {
+      "title": "Thu âm mô tả bữa ăn",
+      "statusReady": "Sẵn sàng thu âm",
+      "statusRecording": "Đang ghi âm...",
+      "statusCompleted": "Đã thu âm xong",
+      "startBtn": "Bắt đầu thu âm",
+      "finishBtn": "Kết thúc",
+      "minDurationHint": "Thu âm ít nhất {{seconds}} giây trước khi kết thúc",
+      "readyForAi": "Đã nhận bản ghi âm — sẵn sàng để AI bóc tách dinh dưỡng",
+      "openSettingsBtn": "Mở Settings"
+    }
+  },
+  "errors": {
+    "MEAL-004": "Ứng dụng cần quyền truy cập Microphone để ghi âm mô tả bữa ăn",
+    "MEAL-005": "Không thể ghi âm lúc này, vui lòng thử lại",
+    "SYS-001": "Đã có lỗi xảy ra, vui lòng thử lại"
   }
 }

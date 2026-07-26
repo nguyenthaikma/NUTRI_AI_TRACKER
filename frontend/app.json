@@ -24,6 +24,16 @@
         "backgroundColor": "#FF7F50"
       }
     },
-    "plugins": ["expo-router", "expo-sqlite", "expo-localization"]
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-localization",
+      [
+        "expo-av",
+        {
+          "microphonePermission": "NutriAITracker cần quyền truy cập Microphone để ghi âm mô tả bữa ăn của bạn."
+        }
+      ]
+    ]
   }
 }

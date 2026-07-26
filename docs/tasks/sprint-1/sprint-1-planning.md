@@ -41,9 +41,9 @@ Breakdown dưới đây áp dụng điều chỉnh sau cho toàn bộ Sprint 1:
 
 | ID              | Task                                                 | Type       | Mode   | Output                                     | Status  | Depends On | Reviewer | AI Est (h) | Est (h) |
 | --------------- | ----------------------------------------------------- | ---------- | ------ | -------------------------------------------- | ------- | ----------- | -------- | ----------- | ------- |
-| FOUND-RN-SETUP  | Khởi tạo Expo (React Native) project scaffold          | Foundation | Manual | Source tree RN + config (Expo Router, TS)   | 🆕 new  | -           | -        | -           | 4       |
+| FOUND-RN-SETUP  | Khởi tạo Expo (React Native) project scaffold          | Foundation | Manual | Source tree RN + config (Expo Router, TS)   | ✔️ done (2026-07-26)  | -           | -        | -           | 4       |
 
-> **Note**: Không dùng skill `setup` (giả định FastAPI + Vite). Dev tự chạy Expo init theo `system-architecture.md` §4 (Expo Router, expo-sqlite, expo-file-system, expo-image-picker, expo-image-manipulator, expo-av). Mọi task `*-FE` bên dưới depend on task này.
+> **Note**: Skill `setup` đã được re-tool để hỗ trợ đúng stack RN/Expo (monorepo `frontend/`+`backend/`) — chạy qua `/setup`, không còn assumption FastAPI + Vite như ghi chú ban đầu. Đã scaffold xong `frontend/` (Expo Router, TS strict, NativeWind, React Native Paper, TanStack Query, i18n vi/en, data source skeletons); `pnpm typecheck`/`lint`/`format:check` pass, Metro bundler khởi động không lỗi. Mọi task `*-FE` bên dưới đã unblocked.
 
 ---
 

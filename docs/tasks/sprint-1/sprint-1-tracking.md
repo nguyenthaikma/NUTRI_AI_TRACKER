@@ -13,7 +13,7 @@ Days:     ░░░░░░░░░░░░░░░░░░░░  Day 0 of
 Status:   🆕 Not Started
 ```
 
-> ⚠️ **Blocker cần chú ý**: `FOUND-RN-SETUP` (chưa có project scaffold RN/Expo) chặn toàn bộ 5 task `FE` trong sprint — xem `sprint-1-planning.md` mục Critical Path.
+> ✅ **Blocker đã giải quyết (2026-07-26)**: `FOUND-RN-SETUP` done — project scaffold RN/Expo (`frontend/`) đã tạo qua `/setup`. Cả 5 task `FE` đã unblocked (`🆕 new`), sẵn sàng bắt đầu. Dashboard số liệu bên dưới (Overall/Task Summary) chưa được regenerate qua `/tracking sprint-1` kể từ khi 5 SPEC task done (2026-07-25) — cần chạy lại script để cập nhật % chính xác (yêu cầu Python, hiện chưa cài trên máy này).
 
 ### By User Story
 
@@ -117,3 +117,4 @@ US-6.2  (Thiết lập DailyGoal):        ░░░░░░░░░░░░�
 | 2026-07-24 | -                  | -                        | `sync-est 1`: đồng bộ Est (h) — Traditional từ `sprint-1-planning.md` sang tracking; Total Est = 37h (26h AI-assisted + 11h Manual) |
 | 2026-07-25 | -                  | 5 (US-1.1-SPEC, US-1.2-SPEC, US-1.3-SPEC, US-6.1-SPEC, US-6.2-SPEC) | Sinh US-spec cho cả 5 US (`docs/spec/US-spec/US-X.X_spec.md`) + tạo mới `docs/common/error-catalog.md` (10 error code, không có domain AUTH). Cả 5 SPEC task chuyển `🆕 new` → `👀 review`, chờ PM/BA approve trước khi mở khóa `FE`. |
 | 2026-07-25 | 5 (US-1.1-SPEC, US-1.2-SPEC, US-1.3-SPEC, US-6.1-SPEC, US-6.2-SPEC) | - | Reviewer Nguyen Hong Thai approve cả 5 SPEC task (Actual = 2h/task). Tạo `docs/trace-req/rtm/traceability-overview.md` + 5 file `trace-index/trace-US-X.X.md`. `FE` tasks vẫn `🚫 blocked` — chờ `FOUND-RN-SETUP` (chưa done). |
+| 2026-07-26 | 1 (FOUND-RN-SETUP) | - | `/setup` scaffold `frontend/` (Expo Router, TS strict, NativeWind, React Native Paper, TanStack Query, Zustand, i18n vi/en, data source skeletons AIServiceClient/SqliteMealDataSource/ImageFileDataSource). Fixed 2 skill template issues: `eslint-config-expo` 8.0.1 → 9.0.0 (thiếu `/flat` export cho ESLint 9), bỏ `erasableSyntaxOnly` khỏi `tsconfig.json` (chưa hỗ trợ ở TypeScript 5.6.3). `pnpm typecheck`/`lint`/`format:check` pass, Metro bundler start OK. Cả 5 task `*-FE` chuyển `🚫 blocked` → `🆕 new`, unblocked. |

@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "NutriAITracker",
+    "loading": "Đang tải...",
+    "error": "Đã xảy ra lỗi",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "delete": "Xóa",
+    "submit": "Gửi",
+    "back": "Quay lại",
+    "yes": "Có",
+    "no": "Không",
+    "errorBoundary": {
+      "title": "Đã xảy ra lỗi không mong muốn",
+      "retry": "Thử lại"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "common": {
+    "appName": "NutriAITracker",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "submit": "Submit",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "errorBoundary": {
+      "title": "Something went wrong",
+      "retry": "Try again"
+    }
+  }
+}

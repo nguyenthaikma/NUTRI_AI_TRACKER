@@ -36,3 +36,14 @@ export interface VoiceRecordingDraft {
   durationMillis: number;
   recordedAt: string;
 }
+
+/**
+ * A typed meal description waiting to be processed by US-2.1 (US-1.3 Main Flow steps 4-5).
+ *
+ * In-memory only — US-1.3 never writes to `expo-sqlite`; the meal only exists once AI processing
+ * succeeds (BR-US1.3-2). `description` is already trimmed and non-empty (BR-US1.3-1).
+ */
+export interface TextMealDraft {
+  description: string;
+  enteredAt: string;
+}

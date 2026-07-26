@@ -24,8 +24,16 @@
       "pickFromLibrary": "Chọn từ thư viện",
       "voiceInput": "Nhập bằng giọng nói",
       "textInput": "Nhập bằng chữ",
-      "textInputUnavailable": "Nhập bằng chữ sẽ có ở bản cập nhật sau.",
       "compressing": "Đang xử lý ảnh..."
+    },
+    "text": {
+      "title": "Nhập mô tả bữa ăn",
+      "descriptionLabel": "Mô tả bữa ăn",
+      "descriptionPlaceholder": "Ví dụ: 2 bát phở bò và 1 ly trà đá",
+      "readyForAi": "Đã nhận mô tả — sẵn sàng để AI bóc tách dinh dưỡng",
+      "errors": {
+        "tooLong": "Mô tả không được vượt quá {{max}} ký tự"
+      }
     },
     "capturePreview": {
       "title": "Ảnh đã sẵn sàng",
@@ -55,6 +63,7 @@
   "errors": {
     "MEAL-004": "Ứng dụng cần quyền truy cập Microphone để ghi âm mô tả bữa ăn",
     "MEAL-005": "Không thể ghi âm lúc này, vui lòng thử lại",
+    "VAL-001": "Vui lòng nhập mô tả bữa ăn trước khi gửi",
     "SYS-001": "Đã có lỗi xảy ra, vui lòng thử lại"
   }
 }

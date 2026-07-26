@@ -24,8 +24,16 @@
       "pickFromLibrary": "Choose from library",
       "voiceInput": "Voice input",
       "textInput": "Text input",
-      "textInputUnavailable": "Text input is coming in a later update.",
       "compressing": "Processing photo..."
+    },
+    "text": {
+      "title": "Enter meal description",
+      "descriptionLabel": "Meal description",
+      "descriptionPlaceholder": "e.g. Two bowls of beef pho and one iced tea",
+      "readyForAi": "Description received — ready for AI nutrition analysis",
+      "errors": {
+        "tooLong": "The description must not exceed {{max}} characters"
+      }
     },
     "capturePreview": {
       "title": "Photo ready",
@@ -55,6 +63,7 @@
   "errors": {
     "MEAL-004": "The app needs Microphone access to record your meal description",
     "MEAL-005": "Cannot record audio right now, please try again",
+    "VAL-001": "Please enter a meal description before submitting",
     "SYS-001": "Something went wrong, please try again"
   }
 }

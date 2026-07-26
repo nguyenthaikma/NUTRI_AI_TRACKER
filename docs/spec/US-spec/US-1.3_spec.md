@@ -84,6 +84,9 @@ Không có API — MVP là kiến trúc client-only, không có backend thuộc 
 | Field | Rule | Error Code |
 | --- | --- | --- |
 | Mô tả bữa ăn | Bắt buộc; không được rỗng hoặc chỉ chứa khoảng trắng; tối thiểu 1 ký tự không phải khoảng trắng | [VAL-001](../../common/error-catalog.md) |
+| Mô tả bữa ăn | Tối đa **500 ký tự** — cưỡng chế ngay tại ô nhập (người dùng không gõ vượt được), không phát sinh error path riêng | — |
+
+> **Ghi chú giới hạn 500 ký tự** (chốt 2026-07-26): spec v1.0 không định nghĩa giới hạn trên, nhưng `.claude/rules/security.md` bắt buộc đặt max length cho mọi string input. Con số 500 đủ rộng cho một mô tả bữa ăn thực tế và giữ prompt AI của US-2.1 trong tầm kiểm soát.
 
 ## 10. UI Rules
 
@@ -91,6 +94,22 @@ Không có API — MVP là kiến trúc client-only, không có backend thuộc 
 - Nút "Gửi" disabled mặc định cho tới khi ô nhập có ít nhất 1 ký tự không phải khoảng trắng.
 - Khi người dùng cố xác nhận gửi với nội dung rỗng — hiển thị lỗi inline ngay dưới ô nhập (VAL-001), không điều hướng khỏi màn hình.
 - Validation rỗng hiển thị inline trên cùng màn hình (Xem `screen-list.md` cột Note của `SCR_MEAL_003`) — không dùng modal/popup riêng cho lỗi này.
+- Ô nhập giới hạn 500 ký tự (Xem §9) — cưỡng chế tại ô nhập, không hiển thị thông báo lỗi khi chạm ngưỡng.
+
+### 10.1 Làm rõ quan hệ giữa nút disabled và AC-2
+
+> Chốt 2026-07-26 — giải quyết mâu thuẫn giữa quy tắc "nút Gửi disabled" ở §10 và câu chữ "cố gắng xác nhận gửi" ở AC-2.
+
+**Quyết định: giữ nút "Gửi" luôn disabled khi nội dung không hợp lệ.** Hệ quả là sự kiện "bấm nút Gửi khi đang rỗng" không xảy ra được — đây là chủ đích, không phải thiếu sót. VAL-001 vẫn bắt buộc hiển thị inline dưới ô nhập, thông qua validation của chính ô nhập:
+
+| Thao tác người dùng | Hiển thị VAL-001 inline |
+| --- | --- |
+| Gõ nội dung rồi xóa hết | Có |
+| Gõ chỉ toàn khoảng trắng | Có |
+| Chạm vào ô nhập rồi rời đi mà không gõ gì | Có (validate khi rời ô nhập) |
+| Bấm nút "Gửi" khi đang rỗng | Không xảy ra — nút disabled |
+
+AC-2 được xem là pass khi 3 thao tác đầu đều hiện lỗi inline và không có điều hướng nào khỏi màn hình. `US-1.3-TC` thiết kế test case theo bảng này, **không** thiết kế TC bấm nút Gửi khi rỗng.
 
 ## 11. Acceptance Criteria (BDD)
 
@@ -130,3 +149,4 @@ Then hệ thống ngăn việc gửi và hiển thị lỗi VAL-001 yêu cầu n
 | Version | Date | Change | Author |
 | --- | --- | --- | --- |
 | 1.0 | 2026-07-25 | Khởi tạo US-1.3 spec từ UserStories.md v1.0, screen-list.md. Không có Figma context (thiếu config). Dùng error-catalog.md đã tạo ở US-1.1 (thêm VAL-001). | AI (business-analyst) |
+| 1.1 | 2026-07-26 | Chốt 2 điểm mở phát hiện khi implement US-1.3-FE: (1) §9/§10 — giới hạn 500 ký tự cho mô tả, cưỡng chế tại ô nhập; (2) §10.1 — làm rõ nút "Gửi" giữ disabled, VAL-001 hiển thị qua validation ô nhập chứ không qua sự kiện bấm nút. Không đổi AC gốc. | Human decision (ghi nhận bởi AI) |

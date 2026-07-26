@@ -14,9 +14,10 @@ import type { MealImageSource } from '../types';
 import { PendingCapturePreview } from './components/PendingCapturePreview';
 
 /**
- * SCR_MEAL_001 — LogMealHome. Entry point of the meal logging flow (US-1.1, US-1.2).
+ * SCR_MEAL_001 — LogMealHome. Entry point of the meal logging flow (US-1.1, US-1.2, US-1.3).
  *
- * Photo capture happens on this screen (US-1.1); voice navigates to SCR_MEAL_002 (US-1.2).
+ * Photo capture happens on this screen (US-1.1); voice navigates to SCR_MEAL_002 (US-1.2) and text
+ * to SCR_MEAL_003 (US-1.3).
  * Capture errors surface as a Snackbar here and never navigate away, per the spec UI rules;
  * cancelling the OS picker is a normal outcome and shows nothing.
  */
@@ -53,6 +54,7 @@ export function LogMealHomeScreen() {
             onTakePhoto={() => handleCapture('camera')}
             onPickFromLibrary={() => handleCapture('library')}
             onRecordVoice={() => router.push('/log-meal/voice')}
+            onEnterText={() => router.push('/log-meal/text')}
             disabled={capture.isPending}
           />
 

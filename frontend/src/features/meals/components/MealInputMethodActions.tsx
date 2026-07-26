@@ -1,26 +1,29 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
-import { Button, HelperText } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 
 interface MealInputMethodActionsProps {
   onTakePhoto: () => void;
   onPickFromLibrary: () => void;
   /** Navigates to SCR_MEAL_002 (US-1.2). */
   onRecordVoice: () => void;
+  /** Navigates to SCR_MEAL_003 (US-1.3). */
+  onEnterText: () => void;
   /** Disables the entry actions while a capture is being processed. */
   disabled?: boolean;
 }
 
 /**
- * Entry actions of SCR_MEAL_001 (US-1.1 spec §8.5, US-1.2 spec §5 step 1).
+ * Entry actions of SCR_MEAL_001 (US-1.1 spec §8.5, US-1.2 spec §5 step 1, US-1.3 spec §5 step 1).
  *
  * The two photo actions are peers, as required by the UI rules. Voice navigates to the recording
- * screen (US-1.2); text (US-1.3) stays disabled until that story ships — no screen to navigate to.
+ * screen (US-1.2) and text to the description screen (US-1.3).
  */
 export function MealInputMethodActions({
   onTakePhoto,
   onPickFromLibrary,
   onRecordVoice,
+  onEnterText,
   disabled = false,
 }: MealInputMethodActionsProps) {
   const { t } = useTranslation();
@@ -62,17 +65,14 @@ export function MealInputMethodActions({
         <Button
           mode="outlined"
           icon="text-box-outline"
-          disabled
+          onPress={onEnterText}
+          disabled={disabled}
           className="flex-1"
           testID="meal-text-input-btn"
         >
           {t('meal.logHome.textInput')}
         </Button>
       </View>
-
-      <HelperText type="info" visible testID="meal-other-methods-hint">
-        {t('meal.logHome.textInputUnavailable')}
-      </HelperText>
     </View>
   );
 }

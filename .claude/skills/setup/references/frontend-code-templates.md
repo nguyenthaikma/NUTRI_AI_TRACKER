@@ -1,166 +1,236 @@
 # Frontend Code Templates
 
-Code templates for the setup skill (frontend). Copy these exactly when scaffolding.
+Code templates for the `setup` skill (React Native / Expo). Copy these exactly when scaffolding.
 
 ---
 
-## 1. Vite Configuration (`frontend/vite.config.ts`)
+## 1. Package Manifest (`package.json`)
+
+```json
+{
+  "name": "{{PROJECT_NAME}}",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "lint": "eslint .",
+    "format": "prettier --write \"**/*.{ts,tsx,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json}\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "expo": "~52.0.0",
+    "expo-router": "~4.0.0",
+    "expo-sqlite": "~15.0.0",
+    "expo-file-system": "~18.0.0",
+    "expo-image-picker": "~16.0.0",
+    "expo-image-manipulator": "~13.0.0",
+    "expo-av": "~15.0.0",
+    "expo-localization": "~16.0.0",
+    "expo-status-bar": "~2.0.0",
+    "expo-constants": "~17.0.0",
+    "react": "18.3.1",
+    "react-native": "0.76.5",
+    "react-native-safe-area-context": "4.12.0",
+    "react-native-screens": "~4.4.0",
+    "react-native-paper": "5.12.5",
+    "nativewind": "4.1.23",
+    "tailwindcss": "3.4.14",
+    "zustand": "5.0.2",
+    "@tanstack/react-query": "5.62.7",
+    "react-hook-form": "7.54.0",
+    "zod": "3.24.1",
+    "@hookform/resolvers": "3.9.1",
+    "i18next": "23.16.8",
+    "react-i18next": "15.1.4",
+    "dayjs": "1.11.13",
+    "@expo/vector-icons": "14.0.4"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3",
+    "eslint": "9.16.0",
+    "eslint-config-expo": "8.0.1",
+    "prettier": "3.4.2",
+    "@types/react": "18.3.12"
+  }
+}
+```
+
+> Version cụ thể của Expo SDK/RN cần khớp Expo SDK mới nhất tại thời điểm scaffold thật (SAD §10.2 xác nhận chưa chốt version cụ thể) — verify bằng `npx expo install --check` sau khi `pnpm install` lần đầu.
+
+---
+
+## 2. Expo Static Config (`app.json`)
+
+```json
+{
+  "expo": {
+    "name": "{{PROJECT_NAME}}",
+    "slug": "{{PROJECT_NAME}}",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "{{PROJECT_NAME}}",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FF7F50"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.{{PROJECT_NAME}}.app"
+    },
+    "android": {
+      "package": "com.{{PROJECT_NAME}}.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#FF7F50"
+      }
+    },
+    "plugins": ["expo-router", "expo-sqlite", "expo-localization"]
+  }
+}
+```
+
+> `bundleIdentifier`/`package` là placeholder — xác nhận domain/tên thật với user trước khi build EAS thật.
+
+## 3. Expo Dynamic Config (`app.config.ts`)
 
 ```typescript
-import { fileURLToPath, URL } from "node:url";
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
+import type { ExpoConfig, ConfigContext } from 'expo/config';
+import appJson from './app.json';
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [
-    react({
-      babel: {
-        plugins: ["babel-plugin-react-compiler"],
-      },
-    }),
-  ],
-  resolve: {
-    alias: {
-      "@": fileURLToPath(new URL("./src", import.meta.url)),
-    },
-  },
-  server: {
-    watch: {
-      usePolling: true,
-      interval: 1000,
-    },
+export default ({ config }: ConfigContext): ExpoConfig => ({
+  ...(appJson.expo as ExpoConfig),
+  ...config,
+  extra: {
+    // AI provider API key — nhúng qua EAS Secrets tại build time, KHÔNG hardcode (NFR3, security.md)
+    aiProviderApiKey: process.env.AI_PROVIDER_API_KEY ?? '',
   },
 });
 ```
 
 ---
 
-## 2. TypeScript Configs
-
-### `frontend/tsconfig.json`
+## 4. EAS Build Profiles (`eas.json`)
 
 ```json
 {
-  "files": [],
-  "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.node.json" }
-  ],
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@/*": ["./src/*"]
+  "cli": {
+    "version": ">= 13.0.0"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "distribution": "internal"
+    },
+    "production": {
+      "autoIncrement": true
     }
+  },
+  "submit": {
+    "production": {}
   }
 }
 ```
 
-### `frontend/tsconfig.app.json`
+---
+
+## 5. TypeScript Config (`tsconfig.json`)
 
 ```json
 {
+  "extends": "expo/tsconfig.base",
   "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
-    "target": "ES2022",
-    "useDefineForClassFields": true,
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "types": ["vite/client", "vitest/globals"],
-    "skipLibCheck": true,
-
-    /* Path aliases */
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
-    },
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-    "jsx": "react-jsx",
-
-    /* Linting */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    }
   },
-  "include": ["src"]
-}
-```
-
-### `frontend/tsconfig.node.json`
-
-```json
-{
-  "compilerOptions": {
-    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
-    "target": "ES2023",
-    "lib": ["ES2023"],
-    "module": "ESNext",
-    "types": ["node"],
-    "skipLibCheck": true,
-
-    /* Bundler mode */
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "moduleDetection": "force",
-    "noEmit": true,
-
-    /* Linting */
-    "strict": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
-  },
-  "include": ["vite.config.ts"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }
 ```
 
 ---
 
-## 3. ESLint Configuration (`frontend/eslint.config.js`)
+## 6. Babel Config (`babel.config.js`)
 
 ```javascript
-import js from "@eslint/js";
-import globals from "globals";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import tseslint from "typescript-eslint";
-import eslintConfigPrettier from "eslint-config-prettier";
-import { defineConfig, globalIgnores } from "eslint/config";
+module.exports = function (api) {
+  api.cache(true);
+  return {
+    presets: [['babel-preset-expo', { jsxImportSource: 'nativewind' }], 'nativewind/babel'],
+  };
+};
+```
 
-export default defineConfig([
-  globalIgnores(["dist", "src/generated"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      js.configs.recommended,
-      tseslint.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-    },
-  },
-  eslintConfigPrettier,
-]);
+## 7. Metro Config (`metro.config.js`)
+
+```javascript
+const { getDefaultConfig } = require('expo/metro-config');
+const { withNativeWind } = require('nativewind/metro');
+
+const config = getDefaultConfig(__dirname);
+
+module.exports = withNativeWind(config, { input: './global.css' });
 ```
 
 ---
 
-## 4. Prettier Configuration (`frontend/.prettierrc`)
+## 8. NativeWind / Tailwind Config (`tailwind.config.js`)
+
+```javascript
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ['./app/**/*.{ts,tsx}', './src/**/*.{ts,tsx}'],
+  presets: [require('nativewind/preset')],
+  theme: {
+    extend: {
+      colors: {
+        brand: '#FF7F50', // Coral — brand color duy nhất đã chốt (SAD §6.5)
+      },
+    },
+  },
+  plugins: [],
+};
+```
+
+### `global.css`
+
+```css
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+---
+
+## 9. ESLint Config (`eslint.config.js`)
+
+```javascript
+const expoConfig = require('eslint-config-expo/flat');
+
+module.exports = [
+  ...expoConfig,
+  {
+    ignores: ['dist/*'],
+  },
+];
+```
+
+## 10. Prettier Config (`.prettierrc`)
 
 ```json
 {
@@ -169,565 +239,298 @@ export default defineConfig([
   "tabWidth": 2,
   "trailingComma": "all",
   "printWidth": 100,
-  "bracketSpacing": true,
   "arrowParens": "always",
   "endOfLine": "lf"
 }
 ```
 
-### `frontend/.prettierignore`
+### `.prettierignore`
 
 ```text
 dist
 node_modules
-package-lock.json
+.expo
 ```
 
 ---
 
-## 5. Tailwind CSS (`frontend/tailwind.config.js`)
-
-```javascript
-/** @type {import('tailwindcss').Config} */
-export default {
-  darkMode: ["class"],
-  content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
-  theme: {
-    extend: {
-      colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-      },
-      borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
-      },
-    },
-  },
-  plugins: [],
-};
-```
-
-### `frontend/postcss.config.js`
-
-```javascript
-export default {
-  plugins: {
-    tailwindcss: {},
-    autoprefixer: {},
-  },
-};
-```
-
----
-
-## 6. shadcn/ui Config (`frontend/components.json`)
-
-```json
-{
-  "$schema": "https://ui.shadcn.com/schema.json",
-  "style": "new-york",
-  "rsc": false,
-  "tsx": true,
-  "tailwind": {
-    "config": "tailwind.config.js",
-    "css": "src/index.css",
-    "baseColor": "neutral",
-    "cssVariables": true,
-    "prefix": ""
-  },
-  "iconLibrary": "lucide",
-  "rtl": false,
-  "aliases": {
-    "components": "@/components",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks"
-  },
-  "registries": {}
-}
-```
-
----
-
-## 7. Orval Config (`frontend/orval.config.ts`)
-
-```typescript
-import { defineConfig } from "orval";
-
-export default defineConfig({
-  hybridWorking: {
-    input: "./swagger.json",
-    output: {
-      target: "./src/generated",
-      client: "react-query",
-      mode: "tags-split",
-      override: {
-        mutator: {
-          path: "./src/config/apiClient.ts",
-          name: "apiClient",
-        },
-      },
-    },
-  },
-});
-```
-
----
-
-## 8. Entry HTML (`frontend/index.html`)
-
-```html
-<!doctype html>
-<html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
-```
-
----
-
-## 9. Git Ignore (`frontend/.gitignore`)
+## 11. Git Ignore (`.gitignore`)
 
 ```gitignore
+node_modules/
+.expo/
+dist/
+web-build/
+
 # Environment
 .env
 .env.local
-.env.*.local
 
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
+# Native
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
 
-node_modules
-dist
-dist-ssr
-*.local
-
-# Generated code (Orval)
-src/generated/
-
-# Coverage
-coverage/
-
-# Playwright
-playwright-report/
-test-results/
-
-# Editor directories and files
+# Editor
 .vscode/*
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
 ```
 
 ---
 
-## 10. Bootstrap Entry (`frontend/src/main.tsx`)
+## 12. Root Layout (`app/_layout.tsx`)
 
 ```tsx
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import "./index.css";
-import "./i18n";
-import App from "./App.tsx";
+import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { PaperProvider } from 'react-native-paper';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { StatusBar } from 'expo-status-bar';
+import { queryClient } from '@/config/queryClient';
+import { paperTheme } from '@/theme/tokens';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import '@/i18n';
+import '../global.css';
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
-```
-
----
-
-## 11. Root App Component (`frontend/src/App.tsx`)
-
-```tsx
-import { QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider } from "react-router-dom";
-import { ErrorBoundary } from "./components/ErrorBoundary";
-import { queryClient } from "./config/queryClient";
-import router from "./routes";
-
-export default function App() {
+export default function RootLayout() {
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <PaperProvider theme={paperTheme}>
+            <StatusBar style="auto" />
+            <Stack screenOptions={{ headerShown: false }} />
+          </PaperProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
     </ErrorBoundary>
+  );
+}
+```
+
+## 13. Entry Route (`app/index.tsx`)
+
+```tsx
+import { View, Text } from 'react-native';
+
+export default function IndexRoute() {
+  return (
+    <View className="flex-1 items-center justify-center">
+      <Text>App Skeleton Setup — thay bằng Home Screen khi implement US đầu tiên</Text>
+    </View>
   );
 }
 ```
 
 ---
 
-## 12. CSS Entry (`frontend/src/index.css`)
+## 14. Theme Tokens (`src/theme/tokens.ts`)
 
-```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+```typescript
+import { MD3LightTheme } from 'react-native-paper';
 
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --radius: 0.5rem;
-  }
+export const BRAND_COLOR = '#FF7F50'; // Coral — SAD §6.5, dùng chung NativeWind + Paper
 
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+export const paperTheme = {
+  ...MD3LightTheme,
+  colors: {
+    ...MD3LightTheme.colors,
+    primary: BRAND_COLOR,
+  },
+};
+```
+
+---
+
+## 15. i18n Configuration (`src/i18n/index.ts`)
+
+```typescript
+import i18n from 'i18next';
+import { initReactI18next } from 'react-i18next';
+import * as Localization from 'expo-localization';
+import vi from './locales/vi.json';
+import en from './locales/en.json';
+
+const deviceLocale = Localization.getLocales()[0]?.languageCode ?? 'vi';
+
+i18n.use(initReactI18next).init({
+  resources: {
+    vi: { translation: vi },
+    en: { translation: en },
+  },
+  lng: deviceLocale === 'en' ? 'en' : 'vi',
+  fallbackLng: 'vi', // Fallback tiếng Việt (frontend-developer.md §Internationalization)
+  interpolation: { escapeValue: false },
+});
+
+export default i18n;
+```
+
+### `src/i18n/locales/vi.json`
+
+```json
+{
+  "common": {
+    "appName": "{{PROJECT_NAME}}",
+    "loading": "Đang tải...",
+    "error": "Đã xảy ra lỗi",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "confirm": "Xác nhận",
+    "delete": "Xóa",
+    "submit": "Gửi",
+    "back": "Quay lại",
+    "yes": "Có",
+    "no": "Không",
+    "errorBoundary": {
+      "title": "Đã xảy ra lỗi không mong muốn",
+      "retry": "Thử lại"
+    }
   }
 }
+```
 
-@layer base {
-  * {
-    @apply border-border;
-  }
-  body {
-    @apply bg-background text-foreground;
+### `src/i18n/locales/en.json`
+
+```json
+{
+  "common": {
+    "appName": "{{PROJECT_NAME}}",
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "submit": "Submit",
+    "back": "Back",
+    "yes": "Yes",
+    "no": "No",
+    "errorBoundary": {
+      "title": "Something went wrong",
+      "retry": "Try again"
+    }
   }
 }
 ```
 
 ---
 
-## 13. Environment Config (`frontend/src/config/env.ts`)
+## 16. Environment Config (`src/config/env.ts`)
 
 ```typescript
+import Constants from 'expo-constants';
+
 export const env = {
-  API_BASE_URL:
-    import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000/api/v1",
-  APP_TIMEZONE: "Asia/Ho_Chi_Minh",
-  GOOGLE_CLIENT_ID: import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "",
-  GOOGLE_REDIRECT_URI:
-    import.meta.env.VITE_GOOGLE_REDIRECT_URI ??
-    "http://localhost:5173/auth/callback",
+  aiProviderApiKey: (Constants.expoConfig?.extra?.aiProviderApiKey as string) ?? '',
 } as const;
 ```
 
----
-
-## 14. API Client (`frontend/src/config/apiClient.ts`)
+## 17. Query Client (`src/config/queryClient.ts`)
 
 ```typescript
-import { env } from "./env";
-
-interface ApiError {
-  status: number;
-  data: unknown;
-}
-
-function buildUrl(base: string, endpoint: string): string {
-  const normalizedBase = base.endsWith("/") ? base.slice(0, -1) : base;
-  const normalizedEndpoint = endpoint.startsWith("/")
-    ? endpoint
-    : `/${endpoint}`;
-  return `${normalizedBase}${normalizedEndpoint}`;
-}
-
-function mergeHeaders(
-  defaults: Record<string, string>,
-  custom?: HeadersInit,
-): Headers {
-  const merged = new Headers(defaults);
-  if (!custom) {
-    return merged;
-  }
-
-  let entries: Iterable<[string, string]>;
-  if (custom instanceof Headers) {
-    entries = custom.entries();
-  } else if (Array.isArray(custom)) {
-    entries = custom;
-  } else {
-    entries = Object.entries(custom);
-  }
-
-  for (const [key, value] of entries) {
-    merged.set(key, value);
-  }
-  return merged;
-}
-
-function getAuthToken(): string | null {
-  // Lazy import to avoid circular dependency — auth store imports apiClient
-  try {
-    const raw = localStorage.getItem("auth-store");
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as { state?: { accessToken?: string } };
-    return parsed?.state?.accessToken ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function handleUnauthorized(): void {
-  // Clear persisted auth state
-  localStorage.removeItem("auth-store");
-  // Redirect to login if not already there
-  if (globalThis.location.pathname !== "/login") {
-    globalThis.location.href = "/login";
-  }
-}
-
-export async function apiClient<T = unknown>(
-  endpoint: string,
-  options?: RequestInit,
-): Promise<T> {
-  const token = getAuthToken();
-
-  const defaultHeaders: Record<string, string> = {};
-  if (token) {
-    defaultHeaders["Authorization"] = `Bearer ${token}`;
-  }
-
-  // Only set Content-Type for JSON bodies — omit for FormData (browser sets boundary)
-  // and for requests without a body (avoids unnecessary CORS preflights)
-  const body = options?.body;
-  const isFormData = body instanceof FormData;
-  if (body && !isFormData) {
-    defaultHeaders["Content-Type"] = "application/json";
-  }
-
-  const response = await fetch(buildUrl(env.API_BASE_URL, endpoint), {
-    ...options,
-    headers: mergeHeaders(defaultHeaders, options?.headers),
-  });
-
-  if (response.status === 401) {
-    handleUnauthorized();
-    const error: ApiError = {
-      status: response.status,
-      data: await response.json().catch(() => null),
-    };
-    throw error;
-  }
-
-  if (!response.ok) {
-    const error: ApiError = {
-      status: response.status,
-      data: await response.json().catch(() => null),
-    };
-    throw error;
-  }
-
-  // Handle 204 No Content
-  if (response.status === 204) {
-    return undefined as T;
-  }
-
-  return response.json() as Promise<T>;
-}
-
-export default apiClient;
-```
-
----
-
-## 15. Query Client (`frontend/src/config/queryClient.ts`)
-
-```typescript
-import {
-  QueryClient,
-  type QueryMeta,
-  type MutationMeta,
-} from "@tanstack/react-query";
-
-function handleGlobalError(
-  error: unknown,
-  meta: QueryMeta | MutationMeta | undefined,
-) {
-  // Skip if component handles error locally
-  if (meta?.skipGlobalError) return;
-
-  // TODO: Integrate with shadcn/ui Toast for user-facing error messages
-  console.error("[QueryClient] Global error:", error);
-}
+import { QueryClient } from '@tanstack/react-query';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 5 * 60 * 1000,
       retry: 1,
-      refetchOnWindowFocus: false,
-    },
-    mutations: {
-      onError: (error, _variables, _context, mutation) => {
-        handleGlobalError(error, mutation.meta);
-      },
     },
   },
 });
+```
 
-// Register global query error handler
-queryClient.getQueryCache().config.onError = (error, query) => {
-  handleGlobalError(error, query.meta);
+---
+
+## 18. AI Service Client Skeleton (`src/data/datasources/AIServiceClient.ts`)
+
+```typescript
+/**
+ * Provider-agnostic adapter cho AI provider (Gemini/OpenAI — chưa chốt provider cụ thể, SAD §10.2).
+ * Implement contract thật (request/response shape) khi implement feature đầu tiên cần gọi AI.
+ */
+
+export interface AnalyzeMealInput {
+  imageBase64: string;
+}
+
+export interface AnalyzeMealResult {
+  foodName: string;
+  calories: number;
+  // TODO: bổ sung macro fields (protein/carb/fat) khi API spec AI provider được xác định
+}
+
+export interface AIServiceClient {
+  analyzeMeal(input: AnalyzeMealInput): Promise<AnalyzeMealResult>;
+}
+
+// TODO: implement adapter thật (Gemini hoặc OpenAI) khi feature Meal Logging bắt đầu — xem `frontend-feature` skill
+export const aiServiceClient: AIServiceClient = {
+  analyzeMeal() {
+    throw new Error('AIServiceClient not implemented yet');
+  },
+};
+```
+
+## 19. SQLite Data Source Skeleton (`src/data/datasources/SqliteMealDataSource.ts`)
+
+```typescript
+import * as SQLite from 'expo-sqlite';
+
+const db = SQLite.openDatabaseSync('{{PROJECT_NAME}}.db');
+
+/**
+ * Skeleton — schema thật (bảng `meals`, cột cụ thể) tạo khi implement feature Meal Logging
+ * theo `docs/database/schema.md`. KHÔNG tự suy diễn schema ở bước scaffold.
+ */
+export const sqliteMealDataSource = {
+  init(): void {
+    // TODO: CREATE TABLE meals (...) theo docs/database/schema.md
+  },
+};
+
+export { db };
+```
+
+## 20. Image File Data Source Skeleton (`src/data/datasources/ImageFileDataSource.ts`)
+
+```typescript
+import * as FileSystem from 'expo-file-system';
+
+const MEAL_IMAGES_DIR = `${FileSystem.documentDirectory}meal-images/`;
+
+export const imageFileDataSource = {
+  async ensureDirExists(): Promise<void> {
+    const info = await FileSystem.getInfoAsync(MEAL_IMAGES_DIR);
+    if (!info.exists) {
+      await FileSystem.makeDirectoryAsync(MEAL_IMAGES_DIR, { intermediates: true });
+    }
+  },
+
+  // TODO: saveImage/getImage/deleteImage khi implement feature Meal Logging
 };
 ```
 
 ---
 
-## 16. Router (`frontend/src/routes/index.tsx`)
+## 21. Error Boundary (`src/components/ErrorBoundary.tsx`)
 
 ```tsx
-import { createBrowserRouter } from "react-router-dom";
-
-const router = createBrowserRouter([
-  {
-    path: "/",
-    element: <div>App Skeleton Setup</div>,
-  },
-]);
-
-export default router;
-```
-
----
-
-## 17. Protected Route (`frontend/src/routes/ProtectedRoute.tsx`)
-
-```tsx
-import { Navigate, Outlet } from "react-router-dom";
-import { useAuthStore } from "@/features/auth/store";
-
-export default function ProtectedRoute() {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
-
-  if (!isAuthenticated()) {
-    return <Navigate to="/login" replace />;
-  }
-
-  return <Outlet />;
-}
-```
-
----
-
-## 18. Global Store (`frontend/src/store/index.ts`)
-
-```typescript
-import { create } from "zustand";
-import { devtools } from "zustand/middleware";
-
-interface AppState {
-  sidebarOpen: boolean;
-  toggleSidebar: () => void;
-}
-
-export const useAppStore = create<AppState>()(
-  devtools(
-    (set) => ({
-      sidebarOpen: true,
-      toggleSidebar: () =>
-        set((state) => ({ sidebarOpen: !state.sidebarOpen })),
-    }),
-    { name: "app-store" },
-  ),
-);
-```
-
----
-
-## 19. Error Boundary (`frontend/src/components/ErrorBoundary.tsx`)
-
-```tsx
-import { Component } from "react";
-import type { ErrorInfo, ReactNode } from "react";
-import i18n from "@/i18n";
+import { Component } from 'react';
+import type { ErrorInfo, ReactNode } from 'react';
+import { View, Text } from 'react-native';
+import { Button } from 'react-native-paper';
+import i18n from '@/i18n';
 
 interface Props {
   children: ReactNode;
-  fallback?: ReactNode;
 }
 
 interface State {
@@ -745,27 +548,19 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error("ErrorBoundary caught:", error, errorInfo);
+    // eslint-disable-next-line no-console
+    console.error('ErrorBoundary caught:', error, errorInfo);
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        this.props.fallback ?? (
-          <div className="flex min-h-screen items-center justify-center">
-            <div className="text-center">
-              <h1 className="text-2xl font-bold text-gray-900">
-                {i18n.t("common.errorBoundary.title")}
-              </h1>
-              <button
-                className="mt-4 rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
-                onClick={() => this.setState({ hasError: false })}
-              >
-                {i18n.t("common.errorBoundary.retry")}
-              </button>
-            </div>
-          </div>
-        )
+        <View className="flex-1 items-center justify-center gap-4 p-4">
+          <Text>{i18n.t('common.errorBoundary.title')}</Text>
+          <Button mode="contained" onPress={() => this.setState({ hasError: false })}>
+            {i18n.t('common.errorBoundary.retry')}
+          </Button>
+        </View>
       );
     }
 
@@ -776,216 +571,17 @@ export class ErrorBoundary extends Component<Props, State> {
 
 ---
 
-## 20. Utility — cn() (`frontend/src/lib/utils.ts`)
-
-```typescript
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
-```
-
----
-
-## 21. Upload with Progress (`frontend/src/utils/uploadWithProgress.ts`)
-
-```typescript
-interface UploadOptions {
-  url: string;
-  file: File;
-  headers?: Record<string, string>;
-  onProgress?: (percent: number) => void;
-}
-
-interface UploadError {
-  status: number;
-  data: unknown;
-}
-
-export function uploadWithProgress<T = unknown>({
-  url,
-  file,
-  headers,
-  onProgress,
-}: UploadOptions): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable && onProgress) {
-        onProgress(Math.round((e.loaded / e.total) * 100));
-      }
-    };
-
-    xhr.onload = () => {
-      let data: unknown = null;
-      if (xhr.responseText) {
-        try {
-          data = JSON.parse(xhr.responseText);
-        } catch {
-          // Non-JSON response — treat as raw text
-          data = xhr.responseText;
-        }
-      }
-
-      if (xhr.status >= 400) {
-        const error: UploadError = { status: xhr.status, data };
-        reject(error);
-      } else {
-        resolve(data as T);
-      }
-    };
-    xhr.onerror = () => reject(new Error("Upload failed"));
-
-    xhr.open("POST", url);
-    Object.entries(headers ?? {}).forEach(([k, v]) =>
-      xhr.setRequestHeader(k, v),
-    );
-    xhr.send(file);
-  });
-}
-```
-
----
-
-## 22. MSW — Browser Worker (`frontend/src/mocks/browser.ts`)
-
-```typescript
-import { setupWorker } from "msw/browser";
-import { handlers } from "./handlers";
-
-export const worker = setupWorker(...handlers);
-```
-
----
-
-## 23. MSW — Handlers Barrel (`frontend/src/mocks/handlers.ts`)
-
-```typescript
-// Barrel export — import all feature handlers here
-// import { authHandlers } from './handlers/auth';
-// import { schedulesHandlers } from './handlers/schedules';
-
-import type { RequestHandler } from "msw";
-
-export const handlers: RequestHandler[] = [
-  // ...authHandlers,
-  // ...schedulesHandlers,
-];
-```
-
----
-
-## 24. MSW — Test Server (`frontend/src/mocks/server.ts`)
-
-```typescript
-import { setupServer } from "msw/node";
-import { handlers } from "./handlers";
-
-export const server = setupServer(...handlers);
-```
-
----
-
-## 25. i18n Configuration (`frontend/src/i18n/index.ts`)
-
-```typescript
-import i18n from "i18next";
-import { initReactI18next } from "react-i18next";
-import vi from "./locales/vi.json";
-import en from "./locales/en.json";
-
-i18n.use(initReactI18next).init({
-  resources: {
-    vi: { translation: vi },
-    en: { translation: en },
-  },
-  lng: "vi",
-  fallbackLng: "vi",
-  interpolation: {
-    escapeValue: false,
-  },
-});
-
-export default i18n;
-```
-
----
-
-## 26. Vietnamese Locale (`frontend/src/i18n/locales/vi.json`)
-
-```json
-{
-  "common": {
-    "appName": "{{PROJECT_NAME}}",
-    "loading": "Đang tải...",
-    "error": "Đã xảy ra lỗi",
-    "save": "Lưu",
-    "cancel": "Hủy",
-    "confirm": "Xác nhận",
-    "delete": "Xóa",
-    "edit": "Chỉnh sửa",
-    "search": "Tìm kiếm",
-    "submit": "Gửi",
-    "back": "Quay lại",
-    "next": "Tiếp theo",
-    "yes": "Có",
-    "no": "Không",
-    "errorBoundary": {
-      "title": "Đã xảy ra lỗi không mong muốn",
-      "retry": "Thử lại"
-    }
-  }
-}
-```
-
----
-
-## 27. Environment Template (`frontend/.env.example`)
+## 22. Environment Template (`.env.example`)
 
 ```env
-# API Configuration
-VITE_API_BASE_URL=http://localhost:8000/api/v1
-
-# Google OAuth
-VITE_GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
-VITE_GOOGLE_REDIRECT_URI=http://localhost:5173/auth/callback
+# AI Provider (Gemini hoặc OpenAI — provider cụ thể chưa chốt, SAD §10.2)
+# Truyền qua EAS Secrets khi build thật — KHÔNG commit giá trị thật
+AI_PROVIDER_API_KEY=your-api-key-here
 ```
 
 ---
 
-## 28. English Locale (`frontend/src/i18n/locales/en.json`)
-
-```json
-{
-  "common": {
-    "appName": "{{PROJECT_NAME}}",
-    "loading": "Loading...",
-    "error": "An error occurred",
-    "save": "Save",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "delete": "Delete",
-    "edit": "Edit",
-    "search": "Search",
-    "submit": "Submit",
-    "back": "Back",
-    "next": "Next",
-    "yes": "Yes",
-    "no": "No",
-    "errorBoundary": {
-      "title": "Something went wrong",
-      "retry": "Try again"
-    }
-  }
-}
-```
-
----
-
-## 29. VSCode Settings (`frontend/.vscode/settings.json`)
+## 23. VSCode Settings (`.vscode/settings.json`)
 
 ```json
 {
@@ -994,53 +590,53 @@ VITE_GOOGLE_REDIRECT_URI=http://localhost:5173/auth/callback
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   },
-  "typescript.tsdk": "node_modules/typescript/lib",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
-  "tailwindCSS.experimental.classRegex": [
-    ["cva\\(([^)]*)\\)", "[\"'`]([^\"'`]*).*?[\"'`]"],
-    ["cx\\(([^)]*)\\)", "(?:'|\"|`)([^']*)(?:'|\"|`)"]
-  ]
+  "typescript.tsdk": "node_modules/typescript/lib"
+}
+```
+
+### `.vscode/extensions.json`
+
+```json
+{
+  "recommendations": ["dbaeumer.vscode-eslint", "esbenp.prettier-vscode", "expo.vscode-expo-tools"]
 }
 ```
 
 ---
 
-## 30. README (`frontend/README.md`)
+## 24. README (`README.md`)
 
 `````markdown
-# Frontend — {{PROJECT_NAME}}
+# {{PROJECT_NAME}}
 
-React SPA frontend for {{PROJECT_NAME}}.
+React Native (Expo) mobile app — client-only MVP (không backend riêng, xem ADR-002 `docs/infra/system-architecture.md`).
 
 ## Tech Stack
 
-| Component       | Technology               |
-| --------------- | ------------------------ |
-| Language        | TypeScript 5.x (strict)  |
-| Framework       | React 19                 |
-| Build Tool      | Vite 7.x                 |
-| Styling         | Tailwind CSS + shadcn/ui |
-| Routing         | React Router DOM v7      |
-| Server State    | TanStack React Query v5  |
-| Client State    | Zustand v5               |
-| Forms           | React Hook Form + Zod    |
-| Tables          | TanStack React Table v8  |
-| i18n            | react-i18next (vi/en)    |
-| HTTP Client     | Native fetch wrapper     |
-| API Codegen     | Orval                    |
-| Package Manager | pnpm                     |
+| Component       | Technology                       |
+| --------------- | --------------------------------- |
+| Framework       | React Native (Expo, managed workflow) |
+| Navigation      | Expo Router (file-based)         |
+| Language        | TypeScript (strict)              |
+| Styling         | NativeWind + React Native Paper  |
+| State           | Zustand (client), TanStack Query (Repository data) |
+| Forms           | React Hook Form + Zod            |
+| Local Storage   | expo-sqlite + expo-file-system   |
+| i18n            | react-i18next + expo-localization (vi/en) |
+| Build & Deploy  | EAS Build/Submit                 |
+| Package Manager | pnpm                             |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 22+
-- [pnpm](https://pnpm.io/) package manager
+- Node.js 20+
+- [pnpm](https://pnpm.io/)
+- Expo Go app (iOS/Android) hoặc simulator/emulator
 
 ### Installation
 
 ```bash
-cd frontend
 pnpm install
 ```
 
@@ -1048,97 +644,44 @@ pnpm install
 
 ```bash
 cp .env.example .env
-# Edit .env if backend runs on a different URL
+# Điền AI_PROVIDER_API_KEY thật cho local dev (KHÔNG commit)
 ```
 
 ### Run Development Server
 
 ```bash
-pnpm dev
-```
-
-App available at: http://localhost:5173
-
-### Build for Production
-
-```bash
-pnpm build
-pnpm preview  # Preview production build locally
+pnpm start
+# hoặc: pnpm ios / pnpm android
 ```
 
 ## Code Quality
 
 ```bash
-# TypeScript check
-pnpm tsc -b --noEmit
-
-# Lint
-pnpm eslint .
-
-# Format
-pnpm format        # Write changes
-pnpm format:check  # Check only
+pnpm typecheck
+pnpm lint
+pnpm format:check
 ```
 
-## API Codegen
-
-When the backend OpenAPI spec is available:
-
-```bash
-pnpm gen:api
-```
-
-This generates TanStack Query hooks + TypeScript types in `src/generated/`. Do NOT edit generated files.
+> Không có bước test tự động (ADR-009, PRD §7.3) — verify bằng cách chạy app thật trên simulator/device theo AC trong spec.
 
 ## Project Structure
 
 ```text
-frontend/
-├── src/
-│   ├── config/             # Environment, API client, query client
-│   ├── routes/             # Router definition, route guards
-│   ├── store/              # Zustand global stores
-│   ├── components/         # Shared components + shadcn/ui
-│   ├── lib/                # Utility functions (cn, etc.)
-│   ├── hooks/              # Shared custom hooks
-│   ├── features/           # Feature modules (domain-driven)
-│   ├── mocks/              # MSW handlers for dev & testing
-│   ├── i18n/               # i18next config + locale files
-│   ├── utils/              # Shared utilities
-│   ├── layouts/            # Layout wrappers
-│   ├── pages/              # Route-level page components
-│   ├── types/              # Global TypeScript interfaces
-│   ├── assets/             # Static images, SVGs
-│   └── generated/          # Orval-generated code (DO NOT edit)
-├── public/                 # Static files (MSW worker)
-├── index.html              # Vite entry HTML
-├── package.json            # Dependencies & scripts
-├── Dockerfile              # Multi-stage production build (nginx)
-└── nginx.conf              # SPA fallback + API proxy
+app/                   # Expo Router routes (thin, render Screen từ src/features)
+src/
+├── theme/             # Brand color token dùng chung NativeWind + Paper
+├── i18n/              # Cấu hình đa ngôn ngữ
+├── config/            # Env, TanStack Query client
+├── data/datasources/  # expo-sqlite / expo-file-system / AI provider — chỉ Repository gọi (ADR-004)
+├── components/        # Shared components
+├── features/          # Feature modules (Types→Schemas→Repository→Hooks→Components→Screens)
+└── hooks/             # Shared custom hooks
 ```
 
-## Docker
+## Build
 
 ```bash
-# Run with docker-compose (from project root)
-docker-compose up web app db
+eas build --profile development --platform ios
+eas build --profile development --platform android
 ```
-
-````text
-
----
-
-## 31. VSCode Extensions (`frontend/.vscode/extensions.json`)
-
-```json
-{
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "esbenp.prettier-vscode",
-    "bradlc.vscode-tailwindcss",
-    "ms-vscode.vscode-typescript-next"
-  ]
-}
-```
-````
 `````

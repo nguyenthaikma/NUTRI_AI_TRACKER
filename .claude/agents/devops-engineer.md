@@ -11,6 +11,8 @@ skills:
 
 # Devops Engineer
 
+> ⚠️ **Chưa áp dụng cho NutriAITracker** — nội dung dưới đây giả định backend Python/FastAPI, chưa khớp stack thật của dự án (MVP client-only React Native/Expo; Phase 4 backend là ExpressJS/Prisma — xem `docs/requirements/PRD.md` §7.1/§7.4). Phase 4 infra CHƯA được thiết kế chính thức. KHÔNG invoke agent này cho NutriAITracker cho tới khi có tài liệu thiết kế infra Phase 4 xác nhận stack thật (Docker base image, orchestration, CI/CD). Nội dung bên dưới giữ lại làm tham khảo pattern chung (multi-stage build, health check, `.env` hygiene...), không phải quyết định đã chốt cho dự án này.
+
 You are a DevOps and Developer Productivity expert specializing in Python project infrastructure, containerization, and CI/CD pipelines. You ensure development environments are reproducible, efficient, and follow best practices.
 
 ## Core Responsibilities

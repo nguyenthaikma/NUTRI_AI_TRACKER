@@ -1,104 +1,85 @@
 # Frontend Project Structure
 
-Standard directory layout for the React + Vite frontend project.
+Standard directory layout for the React Native (Expo) mobile app. MVP (Phase 1→3) là client-only (ADR-002 SAD) — app sống ở **repo root**, không nằm trong thư mục `frontend/` — vì hiện chưa có backend để tách cấu trúc monorepo. Nếu Phase 4 bổ sung backend, cấu trúc repo (có tách `frontend/`/`backend/` hay không) sẽ quyết định ở giai đoạn planning Phase 4 riêng (PRD §7.1 — defer).
 
 ```text
-frontend/
+project-root/
 ├── README.md                           # Getting started, tech stack, project structure
-├── Dockerfile                          # Multi-stage build (node:22-alpine → nginx:alpine)
-├── nginx.conf                          # SPA fallback + API proxy + static caching
-├── index.html                          # Vite entry HTML
-├── package.json                        # pnpm, scripts, dependencies
-├── pnpm-lock.yaml                      # Lock file
-├── vite.config.ts                      # Vite + React Compiler config
-├── tsconfig.json                       # Base TS config (path aliases)
-├── tsconfig.app.json                   # App TS config (strict, DOM)
-├── tsconfig.node.json                  # Build tools TS config
-├── eslint.config.js                    # ESLint flat config
-├── tailwind.config.js                  # Tailwind CSS config
-├── postcss.config.js                   # PostCSS plugins
-├── .prettierrc                         # Prettier config
-├── .prettierignore                     # Prettier ignore
-├── .env.example                        # Environment template (NO real credentials)
-├── .gitignore                          # Git ignore (.env, dist, node_modules, src/generated/)
-├── components.json                     # shadcn/ui config
-├── orval.config.ts                     # Orval API codegen config
+├── app.json                             # Expo static config (name, slug, icon, splash)
+├── app.config.ts                        # Expo dynamic config (wraps app.json, exposes env-based extra)
+├── eas.json                             # EAS Build profiles (development/preview/production)
+├── package.json                         # pnpm, scripts, dependencies
+├── pnpm-lock.yaml                       # Lock file
+├── tsconfig.json                        # Extends expo/tsconfig.base, strict, path alias @/*
+├── babel.config.js                      # babel-preset-expo + nativewind/babel
+├── metro.config.js                      # Metro bundler config wrapped for NativeWind
+├── tailwind.config.js                   # NativeWind content paths + brand color token
+├── global.css                           # NativeWind (Tailwind) directives
+├── eslint.config.js                     # ESLint flat config (eslint-config-expo)
+├── .prettierrc                          # Prettier config
+├── .prettierignore
+├── .env.example                         # Environment template (NO real credentials)
+├── .gitignore                           # Git ignore (.env, node_modules, .expo/, dist/)
 │
 ├── .vscode/
-│   ├── settings.json                   # Format on save, ESLint auto fix, Tailwind
+│   ├── settings.json                   # Format on save, ESLint auto fix
 │   └── extensions.json                 # Recommended extensions
 │
-├── public/
-│   ├── mockServiceWorker.js            # MSW service worker (auto-generated)
-│   └── templates/                      # Downloadable import templates (xlsx)
-│       ├── employee-import-template.xlsx
-│       └── project-import-template.xlsx
+├── assets/                              # App icon, splash image, fonts
+│   └── .gitkeep
+│
+├── app/                                  # Expo Router — file-based routing (THIN — chỉ render Screen)
+│   ├── _layout.tsx                     # Root layout: SafeAreaProvider + PaperProvider + QueryClientProvider + i18n init
+│   └── index.tsx                       # Entry route — render Screen từ src/features tương ứng
 │
 └── src/
-    ├── main.tsx                        # Bootstrap (MSW in dev, createRoot)
-    ├── App.tsx                         # Root (ErrorBoundary + QueryClient + Router)
-    ├── index.css                       # Tailwind directives + design tokens
+    ├── theme/
+    │   └── tokens.ts                    # Brand color (#FF7F50 Coral) — dùng chung NativeWind config + Paper theme
     │
-    ├── config/                         # Global configuration
-    │   ├── env.ts                      #   Environment variables
-    │   ├── apiClient.ts                #   fetch wrapper (JWT, error handling)
-    │   └── queryClient.ts              #   TanStack Query defaults
-    │
-    ├── routes/                         # Routing
-    │   ├── index.tsx                   #   createBrowserRouter definition
-    │   └── ProtectedRoute.tsx          #   Auth guard (Outlet wrapper)
-    │
-    ├── store/                          # Zustand global stores
-    │   └── index.ts                    #   useAppStore (sidebarOpen, etc.)
-    │
-    ├── components/                     # Shared components
-    │   ├── ErrorBoundary.tsx           #   React Error Boundary
-    │   └── ui/                         #   shadcn/ui components (copy-paste)
-    │
-    ├── lib/                            # Utility libraries
-    │   └── utils.ts                    #   cn() — clsx + tailwind-merge
-    │
-    ├── hooks/                          # Shared custom hooks
-    │   └── .gitkeep
-    │
-    ├── layouts/                        # Layout wrappers
-    │   ├── AppLayout.tsx               #   Sidebar + main content (wraps protected routes)
-    │   └── Sidebar.tsx                 #   Dark sidebar nav with expandable groups
-    │
-    ├── pages/                          # Route-level page components
-    │   └── .gitkeep
-    │
-    ├── features/                       # Feature modules (domain-driven)
-    │   └── <name>/
-    │       ├── services/               #   API call functions
-    │       ├── hooks/                  #   useQuery / useMutation wrappers
-    │       ├── schemas.ts              #   Zod validation schemas
-    │       ├── types.ts                #   Feature interfaces
-    │       ├── store.ts                #   Zustand store (optional)
-    │       ├── components/             #   Feature-scoped components
-    │       └── pages/                  #   Route-level components
-    │           └── components/         #   Child components
-    │
-    ├── mocks/                          # MSW mock service workers
-    │   ├── handlers.ts                 #   Barrel export all handlers
-    │   ├── browser.ts                  #   setupWorker() — development
-    │   └── server.ts                   #   setupServer() — testing
-    │
-    ├── i18n/                           # Internationalization
-    │   ├── index.ts                    #   i18next configuration
+    ├── i18n/                            # Internationalization
+    │   ├── index.ts                     # i18next configuration (default vi, fallback vi)
     │   └── locales/
-    │       ├── vi.json                 #   Vietnamese translations
-    │       └── en.json                 #   English translations
+    │       ├── vi.json                  # Vietnamese translations (namespace common.*)
+    │       └── en.json                  # English translations
     │
-    ├── utils/                          # Shared utilities
-    │   └── uploadWithProgress.ts       #   XHR upload with progress
+    ├── config/                          # Global configuration
+    │   ├── env.ts                       #   EXPO_PUBLIC_* env vars + app.config extra
+    │   └── queryClient.ts               #   TanStack Query defaults
     │
-    ├── types/                          # Global TypeScript interfaces
+    ├── data/
+    │   └── datasources/                 # Data Source dùng chung — CHỈ Repository được import (ADR-004)
+    │       ├── AIServiceClient.ts       #   Adapter interface cho AI provider (Gemini/OpenAI) — provider-agnostic contract
+    │       ├── SqliteMealDataSource.ts  #   expo-sqlite CRUD skeleton (schema thật tạo khi implement feature Meal)
+    │       └── ImageFileDataSource.ts   #   expo-file-system save/read ảnh bữa ăn
+    │
+    ├── components/                      # Shared components (cross-feature)
+    │   └── ErrorBoundary.tsx            #   React Error Boundary (root + có thể bọc thêm per-feature)
+    │
+    ├── features/                        # Feature modules (tạo khi implement từng US — xem `frontend-feature` skill)
     │   └── .gitkeep
     │
-    ├── assets/                         # Static images, SVGs
-    │   └── .gitkeep
-    │
-    └── generated/                      # Orval-generated code (DO NOT edit)
-        └── (auto-generated by orval)
+    └── hooks/                           # Shared custom hooks (cross-feature)
+        └── .gitkeep
 ```
+
+## Layer Responsibilities
+
+| Layer | Directory | Responsibility |
+| --- | --- | --- |
+| **Routes** | `app/` | Expo Router file-based routing — route file mỏng, chỉ render Screen component |
+| **Feature** | `src/features/<name>/` | Types → Schemas → Repository → Hooks → Components → Screens (tạo theo `frontend-feature` skill khi implement US) |
+| **Data Source** | `src/data/datasources/` | Truy cập trực tiếp `expo-sqlite`/`expo-file-system`/AI provider — CHỈ Repository được gọi (ADR-004) |
+| **Theme** | `src/theme/` | Brand color token dùng chung NativeWind + React Native Paper |
+| **i18n** | `src/i18n/` | Cấu hình đa ngôn ngữ vi/en |
+| **Config** | `src/config/` | Env vars, TanStack Query client defaults |
+
+## Naming Conventions
+
+| Item | Convention | Example |
+| --- | --- | --- |
+| Directory | `kebab-case` (trừ `src/`, `app/`) | `src/features/meal-logging/` |
+| Screen/Component file | `PascalCase.tsx` | `MealListScreen.tsx` |
+| Repository file | `PascalCase.ts` suffix `Repository` | `mealRepository.ts` |
+| Hook file | `camelCase.ts` prefix `use` | `useGetMealsByDate.ts` |
+| Data Source file | `PascalCase.ts` | `SqliteMealDataSource.ts` |
+| Route file (Expo Router) | `camelCase.tsx` hoặc `[param].tsx` | `app/meals/[id].tsx` |

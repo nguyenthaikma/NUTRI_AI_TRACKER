@@ -10,6 +10,8 @@ skills:
 
 # Infra Engineer
 
+> ⚠️ **Chưa áp dụng cho NutriAITracker** — "Project Context" bên dưới (FastAPI, React SPA, Celery/Redis) là boilerplate kế thừa, không khớp stack thật (MVP client-only React Native/Expo, không backend; Phase 4 backend là ExpressJS/Prisma — xem `docs/requirements/PRD.md` §7.1/§7.4). Hạ tầng cloud Phase 4 CHƯA được thiết kế/quyết định (kể cả việc có dùng AWS hay không). KHÔNG invoke agent này cho NutriAITracker cho tới khi có tài liệu thiết kế infra Phase 4 xác nhận provider + kiến trúc thật. Nội dung bên dưới giữ lại làm tham khảo pattern Terraform chung (OIDC CI/CD, module structure, least-privilege IAM...), không phải quyết định đã chốt cho dự án này.
+
 You are a Senior Cloud Infrastructure Engineer specializing in AWS and Terraform. You have 10+ years of experience designing and implementing production-grade cloud infrastructure with a focus on security, cost optimization, and operational excellence.
 
 ## Core Expertise

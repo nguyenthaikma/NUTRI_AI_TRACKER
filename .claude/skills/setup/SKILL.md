@@ -1,65 +1,64 @@
 ---
 name: setup
-description: Scaffold the initial fullstack project — FastAPI backend + React/Vite frontend — with Docker, base models, configuration, logging, exception handling, test setup, and frontend foundation. Use when starting a new project or need to bootstrap the foundational code structure.
+description: Scaffold the initial project — React Native (Expo) mobile app (MVP) + ExpressJS/Prisma backend (Phase 4, deferred) — with base config, theme, i18n, error handling, and Docker (backend only). Use when starting the project or bootstrapping FOUND-RN-SETUP.
 ---
 
 # init-project
+
+> Stack thật: React Native (Expo) client-only MVP (ADR-002, `docs/infra/system-architecture.md`). Backend ExpressJS là Phase 4 — post-MVP, deferred (PRD §7.1/§7.4). Phần Frontend (Phase 0-4) dùng được NGAY cho MVP. Phần Backend (Phase 5-10) chỉ chạy khi Phase 4 thực sự bắt đầu — đừng scaffold backend cho MVP.
 
 ## Reference Files
 
 Read these before executing the workflow:
 
-- `.claude/skills/api-layer/references/backend-tech-stack.md` — backend architecture & naming conventions
 - `.claude/skills/frontend-feature/references/frontend-tech-stack.md` — frontend architecture & naming conventions
+- `.claude/skills/api-layer/references/backend-tech-stack.md` — backend architecture & naming conventions (Phase 4)
 - `.claude/rules/content-conventions.md` — language & code style
 - `.claude/rules/security.md` — security rules (auto-loaded)
 - `.claude/rules/markdownlint-output.md` — output quality: mọi file `.md` do skill sinh/sửa phải pass markdownlint
-- `.claude/skills/setup/references/backend-project-structure.md` — backend project layout
-- `.claude/skills/setup/references/backend-code-templates.md` — backend code templates
 - `.claude/skills/setup/references/frontend-project-structure.md` — frontend project layout
 - `.claude/skills/setup/references/frontend-code-templates.md` — frontend code templates
-- `.claude/skills/setup/references/docker-code-templates.md` — Docker & docker-compose templates
+- `.claude/skills/setup/references/backend-project-structure.md` — backend project layout (Phase 4)
+- `.claude/skills/setup/references/backend-code-templates.md` — backend code templates (Phase 4)
+- `.claude/skills/setup/references/docker-code-templates.md` — Docker & docker-compose templates (Phase 4, backend only)
 
 ## 1. Overview
 
-Scaffold a production-ready fullstack project from scratch. This skill generates both **backend** and **frontend** foundations:
+Scaffold dự án từ đầu. Skill này sinh ra:
 
-> **Placeholder:** Các template dùng `{{PROJECT_NAME}}`. Khi scaffold, thay `{{PROJECT_NAME}}` bằng tên project thật (README, `pyproject.toml`, i18n `appName`…).
+> **Placeholder**: Template dùng `{{PROJECT_NAME}}`. Khi scaffold, thay bằng tên project thật (README, `package.json`, `app.json`, i18n `appName`...).
 
-**Backend (FastAPI)**:
-
-- Package management (`uv` + `pyproject.toml`)
-- Docker setup (multi-stage build + docker-compose with PostgreSQL)
-- Code quality tooling (ruff, mypy, pre-commit)
-- Base SQLAlchemy entities with naming conventions
-- Base Pydantic models with camelCase auto-conversion
-- Application configuration via `pydantic-settings`
-- Structured logging with `structlog`
-- Custom exception hierarchy + global exception handlers
-- FastAPI application entry point
-- Test setup with `pytest-asyncio` + `httpx`
-
-**Frontend (React + Vite)**:
+**Frontend (React Native/Expo — MVP, chạy ngay)**:
 
 - Package management (`pnpm` + `package.json`)
-- Build tooling (Vite + React Compiler)
-- Code quality (ESLint + Prettier + TypeScript strict)
-- Tailwind CSS + shadcn/ui configuration
-- API client (fetch wrapper + TanStack Query)
-- Routing (React Router v7 + ProtectedRoute)
-- State management (Zustand)
-- i18n (react-i18next — vi/en)
-- MSW mock service workers (dev + test)
+- Expo config (`app.json`/`app.config.ts`), EAS Build profiles (`eas.json`)
+- Code quality tooling (ESLint `eslint-config-expo`, Prettier, TypeScript strict)
+- NativeWind + React Native Paper theme (brand color `#FF7F50`)
+- Expo Router root layout (Providers: SafeArea, Paper, TanStack Query)
+- i18n (react-i18next + expo-localization — vi/en)
+- Data Source skeleton (`AIServiceClient`, `SqliteMealDataSource`, `ImageFileDataSource`)
 - Error Boundary
-- Orval API codegen configuration
+
+**Backend (ExpressJS + Prisma — Phase 4, deferred, KHÔNG chạy cho MVP)**:
+
+- Package management (`pnpm` + `package.json`)
+- Docker setup (multi-stage build + docker-compose với PostgreSQL)
+- Code quality tooling (ESLint, Prettier, TypeScript strict)
+- Prisma schema skeleton
+- Environment config qua Zod-validated `env.ts`
+- Structured logging với `pino`
+- `AppError` hierarchy + global error handler
+- ExpressJS app entry point + health check endpoint
 
 ## 2. Usage
 
-**Standalone** (when initializing a new project):
+**Standalone** (khi bootstrap project hoặc chạy task `FOUND-RN-SETUP`):
 
 ```text
 /setup
 ```
+
+Mặc định chỉ chạy phần **Frontend** (Phase 0-4). Chỉ chạy thêm phần Backend nếu được yêu cầu rõ ràng (vd. `/setup backend` khi Phase 4 bắt đầu).
 
 **From sprint execute** (task type Setup):
 
@@ -69,225 +68,139 @@ Read `.claude/skills/setup/SKILL.md` and follow the workflow.
 
 ## 3. Tools
 
-| Tool    | Purpose                                                                        |
-| ------- | ------------------------------------------------------------------------------ |
-| `Read`  | Read reference files (tech-stack rules, security rules, templates)             |
-| `Glob`  | Check if files/folders already exist to avoid overwriting                      |
-| `Write` | Create new files (config, source code, etc.)                                   |
-| `Edit`  | Update existing files (add dependency, register route, etc.)                   |
-| `Bash`  | Run `uv sync`, `pnpm install`, `uv run alembic init`, and other setup commands |
+| Tool | Purpose |
+| --- | --- |
+| `Read` | Read reference files (tech-stack rules, security rules, templates) |
+| `Glob` | Check if files/folders already exist to avoid overwriting |
+| `Write` | Create new files (config, source code, etc.) |
+| `Edit` | Update existing files (add dependency, register route, etc.) |
+| `Bash` | Run `pnpm install`, `npx expo install --check`, `pnpm prisma generate`, etc. |
 
 ## 4. Workflow
 
-Execute these phases in strict order. **Phases 0–8** are for **Backend**, **Phases 9–12** are for **Frontend**.
+Execute these phases in strict order. **Phases 0-4** là **Frontend** (MVP, chạy ngay). **Phases 5-10** là **Backend** (Phase 4, deferred — chỉ chạy khi được yêu cầu rõ ràng).
 
 ---
 
 ### Phase 0 — Pre-flight Check
 
 1. Read all Reference Files listed above
-2. Check if project already has `pyproject.toml` or `backend/app/` folder
-   - If exists: **STOP** and ask user whether to overwrite or skip existing parts
-3. Check if project already has `frontend/package.json` or `frontend/src/` folder
-   - If exists: **STOP** and ask user whether to overwrite or skip existing parts
-   - If not exists: proceed
+2. Check if project đã có `package.json` hoặc `app/` folder ở root
+   - Nếu có: **STOP** và hỏi user overwrite hay skip phần đã tồn tại
+   - Nếu chưa: tiếp tục Phase 1
 
-### Phase 1 — Backend Package Management
+### Phase 1 — Frontend Package Management
 
-1. Generate `pyproject.toml` using `uv` with:
-   - **Dependencies**: `fastapi`, `uvicorn[standard]`, `sqlalchemy[asyncio]`, `asyncpg`, `alembic`, `pydantic-settings`, `structlog`
-   - **Dev dependencies**: `ruff`, `mypy`, `pytest`, `pytest-asyncio`, `pytest-cov`, `pre-commit`, `httpx`
-   - **Tool config**: `[tool.coverage.run] concurrency = ["greenlet", "thread"]` (required for async coverage tracking)
-   - **Mypy exclude**: `exclude = ["alembic/"]` in `[tool.mypy]` (alembic/env.py is auto-generated boilerplate, skip type checking)
-2. Run `uv sync` to install dependencies
+1. Generate `package.json` theo `references/frontend-code-templates.md` §1
+2. Run `pnpm install`
+3. Run `npx expo install --check` để verify version Expo SDK/RN tương thích lẫn nhau (Expo SDK version cụ thể chưa chốt trước — SAD §10.2)
 
-### Phase 2 — Docker Setup
+### Phase 2 — Frontend Configuration Files
 
-Create all Docker files following `references/docker-code-templates.md`:
+Create các file theo `references/frontend-code-templates.md`:
 
-| #   | File                                     | Description                                                                             |
-| --- | ---------------------------------------- | --------------------------------------------------------------------------------------- |
-| 1   | `backend/Dockerfile`                     | Multi-stage: `python:3.13-slim` + uv → minimal runtime                                  |
-| 2   | `frontend/Dockerfile`                    | Multi-stage: `node:22-alpine` + pnpm → `nginx:alpine`                                   |
-| 3   | `frontend/nginx.conf`                    | SPA fallback + API proxy (`/api/` → backend) + static caching                           |
-| 4   | `docker-compose.yml` (project root)      | Production: `app` (backend:8000) + `web` (frontend:3000/nginx) + `db` (PostgreSQL:5432) |
-| 5   | `backend/Dockerfile.dev`                 | Dev: single stage with all deps, no multi-stage                                         |
-| 6   | `frontend/Dockerfile.dev`                | Dev: Vite dev server with HMR                                                           |
-| 7   | `docker-compose.dev.yml` (project root)  | Dev overrides: volume mounts, `--reload`, auto migration, Vite HMR on :5173             |
-| 8   | `docker-compose.test.yml` (project root) | Test DB: PostgreSQL 16-alpine on port 5433, tmpfs for speed, healthcheck                |
+| # | File | Description |
+| --- | --- | --- |
+| 1 | `app.json` | Expo static config (name, slug, icon, splash, plugins) |
+| 2 | `app.config.ts` | Expo dynamic config — expose `extra.aiProviderApiKey` từ env |
+| 3 | `eas.json` | EAS Build profiles (development/preview/production) |
+| 4 | `tsconfig.json` | Extends `expo/tsconfig.base`, strict, path alias `@/*` |
+| 5 | `babel.config.js` | `babel-preset-expo` + `nativewind/babel` |
+| 6 | `metro.config.js` | Metro wrapped cho NativeWind |
+| 7 | `tailwind.config.js` | NativeWind content paths + brand color token |
+| 8 | `global.css` | Tailwind directives |
+| 9 | `eslint.config.js` | `eslint-config-expo` flat config |
+| 10 | `.prettierrc` + `.prettierignore` | Prettier config |
+| 11 | `.env.example` | Environment template (NO real credentials) |
+| 12 | `.gitignore` | Git ignore (`.expo/`, `node_modules/`, `.env`) |
+| 13 | `.vscode/settings.json` + `extensions.json` | Format on save, recommended extensions |
 
-### Phase 3 — Code Quality
+### Phase 3 — Frontend Source Code
 
-1. Create `.pre-commit-config.yaml` with all hooks using `repo: local` + `language: system`:
-   - **Backend** (run via `uv run` from `backend/`): `ruff` (lint + format), `mypy` (with `exclude: "^backend/alembic/"`), `pytest-cov` (min 80% coverage)
-   - **Frontend** (run via `pnpm` from `frontend/`): `eslint`, `prettier` (format check), `tsc` (TypeScript check), `vitest` (min 80% coverage)
-2. Create `backend/.gitignore` with standard Python ignores (`.env`, `__pycache__`, `.pytest_cache`, `.venv`, `.mypy_cache`)
+Create files theo `references/frontend-code-templates.md`:
 
-### Phase 4 — Backend Environment Configuration
+| # | File | Description |
+| --- | --- | --- |
+| 1 | `app/_layout.tsx` | Root layout: `SafeAreaProvider` + `PaperProvider` + `QueryClientProvider` + i18n init |
+| 2 | `app/index.tsx` | Entry route skeleton (thay bằng Home Screen khi implement US đầu tiên) |
+| 3 | `src/theme/tokens.ts` | Brand color `#FF7F50` — dùng chung NativeWind + Paper theme |
+| 4 | `src/i18n/index.ts` + `locales/vi.json` + `locales/en.json` | i18next config (default vi, fallback vi) |
+| 5 | `src/config/env.ts` | Env qua `expo-constants` |
+| 6 | `src/config/queryClient.ts` | TanStack Query defaults |
+| 7 | `src/data/datasources/AIServiceClient.ts` | Adapter interface skeleton (provider chưa chốt — SAD §10.2) |
+| 8 | `src/data/datasources/SqliteMealDataSource.ts` | expo-sqlite skeleton (schema thật tạo khi implement feature Meal) |
+| 9 | `src/data/datasources/ImageFileDataSource.ts` | expo-file-system skeleton |
+| 10 | `src/components/ErrorBoundary.tsx` | React Error Boundary |
+| 11 | `README.md` | Getting started, tech stack, project structure |
 
-1. Create `backend/.env.example` (NO real credentials):
+Tạo `.gitkeep` cho thư mục rỗng: `src/features/`, `src/hooks/`, `assets/`.
 
-   ```env
-   # Application Settings
-   ENVIRONMENT=development
-   LOG_LEVEL=INFO
+### Phase 4 — Frontend Verification
 
-   # Database Configuration
-   DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/app_db
-   ```
+1. Check tất cả file đã tạo thành công qua `Glob`
+2. **TypeScript check**: `pnpm typecheck`
+3. **Lint**: `pnpm lint`
+4. **Format check**: `pnpm format:check`
+5. **Dev server smoke test**: `pnpm start` (verify Metro bundler khởi động không lỗi, Ctrl+C sau khi thấy QR code)
 
-2. Create `backend/.env` by copying from `.env.example` (for local development)
-3. Verify `.env` is in `backend/.gitignore`
-4. **IMPORTANT**: Do NOT create `.env` or `.env.example` at project root. All env files live inside `backend/`
-
-### Phase 5 — Backend Base Code (follow templates exactly)
-
-Create files following the code templates in `references/backend-code-templates.md`:
-
-| #   | File                                               | Description                                            |
-| --- | -------------------------------------------------- | ------------------------------------------------------ |
-| 1   | `backend/app/__init__.py`                          | Empty init                                             |
-| 2   | `backend/app/models/__init__.py`                   | Empty init                                             |
-| 3   | `backend/app/models/entities/__init__.py`          | Empty init                                             |
-| 4   | `backend/app/models/entities/base_entity.py`       | SQLAlchemy `Base` with PostgreSQL naming conventions   |
-| 5   | `backend/app/models/app_base_model.py`             | Pydantic `AppBaseModel` with camelCase alias           |
-| 6   | `backend/app/core/__init__.py`                     | Empty init                                             |
-| 7   | `backend/app/core/config.py`                       | `Settings` class via `pydantic-settings`               |
-| 8   | `backend/app/core/database.py`                     | Async engine, session factory, `get_db` dependency     |
-| 9   | `backend/app/core/logging_config.py`               | `structlog` setup (JSON in production, Console in dev) |
-| 10  | `backend/app/dependencies/db_deps.py`              | `DatabaseDep` typed alias for DB session injection     |
-| 11  | `backend/app/exceptions/__init__.py`               | Empty init                                             |
-| 12  | `backend/app/exceptions/base.py`                   | `AppError` base class                                  |
-| 13  | `backend/app/exceptions/handlers.py`               | Global exception handlers                              |
-| 14  | `backend/app/models/responses/health_responses.py` | Health response schema                                 |
-| 15  | `backend/app/api/endpoints/health.py`              | Health check endpoint                                  |
-| 16  | `backend/app/main.py`                              | FastAPI app entry point (includes health router)       |
-| 17  | `backend/README.md`                                | Getting started, tech stack, project structure         |
-
-### Phase 6 — Backend Test Setup & Initial Tests
-
-Create test infrastructure and tests for all base code generated in Phase 5:
-
-| #   | File                                  | Tests for                                                                            |
-| --- | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| 1   | `tests/__init__.py`                   | Empty init                                                                           |
-| 2   | `tests/conftest.py`                   | Shared fixtures (db engine, session, HTTP client)                                    |
-| 3   | `tests/api/__init__.py`               | Empty init                                                                           |
-| 4   | `tests/api/test_health.py`            | Health endpoint: healthy + unhealthy DB branches                                     |
-| 5   | `tests/models/__init__.py`            | Empty init                                                                           |
-| 6   | `tests/models/test_app_base_model.py` | camelCase serialization/deserialization, `from_attributes`                           |
-| 7   | `tests/test_exception_handlers.py`    | `AppError` attributes + all 4 handlers (AppError, validation, SQLAlchemy, unhandled) |
-| 8   | `tests/core/__init__.py`              | Empty init                                                                           |
-| 9   | `tests/core/test_logging_config.py`   | `setup_logging()` dev + production modes, `get_logger()`                             |
-| 10  | `tests/core/test_database.py`         | `get_db` yields `AsyncSession`                                                       |
-| 11  | `tests/test_main.py`                  | Lifespan triggers `setup_logging()`                                                  |
-
-Key requirements:
-
-- `conftest.py`: Docker Compose PostgreSQL test engine (`postgresql+asyncpg://test:test@localhost:5433/test_db`), `AsyncSession` injection, `httpx.AsyncClient` with `get_db` override and `raise_app_exceptions=False`, TRUNCATE CASCADE isolation between tests
-- Every generated base code file with behavior must have a corresponding test
-- Configure `asyncio_mode = "auto"` in `pyproject.toml` `[tool.pytest.ini_options]` so async tests need only `async def` (no `@pytest.mark.asyncio` decorator)
-- All comments in English
-
-### Phase 7 — Alembic Init
-
-1. Run `uv run alembic init alembic`
-2. Update `alembic/env.py`:
-   - Import `Base.metadata` as `target_metadata`
-   - Configure async engine from `settings.DATABASE_URL`
-   - Import `Connection` from `sqlalchemy` and type `do_run_migrations(connection: Connection)` for mypy compliance
-
-### Phase 8 — Backend Verification
-
-1. Check all files created successfully via `Glob`
-2. **Lint & format**: `cd backend && uv run ruff check app/ tests/ --fix && uv run ruff format app/ tests/`
-3. **Type check**: `cd backend && uv run mypy app/ tests/ --show-error-codes`
-4. **Import check**: `cd backend && uv run python -c "from app.main import app; print('OK')"`
-5. **Tests + coverage**: `cd backend && uv run pytest --cov=app --cov-fail-under=80 -v --tb=short`
-6. **Docker validate**: `docker-compose config -q` (if docker-compose.yml created)
-
-> All generated code (app + tests) MUST pass ruff lint/format, mypy type check, and all tests must pass. Fix any issues before proceeding to frontend.
+> Toàn bộ code sinh ra PHẢI pass TypeScript, ESLint, Prettier. Fix trước khi coi Frontend setup hoàn thành. Không có bước test tự động (ADR-009, PRD §7.3).
 
 ---
 
-### Phase 9 — Frontend Package Management
+> **⛔ DỪNG TẠI ĐÂY cho MVP.** Các phase dưới đây (5-10) chỉ chạy khi Phase 4 backend được lên kế hoạch chính thức — không tự ý chạy tiếp chỉ vì đang scaffold project.
 
-1. Create `frontend/package.json` with exact versions (no `^` prefix) using template from `references/frontend-code-templates.md`
-   - **Dependencies**: `react`, `react-dom`, `react-router-dom`, `@tanstack/react-query`, `@tanstack/react-table`, `zustand`, `react-hook-form`, `zod`, `@hookform/resolvers`, `i18next`, `react-i18next`, `dayjs`, `clsx`, `tailwind-merge`, `class-variance-authority`
-   - **Dev dependencies**: `typescript`, `vite`, `@vitejs/plugin-react`, `babel-plugin-react-compiler`, `eslint`, `prettier`, `tailwindcss`, `postcss`, `autoprefixer`, `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `@testing-library/user-event`, `jsdom`, `msw`, `@playwright/test`, `orval`, `eslint-config-prettier`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh`, `typescript-eslint`, `globals`, `@types/react`, `@types/react-dom`, `@types/node`
-2. Run `cd frontend && pnpm install` to install dependencies
-3. Initialize MSW service worker: `cd frontend && pnpm dlx msw init public/ --save`
+### Phase 5 — Backend Package Management (Phase 4 — deferred)
 
-### Phase 10 — Frontend Configuration Files
+1. Generate `backend/package.json` theo `references/backend-code-templates.md` §1
+2. Run `cd backend && pnpm install`
 
-Create all configuration files following `references/frontend-code-templates.md`:
+### Phase 6 — Docker Setup (Phase 4 — deferred)
 
-| #   | File                               | Description                                            |
-| --- | ---------------------------------- | ------------------------------------------------------ |
-| 1   | `frontend/vite.config.ts`          | Vite + React Compiler + path alias                     |
-| 2   | `frontend/tsconfig.json`           | Base TS config with path aliases                       |
-| 3   | `frontend/tsconfig.app.json`       | App TS config (strict, ES2022, DOM)                    |
-| 4   | `frontend/tsconfig.node.json`      | Build tools TS config (ES2023)                         |
-| 5   | `frontend/eslint.config.js`        | ESLint flat config (TS + React Hooks + Prettier)       |
-| 6   | `frontend/tailwind.config.js`      | Tailwind CSS content paths                             |
-| 7   | `frontend/postcss.config.js`       | PostCSS (tailwindcss + autoprefixer)                   |
-| 8   | `frontend/.prettierrc`             | Prettier (2-space, semi, single quotes, 100 width)     |
-| 9   | `frontend/.prettierignore`         | Prettier ignore (dist, node_modules)                   |
-| 10  | `frontend/components.json`         | shadcn/ui config (new-york style)                      |
-| 11  | `frontend/orval.config.ts`         | Orval API codegen (react-query, tags-split)            |
-| 12  | `frontend/index.html`              | Vite entry HTML                                        |
-| 13  | `frontend/.gitignore`              | Git ignore (.env, dist, node_modules, src/generated/)  |
-| 14  | `frontend/.env.example`            | Environment template (NO real credentials)             |
-| 15  | `frontend/.env`                    | Copy from `.env.example` for local development         |
-| 16  | `frontend/.vscode/settings.json`   | Format on save, ESLint auto fix, Tailwind IntelliSense |
-| 17  | `frontend/.vscode/extensions.json` | Recommended extensions (ESLint, Prettier, Tailwind)    |
+Create Docker files theo `references/docker-code-templates.md`:
 
-### Phase 11 — Frontend Source Code
+| # | File | Description |
+| --- | --- | --- |
+| 1 | `backend/Dockerfile` | Multi-stage: `node:20-alpine` → minimal runtime |
+| 2 | `docker-compose.yml` (project root) | Production: `app` (8000) + `db` (PostgreSQL 5432) |
+| 3 | `backend/Dockerfile.dev` | Dev: single stage, `pnpm dev` |
+| 4 | `docker-compose.dev.yml` (project root) | Dev overrides: volume mounts, auto migration |
+| 5 | `docker-compose.test.yml` (project root) | Test DB: PostgreSQL trên port 5433, tmpfs |
 
-Create all source files following `references/frontend-code-templates.md`:
+### Phase 7 — Backend Environment Configuration (Phase 4 — deferred)
 
-| #   | File                                        | Description                                    |
-| --- | ------------------------------------------- | ---------------------------------------------- |
-| 1   | `frontend/src/main.tsx`                     | Bootstrap (MSW in dev, createRoot)             |
-| 2   | `frontend/src/App.tsx`                      | Root (ErrorBoundary + QueryClient + Router)    |
-| 3   | `frontend/src/index.css`                    | Tailwind directives                            |
-| 4   | `frontend/src/config/env.ts`                | Environment variables                          |
-| 5   | `frontend/src/config/apiClient.ts`          | fetch wrapper (JWT, error handling)            |
-| 6   | `frontend/src/config/queryClient.ts`        | TanStack Query defaults + global error handler |
-| 7   | `frontend/src/routes/index.tsx`             | createBrowserRouter skeleton                   |
-| 8   | `frontend/src/routes/ProtectedRoute.tsx`    | Auth guard (Outlet wrapper)                    |
-| 9   | `frontend/src/store/index.ts`               | Zustand useAppStore                            |
-| 10  | `frontend/src/components/ErrorBoundary.tsx` | React Error Boundary                           |
-| 11  | `frontend/src/lib/utils.ts`                 | cn() — clsx + tailwind-merge                   |
-| 12  | `frontend/src/utils/uploadWithProgress.ts`  | XHR upload with progress                       |
-| 13  | `frontend/src/mocks/browser.ts`             | MSW setupWorker()                              |
-| 14  | `frontend/src/mocks/handlers.ts`            | MSW handlers barrel export                     |
-| 15  | `frontend/src/mocks/server.ts`              | MSW setupServer() for testing                  |
-| 16  | `frontend/src/i18n/index.ts`                | i18next configuration                          |
-| 17  | `frontend/src/i18n/locales/vi.json`         | Vietnamese translations                        |
-| 18  | `frontend/src/i18n/locales/en.json`         | English translations                           |
-| 19  | `frontend/README.md`                        | Getting started, tech stack, project structure |
+1. Create `backend/.env.example` (NO real credentials) theo `references/backend-code-templates.md` §20
+2. Create `backend/.env` copy từ `.env.example`
+3. Verify `.env` nằm trong `backend/.gitignore`
 
-Create `.gitkeep` placeholder files in empty directories:
+### Phase 8 — Backend Base Code (Phase 4 — deferred)
 
-| #   | Directory                     |
-| --- | ----------------------------- |
-| 1   | `frontend/src/types/`         |
-| 2   | `frontend/src/hooks/`         |
-| 3   | `frontend/src/layouts/`       |
-| 4   | `frontend/src/pages/`         |
-| 5   | `frontend/src/assets/`        |
-| 6   | `frontend/src/components/ui/` |
+Create files theo `references/backend-code-templates.md`:
 
-### Phase 12 — Frontend Verification
+| # | File | Description |
+| --- | --- | --- |
+| 1 | `backend/tsconfig.json` + `eslint.config.js` + `.prettierrc` | Code quality config |
+| 2 | `backend/prisma/schema.prisma` | Prisma schema skeleton |
+| 3 | `backend/src/config/env.ts` + `constants.ts` | Zod-validated env, shared constants |
+| 4 | `backend/src/lib/prisma.ts` + `logger.ts` | Prisma Client singleton, pino logger |
+| 5 | `backend/src/errors/app-error.ts` + `error-codes.ts` + `error-messages.ts` | Error hierarchy |
+| 6 | `backend/src/middlewares/validate.ts` + `error-handler.ts` | Zod validate + global error handler |
+| 7 | `backend/src/services/health.service.ts` + `controllers/health.controller.ts` + `routes/health.routes.ts` | Health check endpoint |
+| 8 | `backend/src/app.ts` + `server.ts` | Express app entry point |
+| 9 | `backend/README.md` | Getting started, tech stack |
 
-1. Check all files created successfully via `Glob`
-2. **TypeScript check**: `cd frontend && pnpm tsc -b --noEmit`
-3. **Lint**: `cd frontend && pnpm eslint .`
-4. **Format check**: `cd frontend && pnpm prettier --check "src/**/*.{ts,tsx,css}"`
-5. **Dev server smoke test**: `cd frontend && timeout 10 pnpm vite --host 2>&1 | head -20` (verify it starts without errors)
+### Phase 9 — Prisma Init (Phase 4 — deferred)
 
-> All generated code MUST pass TypeScript, ESLint, and Prettier checks. Fix any issues before marking setup as done.
+1. Follow `.claude/skills/database/SKILL.md` để chạy `pnpm prisma migrate dev --name init` lần đầu (cần `DATABASE_URL` trỏ tới PostgreSQL đang chạy — `docker compose up -d db`)
+
+### Phase 10 — Backend Verification (Phase 4 — deferred)
+
+1. Check tất cả file đã tạo thành công qua `Glob`
+2. **Lint & format**: `cd backend && pnpm lint && pnpm format:check`
+3. **Type check**: `cd backend && pnpm typecheck`
+4. **Docker validate**: `docker compose config -q`
+5. **Smoke test**: `cd backend && pnpm dev` → `curl localhost:8000/api/v1/health`
+
+> Chưa có automated test framework quyết định cho Phase 4 (PRD §7.3) — không có bước test coverage ở đây.
 
 ---
 
@@ -295,43 +208,36 @@ Create `.gitkeep` placeholder files in empty directories:
 
 **Language**: Code and comments in English (per `content-conventions.md`)
 
-**Backend Structure**: See `references/backend-project-structure.md` for the complete directory layout
-
-**Backend Templates**: See `references/backend-code-templates.md` for exact implementations
-
-**Frontend Structure**: See `references/frontend-project-structure.md` for the complete directory layout
-
-**Frontend Templates**: See `references/frontend-code-templates.md` for exact implementations
+**Frontend Structure**: See `references/frontend-project-structure.md`
+**Frontend Templates**: See `references/frontend-code-templates.md`
+**Backend Structure** (Phase 4): See `references/backend-project-structure.md`
+**Backend Templates** (Phase 4): See `references/backend-code-templates.md`
 
 ## 6. Success Criteria
 
-**BACKEND SUCCESS**:
+**FRONTEND SUCCESS** (MVP — bắt buộc):
 
-- All files from Phase 5 and Phase 6 tables are created
-- `uv sync` completes without errors
-- `docker-compose config` validates successfully
-- FastAPI app imports without errors
-- All tests pass with `pytest --cov=app --cov-fail-under=80`
-- `.env` is in `backend/.gitignore`
-- No hardcoded credentials anywhere
+- Tất cả file từ Phase 2, Phase 3 được tạo
+- `pnpm install` hoàn thành không lỗi
+- `pnpm typecheck` pass (không lỗi TypeScript)
+- `pnpm lint` pass
+- `pnpm format:check` pass
+- `pnpm start` khởi động Metro bundler không lỗi
+- `.env` nằm trong `.gitignore`, không có credential hardcode
 
-**FRONTEND SUCCESS**:
+**BACKEND SUCCESS** (Phase 4 — chỉ áp dụng khi Phase 5-10 được chạy):
 
-- All files from Phase 10, Phase 11 tables are created
-- `pnpm install` completes without errors
-- `tsc -b --noEmit` passes (no TypeScript errors)
-- `eslint .` passes (no lint errors)
-- `prettier --check` passes (all files formatted)
-- Vite dev server starts without errors
-- `src/generated/` is in `frontend/.gitignore`
+- Tất cả file từ Phase 8 được tạo
+- `pnpm install` hoàn thành không lỗi
+- `docker compose config` validate thành công
+- Express app import không lỗi
+- `backend/.env` nằm trong `backend/.gitignore`
 
 **FAILURE**:
 
-- Missing `__init__.py` files in backend (import errors)
-- Hardcoded database URL (not from env)
-- `.env` committed or not in `backend/.gitignore`
-- Tests cannot be collected
-- Synchronous database operations (must be async)
-- TypeScript errors in frontend
-- Missing path alias `@/` configuration
-- Hardcoded user-facing strings (should use i18n)
+- Hardcoded API key/database URL (phải qua env)
+- `.env` bị commit hoặc không có trong `.gitignore`
+- TypeScript errors (frontend hoặc backend)
+- Thiếu path alias `@/` configuration
+- Hardcoded user-facing string (phải qua i18n)
+- Chạy Phase 5-10 (Backend) khi không được yêu cầu rõ ràng cho MVP

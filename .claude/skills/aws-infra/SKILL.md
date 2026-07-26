@@ -5,6 +5,8 @@ description: Generate production-ready AWS infrastructure code using Terraform. 
 
 # aws-infra
 
+> ⚠️ **Chưa áp dụng cho NutriAITracker** — workflow bên dưới giả định backend FastAPI + frontend React SPA, không khớp stack thật (MVP client-only React Native/Expo, không backend; Phase 4 backend là ExpressJS/Prisma — xem `docs/requirements/PRD.md` §7.1/§7.4). Hạ tầng cloud Phase 4 CHƯA được thiết kế — kể cả việc có cần AWS/ECS/RDS/ElastiCache hay không. KHÔNG dùng skill này cho NutriAITracker cho tới khi có tài liệu thiết kế infra Phase 4 xác nhận provider + kiến trúc thật. Giữ lại làm tham khảo pattern Terraform chung (VPC, module structure, CI/CD OIDC...), không phải quyết định đã chốt cho dự án này.
+
 ## Reference Files
 
 Read these before executing the workflow:

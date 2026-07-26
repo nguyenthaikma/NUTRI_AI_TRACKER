@@ -34,6 +34,12 @@
           "cameraPermission": "Ứng dụng cần quyền truy cập Camera để chụp ảnh món ăn.",
           "photosPermission": "Ứng dụng cần quyền truy cập Thư viện ảnh để chọn ảnh món ăn."
         }
+      ],
+      [
+        "expo-av",
+        {
+          "microphonePermission": "NutriAITracker cần quyền truy cập Microphone để ghi âm mô tả bữa ăn của bạn."
+        }
       ]
     ]
   }

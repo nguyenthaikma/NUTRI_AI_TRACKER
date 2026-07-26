@@ -19,12 +19,12 @@
   "meal": {
     "logHome": {
       "title": "Log a Meal",
-      "subtitle": "Take or choose a photo of your food to log a meal",
+      "subtitle": "Choose how you want to describe your meal",
       "takePhoto": "Take a photo",
       "pickFromLibrary": "Choose from library",
       "voiceInput": "Voice input",
       "textInput": "Text input",
-      "otherMethodsUnavailable": "Voice input and text input are coming in a later update.",
+      "textInputUnavailable": "Text input is coming in a later update.",
       "compressing": "Processing photo..."
     },
     "capturePreview": {
@@ -34,6 +34,16 @@
       "aiPending": "AI nutrition analysis is coming in a later update. The meal has not been saved yet.",
       "discard": "Discard photo"
     },
+    "voice": {
+      "title": "Record meal description",
+      "statusReady": "Ready to record",
+      "statusRecording": "Recording...",
+      "statusCompleted": "Recording captured",
+      "startBtn": "Start recording",
+      "finishBtn": "Finish",
+      "minDurationHint": "Record for at least {{seconds}} second(s) before finishing",
+      "readyForAi": "Recording received — ready for AI nutrition analysis"
+    },
     "errors": {
       "cameraPermissionDenied": "The app needs Camera access to take a photo of your food",
       "photoLibraryPermissionDenied": "The app needs Photo Library access to choose a photo of your food",
@@ -41,5 +51,10 @@
       "unknown": "Something went wrong, please try again",
       "openSettings": "Open Settings"
     }
+  },
+  "errors": {
+    "MEAL-004": "The app needs Microphone access to record your meal description",
+    "MEAL-005": "Cannot record audio right now, please try again",
+    "SYS-001": "Something went wrong, please try again"
   }
 }

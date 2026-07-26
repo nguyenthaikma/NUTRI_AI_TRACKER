@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Linking, ScrollView, View } from 'react-native';
 import { ActivityIndicator, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { MealInputMethodActions } from '../components/MealInputMethodActions';
 import { getMealErrorMessageKey, isPermissionError, toMealCaptureError } from '../errors';
@@ -13,13 +14,15 @@ import type { MealImageSource } from '../types';
 import { PendingCapturePreview } from './components/PendingCapturePreview';
 
 /**
- * SCR_MEAL_001 — LogMealHome. Entry point of the meal logging flow (US-1.1).
+ * SCR_MEAL_001 — LogMealHome. Entry point of the meal logging flow (US-1.1, US-1.2).
  *
- * Errors surface as a Snackbar on this screen and never navigate away, per the
- * spec UI rules; cancelling the OS picker is a normal outcome and shows nothing.
+ * Photo capture happens on this screen (US-1.1); voice navigates to SCR_MEAL_002 (US-1.2).
+ * Capture errors surface as a Snackbar here and never navigate away, per the spec UI rules;
+ * cancelling the OS picker is a normal outcome and shows nothing.
  */
 export function LogMealHomeScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const pendingImage = useMealStore((state) => state.pendingImage);
   const clearPendingImage = useMealStore((state) => state.clearPendingImage);
@@ -49,6 +52,7 @@ export function LogMealHomeScreen() {
           <MealInputMethodActions
             onTakePhoto={() => handleCapture('camera')}
             onPickFromLibrary={() => handleCapture('library')}
+            onRecordVoice={() => router.push('/log-meal/voice')}
             disabled={capture.isPending}
           />
 

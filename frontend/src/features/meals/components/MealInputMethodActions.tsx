@@ -5,20 +5,22 @@ import { Button, HelperText } from 'react-native-paper';
 interface MealInputMethodActionsProps {
   onTakePhoto: () => void;
   onPickFromLibrary: () => void;
+  /** Navigates to SCR_MEAL_002 (US-1.2). */
+  onRecordVoice: () => void;
   /** Disables the entry actions while a capture is being processed. */
   disabled?: boolean;
 }
 
 /**
- * Entry actions of SCR_MEAL_001 (US-1.1 spec §8.5).
+ * Entry actions of SCR_MEAL_001 (US-1.1 spec §8.5, US-1.2 spec §5 step 1).
  *
- * The two photo actions are peers, as required by the UI rules. Voice (US-1.2)
- * and text (US-1.3) are shown as the remaining input methods but stay disabled
- * until those stories ship — no screen exists to navigate to yet.
+ * The two photo actions are peers, as required by the UI rules. Voice navigates to the recording
+ * screen (US-1.2); text (US-1.3) stays disabled until that story ships — no screen to navigate to.
  */
 export function MealInputMethodActions({
   onTakePhoto,
   onPickFromLibrary,
+  onRecordVoice,
   disabled = false,
 }: MealInputMethodActionsProps) {
   const { t } = useTranslation();
@@ -49,7 +51,8 @@ export function MealInputMethodActions({
         <Button
           mode="outlined"
           icon="microphone"
-          disabled
+          onPress={onRecordVoice}
+          disabled={disabled}
           className="flex-1"
           testID="meal-voice-input-btn"
         >
@@ -68,7 +71,7 @@ export function MealInputMethodActions({
       </View>
 
       <HelperText type="info" visible testID="meal-other-methods-hint">
-        {t('meal.logHome.otherMethodsUnavailable')}
+        {t('meal.logHome.textInputUnavailable')}
       </HelperText>
     </View>
   );

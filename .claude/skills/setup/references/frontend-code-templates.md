@@ -1,10 +1,10 @@
 # Frontend Code Templates
 
-Code templates for the `setup` skill (React Native / Expo). Copy these exactly when scaffolding.
+Code templates for the `setup` skill (React Native / Expo). Toàn bộ file nằm trong thư mục `frontend/` (monorepo đối xứng với `backend/` — xem `frontend-project-structure.md`). Copy these exactly when scaffolding.
 
 ---
 
-## 1. Package Manifest (`package.json`)
+## 1. Package Manifest (`frontend/package.json`)
 
 ```json
 {
@@ -63,7 +63,7 @@ Code templates for the `setup` skill (React Native / Expo). Copy these exactly w
 
 ---
 
-## 2. Expo Static Config (`app.json`)
+## 2. Expo Static Config (`frontend/app.json`)
 
 ```json
 {
@@ -99,7 +99,7 @@ Code templates for the `setup` skill (React Native / Expo). Copy these exactly w
 
 > `bundleIdentifier`/`package` là placeholder — xác nhận domain/tên thật với user trước khi build EAS thật.
 
-## 3. Expo Dynamic Config (`app.config.ts`)
+## 3. Expo Dynamic Config (`frontend/app.config.ts`)
 
 ```typescript
 import type { ExpoConfig, ConfigContext } from 'expo/config';
@@ -117,7 +117,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
 ---
 
-## 4. EAS Build Profiles (`eas.json`)
+## 4. EAS Build Profiles (`frontend/eas.json`)
 
 ```json
 {
@@ -142,9 +142,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 }
 ```
 
+> EAS Build hỗ trợ monorepo — nếu build từ CI ở repo root, set working directory về `frontend/` trước khi chạy `eas build` (hoặc chạy `eas build` trực tiếp trong `frontend/`, EAS CLI tự tìm `app.json`/`eas.json` gần nhất).
+
 ---
 
-## 5. TypeScript Config (`tsconfig.json`)
+## 5. TypeScript Config (`frontend/tsconfig.json`)
 
 ```json
 {
@@ -165,7 +167,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
 
 ---
 
-## 6. Babel Config (`babel.config.js`)
+## 6. Babel Config (`frontend/babel.config.js`)
 
 ```javascript
 module.exports = function (api) {
@@ -176,7 +178,7 @@ module.exports = function (api) {
 };
 ```
 
-## 7. Metro Config (`metro.config.js`)
+## 7. Metro Config (`frontend/metro.config.js`)
 
 ```javascript
 const { getDefaultConfig } = require('expo/metro-config');
@@ -189,7 +191,7 @@ module.exports = withNativeWind(config, { input: './global.css' });
 
 ---
 
-## 8. NativeWind / Tailwind Config (`tailwind.config.js`)
+## 8. NativeWind / Tailwind Config (`frontend/tailwind.config.js`)
 
 ```javascript
 /** @type {import('tailwindcss').Config} */
@@ -207,7 +209,7 @@ module.exports = {
 };
 ```
 
-### `global.css`
+### `frontend/global.css`
 
 ```css
 @tailwind base;
@@ -217,7 +219,7 @@ module.exports = {
 
 ---
 
-## 9. ESLint Config (`eslint.config.js`)
+## 9. ESLint Config (`frontend/eslint.config.js`)
 
 ```javascript
 const expoConfig = require('eslint-config-expo/flat');
@@ -230,7 +232,7 @@ module.exports = [
 ];
 ```
 
-## 10. Prettier Config (`.prettierrc`)
+## 10. Prettier Config (`frontend/.prettierrc`)
 
 ```json
 {
@@ -244,7 +246,7 @@ module.exports = [
 }
 ```
 
-### `.prettierignore`
+### `frontend/.prettierignore`
 
 ```text
 dist
@@ -254,7 +256,7 @@ node_modules
 
 ---
 
-## 11. Git Ignore (`.gitignore`)
+## 11. Git Ignore (`frontend/.gitignore`)
 
 ```gitignore
 node_modules/
@@ -284,7 +286,7 @@ web-build/
 
 ---
 
-## 12. Root Layout (`app/_layout.tsx`)
+## 12. Root Layout (`frontend/app/_layout.tsx`)
 
 ```tsx
 import { Stack } from 'expo-router';
@@ -314,7 +316,7 @@ export default function RootLayout() {
 }
 ```
 
-## 13. Entry Route (`app/index.tsx`)
+## 13. Entry Route (`frontend/app/index.tsx`)
 
 ```tsx
 import { View, Text } from 'react-native';
@@ -330,7 +332,7 @@ export default function IndexRoute() {
 
 ---
 
-## 14. Theme Tokens (`src/theme/tokens.ts`)
+## 14. Theme Tokens (`frontend/src/theme/tokens.ts`)
 
 ```typescript
 import { MD3LightTheme } from 'react-native-paper';
@@ -348,7 +350,7 @@ export const paperTheme = {
 
 ---
 
-## 15. i18n Configuration (`src/i18n/index.ts`)
+## 15. i18n Configuration (`frontend/src/i18n/index.ts`)
 
 ```typescript
 import i18n from 'i18next';
@@ -372,7 +374,7 @@ i18n.use(initReactI18next).init({
 export default i18n;
 ```
 
-### `src/i18n/locales/vi.json`
+### `frontend/src/i18n/locales/vi.json`
 
 ```json
 {
@@ -396,7 +398,7 @@ export default i18n;
 }
 ```
 
-### `src/i18n/locales/en.json`
+### `frontend/src/i18n/locales/en.json`
 
 ```json
 {
@@ -422,7 +424,7 @@ export default i18n;
 
 ---
 
-## 16. Environment Config (`src/config/env.ts`)
+## 16. Environment Config (`frontend/src/config/env.ts`)
 
 ```typescript
 import Constants from 'expo-constants';
@@ -432,7 +434,7 @@ export const env = {
 } as const;
 ```
 
-## 17. Query Client (`src/config/queryClient.ts`)
+## 17. Query Client (`frontend/src/config/queryClient.ts`)
 
 ```typescript
 import { QueryClient } from '@tanstack/react-query';
@@ -449,7 +451,7 @@ export const queryClient = new QueryClient({
 
 ---
 
-## 18. AI Service Client Skeleton (`src/data/datasources/AIServiceClient.ts`)
+## 18. AI Service Client Skeleton (`frontend/src/data/datasources/AIServiceClient.ts`)
 
 ```typescript
 /**
@@ -479,7 +481,7 @@ export const aiServiceClient: AIServiceClient = {
 };
 ```
 
-## 19. SQLite Data Source Skeleton (`src/data/datasources/SqliteMealDataSource.ts`)
+## 19. SQLite Data Source Skeleton (`frontend/src/data/datasources/SqliteMealDataSource.ts`)
 
 ```typescript
 import * as SQLite from 'expo-sqlite';
@@ -499,7 +501,7 @@ export const sqliteMealDataSource = {
 export { db };
 ```
 
-## 20. Image File Data Source Skeleton (`src/data/datasources/ImageFileDataSource.ts`)
+## 20. Image File Data Source Skeleton (`frontend/src/data/datasources/ImageFileDataSource.ts`)
 
 ```typescript
 import * as FileSystem from 'expo-file-system';
@@ -520,7 +522,7 @@ export const imageFileDataSource = {
 
 ---
 
-## 21. Error Boundary (`src/components/ErrorBoundary.tsx`)
+## 21. Error Boundary (`frontend/src/components/ErrorBoundary.tsx`)
 
 ```tsx
 import { Component } from 'react';
@@ -571,7 +573,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
 ---
 
-## 22. Environment Template (`.env.example`)
+## 22. Environment Template (`frontend/.env.example`)
 
 ```env
 # AI Provider (Gemini hoặc OpenAI — provider cụ thể chưa chốt, SAD §10.2)
@@ -581,7 +583,7 @@ AI_PROVIDER_API_KEY=your-api-key-here
 
 ---
 
-## 23. VSCode Settings (`.vscode/settings.json`)
+## 23. VSCode Settings (`frontend/.vscode/settings.json`)
 
 ```json
 {
@@ -594,7 +596,7 @@ AI_PROVIDER_API_KEY=your-api-key-here
 }
 ```
 
-### `.vscode/extensions.json`
+### `frontend/.vscode/extensions.json`
 
 ```json
 {
@@ -604,10 +606,10 @@ AI_PROVIDER_API_KEY=your-api-key-here
 
 ---
 
-## 24. README (`README.md`)
+## 24. README (`frontend/README.md`)
 
 `````markdown
-# {{PROJECT_NAME}}
+# {{PROJECT_NAME}} — Frontend
 
 React Native (Expo) mobile app — client-only MVP (không backend riêng, xem ADR-002 `docs/infra/system-architecture.md`).
 
@@ -637,6 +639,7 @@ React Native (Expo) mobile app — client-only MVP (không backend riêng, xem A
 ### Installation
 
 ```bash
+cd frontend
 pnpm install
 ```
 
@@ -667,15 +670,16 @@ pnpm format:check
 ## Project Structure
 
 ```text
-app/                   # Expo Router routes (thin, render Screen từ src/features)
-src/
-├── theme/             # Brand color token dùng chung NativeWind + Paper
-├── i18n/              # Cấu hình đa ngôn ngữ
-├── config/            # Env, TanStack Query client
-├── data/datasources/  # expo-sqlite / expo-file-system / AI provider — chỉ Repository gọi (ADR-004)
-├── components/        # Shared components
-├── features/          # Feature modules (Types→Schemas→Repository→Hooks→Components→Screens)
-└── hooks/             # Shared custom hooks
+frontend/
+├── app/                 # Expo Router routes (thin, render Screen từ src/features)
+└── src/
+    ├── theme/             # Brand color token dùng chung NativeWind + Paper
+    ├── i18n/              # Cấu hình đa ngôn ngữ
+    ├── config/            # Env, TanStack Query client
+    ├── data/datasources/  # expo-sqlite / expo-file-system / AI provider — chỉ Repository gọi (ADR-004)
+    ├── components/        # Shared components
+    ├── features/          # Feature modules (Types→Schemas→Repository→Hooks→Components→Screens)
+    └── hooks/             # Shared custom hooks
 ```
 
 ## Build

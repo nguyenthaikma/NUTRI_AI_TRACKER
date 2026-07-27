@@ -112,7 +112,11 @@ for f in tracking_files:
     sprint_types[sprint] = rows
 
 # ── 2. Parse basic-design-tracking.md ────────────────────────────────────────
-ART_HEADER   = "| ID | Artifact | Type | Est (h) — Traditional | Actual (h) — With AI | Saving % | Notes |"
+# Header so khớp phải chịu được cả em-dash (—) lẫn hyphen (-): file thật dùng hyphen,
+# nếu so khớp cứng bằng em-dash thì toàn bộ Design Basic bị bỏ im lặng.
+def norm_dash(s): return s.replace('—', '-').replace('–', '-')
+
+ART_HEADER   = norm_dash("| ID | Artifact | Type | Est (h) - Traditional | Actual (h) - With AI | Saving % | Notes |")
 CALIB_HEADER = "| ID | Artifact | AI Confidence % | Review Result | Accurate? |"
 
 bc_lines = open(basic_file).read().split('\n')
@@ -120,7 +124,7 @@ artifacts, basic_calib = [], []
 in_art = in_cal = False
 
 for line in bc_lines:
-    if ART_HEADER in line:   in_art = True; in_cal = False; continue
+    if ART_HEADER in norm_dash(line): in_art = True; in_cal = False; continue
     if CALIB_HEADER in line: in_cal = True; in_art = False; continue
     if not line.startswith('|'):
         if in_art: in_art = False
@@ -149,6 +153,10 @@ for line in backlog_lines:
     if '### AI Calibration by Task Type' in line: section = 'calib';   continue
     if line.startswith('##') or line == '---':    section = None
     if '## Backlog' in line: in_backlog = True; continue
+    # Chỉ đếm status trong bảng Backlog chính. Các bảng phái sinh bên dưới
+    # (Ready to pick / In Sprint / Completed) cũng bắt đầu bằng `| N |` và có thể
+    # nhắc tới emoji status trong phần ghi chú → phải tắt cờ ở heading kế tiếp.
+    if in_backlog and line.startswith('#'): in_backlog = False
     if in_backlog and re.match(r'^\|\s*\d+\s*\|', line):
         if '✔️ done'          in line: status_count['done'] += 1
         elif '🔄 in-sprint'   in line: status_count['in_sprint'] += 1

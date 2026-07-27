@@ -42,6 +42,16 @@
 - Prefer `const` over `let`, never `var`
 - Use interfaces over types for object shapes
 
+### One module, one source
+
+Khi 2 package cùng cung cấp một khả năng, project chốt **đúng 1 nguồn** — không để mỗi US tự chọn. Quy tắc đã chốt được cưỡng chế bằng `no-restricted-imports` trong `frontend/eslint.config.js`, nên vi phạm sẽ **fail `pnpm lint`**; danh sách dưới đây chỉ để giải thích lý do:
+
+| Khả năng                | Dùng                                      | KHÔNG dùng                  | Lý do                                                                                              |
+| ----------------------- | ----------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------- |
+| Mở Settings / deep link | `import * as Linking from 'expo-linking'` | `Linking` từ `react-native` | `expo-linking` gọi thẳng cùng native `openSettings()`, thêm guard cho web, đã là direct dependency |
+
+Khi review phát hiện một lệch mới cùng dạng: thêm entry vào `paths` của ESLint rule **trước**, rồi mới thêm dòng vào bảng này — tài liệu một mình không chặn được (CR-001 Gap 2: cả 2 màn đều do AI viết với cùng bộ rules, vẫn lệch).
+
 ## Git
 
 - Branch naming: `feature/US-X.X-short-description`

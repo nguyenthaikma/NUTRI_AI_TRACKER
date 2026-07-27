@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { ActivityIndicator, IconButton, Snackbar, Text } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import * as Linking from 'expo-linking';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { RECOVERY_ACTIONS, errorMessageKey, recoveryActionFor, toAppErrorCode } from '@/lib/errors';
 import type { AppErrorCode } from '@/lib/errors';

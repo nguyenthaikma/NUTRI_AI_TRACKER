@@ -1,0 +1,8 @@
+# US-3.1: Xem danh sách bữa ăn theo ngày — S
+
+> Sprint: Sprint 2 | Epic: Epic 3 — Lịch Sử Bữa Ăn
+
+| ID          | Task                         | Type | Mode | Status     | Reviewer | AI Confidence % | Review Result | Est(h) | Actual(h) | Saving% | Started | Completed | Notes                                                                                                                                                                                                                                           |
+| ----------- | ---------------------------- | ---- | ---- | ---------- | -------- | --------------- | ------------- | ------ | --------- | ------- | ------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| US-3.1-SPEC | US Specification (meal list) | Spec | AI   | 🆕 new     | -        | -               | -             | 2      | -         | -       | -       | -         | Output: `docs/spec/US-spec/US-3.1_spec.md`. AI Est 0.5h. Screens: `SCR_HIST_001` (MealList), `SCR_HIST_001_Empty`. Read-only — MVP không có xóa bữa ăn (BR5.1). Nhóm theo ngày từ `logged_at` (ISO-8601 UTC — lưu ý quy đổi timezone khi group) |
+| US-3.1-FE   | Frontend implementation (RN) | Code | AI   | 🚫 blocked | -        | -               | -             | 4      | -         | -       | -       | -         | Depends: `US-3.1-SPEC`, `US-2.1-FE`. AI Est 2h. Đọc qua `MealRepository` do `US-2.1-FE` dựng — không tạo đường đọc `meals` thứ hai. Index `idx_meals_logged_at` đã có sẵn trong `schema.md`                                                     |

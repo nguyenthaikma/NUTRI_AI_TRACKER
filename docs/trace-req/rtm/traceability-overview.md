@@ -26,3 +26,4 @@
 | :--- | :--- | :--- | :--- |
 | 2026-07-25 | 1.0 | Khởi tạo traceability overview sau khi approve US-1.1-SPEC, US-1.2-SPEC, US-1.3-SPEC, US-6.1-SPEC, US-6.2-SPEC (Sprint 1) | AI (approve flow) |
 | 2026-07-26 | 1.1 | Cập nhật Status → `Spec Done, FE Done` cho cả 5 US sau khi approve toàn bộ FE task Sprint 1. Chưa US nào có test case hoặc manual IT — không AC nào được verify trên thiết bị thật | AI (approve flow) |
+| 2026-07-27 | 1.2 | `CR-001-FE` approved → CR-001 closed. Refactor thuần error contract, **không** đổi AC ID / Screen / API / DB / Status của US-1.1 và US-1.2 → không cột nào trong bảng thay đổi. Chi tiết ở 2 trace index tương ứng | AI (approve flow) |

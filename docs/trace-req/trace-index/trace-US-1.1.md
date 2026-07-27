@@ -54,7 +54,7 @@
 | TanStack Query — mutation | `frontend/src/features/meals/hooks/useCaptureMealImage.ts` | `useCaptureMealImage` |
 | Zustand store (draft in-memory, BR-US1.1-3) | `frontend/src/features/meals/store.ts` | `useMealStore.pendingImage` |
 | Types | `frontend/src/features/meals/types.ts` | `MealImageSource`, `CapturedMealImage` |
-| Error codes (feature-local) | `frontend/src/features/meals/errors.ts` | `MealCaptureError`, MEAL-001/002/003 |
+| Error codes (catalog dùng chung — sau CR-001) | `frontend/src/lib/errors.ts` | `AppError`, `toAppErrorCode`, `errorMessageKey`, `recoveryActionFor`; MEAL-001/002/003 |
 
 ## Backend Trace
 
@@ -124,7 +124,7 @@
 
 ## Trace Summary
 
-US-1.1 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-1.1-TC` đã unblock, `🆕 new`) và thực thi manual IT. ⚠️ Manual verification của FE task chỉ đóng được phần render tĩnh — **6/6 AC tương tác (camera, thư viện ảnh, hủy, 2 permission denied, nén lỗi) chưa chạy trên device thật**, xem `US-1.1-FE-output.md` §5.2. Đây là US có độ phủ verification thấp nhất sprint vì phụ thuộc quyền thiết bị. Cập nhật cột File của UI-IT khi `US-1.1-TC` approve. ⚠️ Dòng `Error codes (feature-local)` ở Frontend Code Trace **sẽ hết hiệu lực** khi `CR-001-FE` chạy — `frontend/src/features/meals/errors.ts` bị xoá, MEAL-001/002/003 chuyển vào `frontend/src/lib/errors.ts` (CR-001, approved 2026-07-26).
+US-1.1 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-1.1-TC` đã unblock, `🆕 new`) và thực thi manual IT. ⚠️ Manual verification của FE task chỉ đóng được phần render tĩnh — **6/6 AC tương tác (camera, thư viện ảnh, hủy, 2 permission denied, nén lỗi) chưa chạy trên device thật**, xem `US-1.1-FE-output.md` §5.2. Đây là US có độ phủ verification thấp nhất sprint vì phụ thuộc quyền thiết bị. Cập nhật cột File của UI-IT khi `US-1.1-TC` approve. ✅ CR-001 đã đóng (2026-07-27): `frontend/src/features/meals/errors.ts` **đã bị xoá**, MEAL-001/002/003 nay nằm ở `frontend/src/lib/errors.ts` — Frontend Code Trace ở trên đã phản ánh contract sau khi gộp. Điều kiện hiện nút "Mở Cài đặt" của AC-4/AC-5 nay đọc từ thuộc tính khai báo `recoveryActionFor(code) === 'OPEN_OS_SETTINGS'` thay vì `isPermissionError()`; hành vi người dùng không đổi (xem `CR-001-FE-output.md` §5). ⚠️ Refactor này **chưa verify trên device** — TechLead chấp nhận rủi ro khi approve (CR-001 mục 6, Gap 3).
 
 ## Change Log
 
@@ -133,3 +133,4 @@ US-1.1 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26).
 | 2026-07-25 | 1.0 | Khởi tạo trace index sau khi approve US-1.1-SPEC | AI (approve flow) |
 | 2026-07-26 | 1.1 | Điền Frontend Code Trace + FE-UT (N/A theo ADR-009) sau khi approve US-1.1-FE | AI (approve flow) |
 | 2026-07-26 | 1.2 | CR-001-SPEC approved: spec thêm BR-US1.1-4/5 và cập nhật nội dung AC-4, AC-5 (affordance "Mở Cài đặt" theo `RecoveryAction`). **Không** đổi AC ID nào và không đổi Screen → 2 section do task type SPEC sở hữu (Acceptance Criteria, UI Trace) giữ nguyên. Dòng Error codes ở Frontend Code Trace sẽ đổi khi approve `CR-001-FE` | AI (approve flow) |
+| 2026-07-27 | 1.3 | `CR-001-FE` approved: dòng Error codes ở Frontend Code Trace chuyển từ `features/meals/errors.ts` (đã xoá) sang `lib/errors.ts` + 4 symbol thực tế. Cập nhật Trace Summary. Không đổi AC, UI Trace, DB, Test Trace | AI (approve flow) |

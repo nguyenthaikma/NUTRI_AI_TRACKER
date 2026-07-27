@@ -56,7 +56,7 @@
 | Types | `frontend/src/features/meals/types.ts` | `RECORDING_STATUS`, `VoiceRecordingDraft` |
 | Constants | `frontend/src/features/meals/constants.ts` | `MIN_RECORDING_DURATION_MS` (1s — chốt ở spec §10 v1.1) |
 | Util | `frontend/src/lib/duration.ts` | format `mm:ss` |
-| Error codes (catalog) | `frontend/src/lib/errors.ts` | MEAL-004, MEAL-005, SYS-001 |
+| Error codes (catalog dùng chung — contract đích của CR-001) | `frontend/src/lib/errors.ts` | `AppError`, `toAppErrorCode`, `errorMessageKey`, `recoveryActionFor`; MEAL-004, MEAL-005, SYS-001 |
 
 ## Backend Trace
 
@@ -126,7 +126,7 @@
 
 ## Trace Summary
 
-US-1.2 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-1.2-TC` đã unblock, `🆕 new`) và thực thi manual IT trên thiết bị thật (toàn bộ 4 AC chưa verify trên device — cần microphone thật, xem `US-1.2-FE-output.md`). Code ↔ spec đã đồng bộ: ngưỡng `MIN_RECORDING_DURATION_MS = 1s` và việc **không** có giới hạn thời lượng tối đa đều đã được ghi vào spec §10 v1.1 (chốt 2026-07-26), nên `US-1.2-TC` thiết kế test case bám thẳng spec được. Cập nhật cột File của UI-IT khi `US-1.2-TC` approve. ⚠️ CR-001: affordance "Mở Cài đặt" của MEAL-004 **đã có** trong `VoiceRecordingScreen.tsx` nhưng đang hardcode điều kiện `errorCode === MICROPHONE_PERMISSION_DENIED`; `CR-001-FE` đổi sang thuộc tính khai báo `RecoveryAction` và chuyển nhãn sang `common.openSettings`. Hành vi người dùng thấy không đổi → AC-3 vẫn verify được như hiện tại.
+US-1.2 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26). Còn thiếu: test case (`US-1.2-TC` đã unblock, `🆕 new`) và thực thi manual IT trên thiết bị thật (toàn bộ 4 AC chưa verify trên device — cần microphone thật, xem `US-1.2-FE-output.md`). Code ↔ spec đã đồng bộ: ngưỡng `MIN_RECORDING_DURATION_MS = 1s` và việc **không** có giới hạn thời lượng tối đa đều đã được ghi vào spec §10 v1.1 (chốt 2026-07-26), nên `US-1.2-TC` thiết kế test case bám thẳng spec được. Cập nhật cột File của UI-IT khi `US-1.2-TC` approve. ✅ CR-001 đã đóng (2026-07-27): affordance "Mở Cài đặt" của MEAL-004 trong `VoiceRecordingScreen.tsx` đã bỏ điều kiện hardcode `errorCode === MICROPHONE_PERMISSION_DENIED`, nay đọc thuộc tính khai báo `recoveryActionFor(code) === 'OPEN_OS_SETTINGS'`, nhãn chuyển sang `common.openSettings`. Hành vi người dùng thấy không đổi → AC-3 vẫn verify được như thiết kế. ⚠️ Refactor này **chưa verify trên device** — TechLead chấp nhận rủi ro khi approve (CR-001 mục 6, Gap 3). Ghi chú thêm: lệch 2 nguồn `Linking` giữa SCR_MEAL_001 và SCR_MEAL_002 **đã đóng** cùng ngày — cả 2 màn nay dùng `expo-linking`, cưỡng chế bằng `no-restricted-imports` (xem `.claude/rules/content-conventions.md` §One module, one source).
 
 ## Change Log
 
@@ -136,3 +136,4 @@ US-1.2 đã có US-spec (approved 2026-07-25) và FE code (approved 2026-07-26).
 | 2026-07-26 | 1.1 | Điền Frontend Code Trace + FE-UT (N/A theo ADR-009) sau khi approve US-1.2-FE | AI (approve flow) |
 | 2026-07-26 | 1.2 | Cập nhật ghi chú `MIN_RECORDING_DURATION_MS` sau quyết định A3-1: ngưỡng 1s đã được ghi vào spec §10 v1.1, không còn là giả định | Human decision (ghi nhận bởi AI) |
 | 2026-07-26 | 1.3 | CR-001-SPEC approved: spec thêm BR-US1.2-3/4 và cập nhật nội dung AC-3 (affordance "Mở Cài đặt" cho MEAL-004 theo `RecoveryAction`). **Không** đổi AC ID nào và không đổi Screen → 2 section do task type SPEC sở hữu giữ nguyên | AI (approve flow) |
+| 2026-07-27 | 1.4 | `CR-001-FE` approved: bổ sung 4 symbol thực tế của contract đích vào dòng Error codes (`lib/errors.ts` nay chứa cả MEAL-001/002/003 sau khi gộp). Cập nhật Trace Summary + ghi nhận gap `Linking` chưa đồng bộ. Không đổi AC, UI Trace, DB, Test Trace | AI (approve flow) |

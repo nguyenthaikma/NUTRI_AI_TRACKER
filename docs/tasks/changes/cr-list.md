@@ -14,4 +14,4 @@
 
 | CR ID | Description | Triggered by | Date | Affected US | Sprint | Status | File |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| CR-001 | Gộp 2 error contract song song về 1 contract duy nhất | Human Review (approve 5 FE task Sprint 1) | 2026-07-26 | US-1.1, US-1.2 | sprint-1 | 🔴 open | [CR-001.md](CR-tasks/CR-001.md) |
+| CR-001 | Gộp 2 error contract song song về 1 contract duy nhất | Human Review (approve 5 FE task Sprint 1) | 2026-07-26 | US-1.1, US-1.2 | sprint-1 | ✅ done | [CR-001.md](CR-tasks/CR-001.md) |

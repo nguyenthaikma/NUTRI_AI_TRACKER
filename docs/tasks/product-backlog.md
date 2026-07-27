@@ -5,40 +5,38 @@
 
 ## Summary
 
-### Status Count
-
 | Total | ✔️ Done | 🔄 In Sprint | 🆕 Ready | 🚫 Blocked | 📋 Not Started |
-| ----- | ------- | ------------ | -------- | ---------- | --------------- |
-| 11    | 0       | 5            | 0        | 6          | 0                |
+| --- | --- | --- | --- | --- | --- |
+| 11 | 5 | 0 | 4 | 2 | 0 |
 
-### Productivity
+### AI Productivity _(Tất cả sprint completed tasks + Design Basic artifacts có data)_
 
-> Aggregate từ sprint-tracking files (chỉ US ✔️ Done) + `basic-design-tracking.md`. Chưa có US nào Done — số liệu dưới đây hiện chỉ phản ánh 6 artifacts Design Basic.
-
-#### Summary
+> Last updated: 2026-07-27 — Sprint 1 (10 tasks) + Design Basic (6 artifacts) = 16 items
 
 | Metric | Value |
-| ------------------------------- | ---------- |
-| Avg Est (h) — Traditional       | 15.3       |
-| Avg Actual (h) — With AI        | 1.1        |
-| **Avg Saving %**                | **92.4%**  |
-| Total Est (h) — Traditional     | 92         |
-| Total Actual (h) — With AI      | 6.5        |
-| **Total Saving %**              | **92.93%** |
+| --- | --- |
+| Avg Est (h) — Traditional | 7.0h |
+| Avg Actual (h) — With AI | 1.2h |
+| **Avg Saving %** | **31.5%** |
+| Total Est — Traditional | 14.1 md ~ 0.7 mm |
+| Total Actual — With AI | 2.4 md ~ 0.1 mm |
+| **Total Saving %** | **83.1%** |
 
-#### By Task Type
+### By Task Type
 
-| Type         | Count | Avg Est (h) — Traditional | Avg Actual (h) — With AI | Avg Saving % | Why? |
-| ------------ | ----- | -------------------------- | -------------------------- | ------------- | ---- |
-| Design Basic | 6     | 15.3                       | 1.1                         | 92.4%         | Output theo template chuẩn (PRD/ARCH/DB/US/UIUX/BF), scope đã rõ qua elicitation — AI generate gần như toàn bộ nội dung, saving % cao. |
+| Type | Count | Avg Est (h) — Traditional | Avg Actual (h) — With AI | Avg Saving % | Why? |
+| --- | --- | --- | --- | --- | --- |
+| Design Basic | 6 | 15.3h | 1.1h | 92.9% | Output theo template chuẩn (PRD/ARCH/DB/US/UIUX/BF), scope đã rõ qua elicitation — AI generate gần như toàn bộ nội dung, saving % cao. |
+| SPEC | 5 | 1.1h | 2h | -81.8% | - |
+| FE | 5 | 3h | 0.5h | 83.3% | - |
 
-_(Chưa có US nào vào sprint nên chưa có dòng SPEC / API / BE / FE / TC / IT / E2E)_
+### AI Calibration by Task Type
 
-#### AI Calibration by Task Type
-
-| Type         | Avg AI Confidence % | Pass Rate % | Calibration Gap        |
-| ------------ | -------------------- | ------------ | ----------------------- |
-| Design Basic | 80%                   | 100%         | +20% (under-confident) |
+| Type | Avg AI Confidence % | Pass Rate % | Calibration Gap |
+| --- | --- | --- | --- |
+| Design Basic | 79.7% | 100% | -20.3% (under-confident) |
+| SPEC | 72% | 100% | -28% (AI underconfident) |
+| FE | 77% | 100% | -23% (AI underconfident) |
 
 ---
 
@@ -49,41 +47,57 @@ _(Chưa có US nào vào sprint nên chưa có dòng SPEC / API / BE / FE / TC /
 
 | # | US-ID | Story | Epic | Priority | Status | Sprint | Depends On |
 | - | ----- | ----- | ---- | -------- | ------ | ------ | ---------- |
-| 1 | US-1.1 | Log bữa ăn bằng ảnh | Epic 1 | Must Have | 🔄 in-sprint | Sprint 1 | - |
-| 2 | US-1.2 | Log bữa ăn bằng giọng nói | Epic 1 | Must Have | 🔄 in-sprint | Sprint 1 | - |
-| 3 | US-1.3 | Log bữa ăn bằng nhập text | Epic 1 | Should Have | 🔄 in-sprint | Sprint 1 | - |
-| 4 | US-2.1 | Xem kết quả AI bóc tách bữa ăn | Epic 2 | Must Have | 🚫 blocked | - | US-1.1 / US-1.2 / US-1.3 (any one) |
-| 5 | US-2.2 | Sửa kết quả AI qua re-prompt | Epic 2 | Must Have | 🚫 blocked | - | US-2.1 |
-| 6 | US-3.1 | Xem danh sách bữa ăn theo ngày | Epic 3 | Must Have | 🚫 blocked | - | US-2.1 |
+| 1 | US-1.1 | Log bữa ăn bằng ảnh | Epic 1 | Must Have | ✔️ done | Sprint 1 | - |
+| 2 | US-1.2 | Log bữa ăn bằng giọng nói | Epic 1 | Must Have | ✔️ done | Sprint 1 | - |
+| 3 | US-1.3 | Log bữa ăn bằng nhập text | Epic 1 | Should Have | ✔️ done | Sprint 1 | - |
+| 4 | US-2.1 | Xem kết quả AI bóc tách bữa ăn | Epic 2 | Must Have | 🆕 ready | - | US-1.1 / US-1.2 / US-1.3 (any one) |
+| 5 | US-2.2 | Sửa kết quả AI qua re-prompt | Epic 2 | Must Have | 🆕 ready | - | US-2.1 |
+| 6 | US-3.1 | Xem danh sách bữa ăn theo ngày | Epic 3 | Must Have | 🆕 ready | - | US-2.1 |
 | 7 | US-3.2 | Xem chi tiết bữa ăn | Epic 3 | Must Have | 🚫 blocked | - | US-3.1, US-2.2 |
-| 8 | US-4.1 | Xem dashboard tiến độ dinh dưỡng | Epic 4 | Should Have | 🚫 blocked | - | US-2.1 |
+| 8 | US-4.1 | Xem dashboard tiến độ dinh dưỡng | Epic 4 | Should Have | 🆕 ready | - | US-2.1 |
 | 9 | US-5.1 | Nhận gợi ý chủ động từ AI Coach | Epic 5 | Could Have | 🚫 blocked | - | US-4.1 |
-| 10 | US-6.1 | Chuyển đổi ngôn ngữ ứng dụng | Epic 6 | Must Have | 🔄 in-sprint | Sprint 1 | - |
-| 11 | US-6.2 | Thiết lập DailyGoal thủ công | Epic 6 | Should Have | 🔄 in-sprint | Sprint 1 | - |
+| 10 | US-6.1 | Chuyển đổi ngôn ngữ ứng dụng | Epic 6 | Must Have | ✔️ done | Sprint 1 | - |
+| 11 | US-6.2 | Thiết lập DailyGoal thủ công | Epic 6 | Should Have | ✔️ done | Sprint 1 | - |
 
 ---
 
 ### Ready to pick (🆕 ready)
 
-_(Không còn US nào ở trạng thái ready — 5 US đã vào Sprint 1, 6 US còn lại đang blocked)_
+| # | US-ID | Story | Epic | Priority | Depends On | Ghi chú |
+| - | ----- | ----- | ---- | -------- | ---------- | ------- |
+| 4 | US-2.1 | Xem kết quả AI bóc tách bữa ăn | Epic 2 | Must Have | US-1.1 / US-1.2 / US-1.3 (any one) | Dependency đã thoả — cả 3 US input đều done |
+| 5 | US-2.2 | Sửa kết quả AI qua re-prompt | Epic 2 | Must Have | US-2.1 | Mở `ready` để đưa vào Sprint 2; dependency giữ ở **tầng task** — task khởi tạo `🚫 blocked`, unblock khi `US-2.1-FE` done |
+| 6 | US-3.1 | Xem danh sách bữa ăn theo ngày | Epic 3 | Must Have | US-2.1 | Như trên |
+| 8 | US-4.1 | Xem dashboard tiến độ dinh dưỡng | Epic 4 | Should Have | US-2.1 | Như trên |
+
+> US-2.2 / US-3.1 / US-4.1 được mở `🆕 ready` có chủ đích để `/sprint-plan` đưa được vào Sprint 2 —
+> cùng cách Sprint 1 xử lý `FOUND-RN-SETUP`: thứ tự thật nằm ở dependency tầng task, không phải tầng backlog.
 
 ### In Sprint
 
-| # | US-ID | Story | Epic | Priority | Sprint | Depends On |
-| - | ----- | ----- | ---- | -------- | ------ | ---------- |
-| 1 | US-1.1 | Log bữa ăn bằng ảnh | Epic 1 | Must Have | Sprint 1 | - |
-| 2 | US-1.2 | Log bữa ăn bằng giọng nói | Epic 1 | Must Have | Sprint 1 | - |
-| 3 | US-1.3 | Log bữa ăn bằng nhập text | Epic 1 | Should Have | Sprint 1 | - |
-| 10 | US-6.1 | Chuyển đổi ngôn ngữ ứng dụng | Epic 6 | Must Have | Sprint 1 | - |
-| 11 | US-6.2 | Thiết lập DailyGoal thủ công | Epic 6 | Should Have | Sprint 1 | - |
+_(Chưa có — Sprint 1 đã đóng, Sprint 2 chưa chạy `/sprint-plan`)_
 
+### Completed
+
+| # | US-ID | Story | Epic | Priority | Sprint |
+| - | ----- | ----- | ---- | -------- | ------ |
+| 1 | US-1.1 | Log bữa ăn bằng ảnh | Epic 1 | Must Have | Sprint 1 |
+| 2 | US-1.2 | Log bữa ăn bằng giọng nói | Epic 1 | Must Have | Sprint 1 |
+| 3 | US-1.3 | Log bữa ăn bằng nhập text | Epic 1 | Should Have | Sprint 1 |
+| 10 | US-6.1 | Chuyển đổi ngôn ngữ ứng dụng | Epic 6 | Must Have | Sprint 1 |
+| 11 | US-6.2 | Thiết lập DailyGoal thủ công | Epic 6 | Should Have | Sprint 1 |
+
+> ⚠️ 5 US trên done ở mức **code + review**, không có US nào được verify trên thiết bị thật —
+> 10 task TC/IT của Sprint 1 đã bị bỏ (`⏭️ skipped`, quyết định PM 2026-07-27).
+>
 > Chi tiết task breakdown: `docs/tasks/sprint-1/sprint-1-planning.md` | Tracking: `docs/tasks/sprint-1/sprint-1-tracking.md`
 
 ---
 
 ## Change Log
 
-| Date       | Version | Description                                                          |
-| ---------- | ------- | --------------------------------------------------------------------- |
-| 2026-07-24 | 1.0     | Khởi tạo product-backlog.md từ UserStories.md — 11 US, 5 ready, 6 blocked |
-| 2026-07-24 | 1.1     | Sprint 1 planning — 5 US ready chuyển sang 🔄 in-sprint (US-1.1, US-1.2, US-1.3, US-6.1, US-6.2) |
+| Date | Version | Description |
+| --- | --- | --- |
+| 2026-07-24 | 1.0 | Khởi tạo product-backlog.md từ UserStories.md — 11 US, 5 ready, 6 blocked |
+| 2026-07-24 | 1.1 | Sprint 1 planning — 5 US ready chuyển sang 🔄 in-sprint (US-1.1, US-1.2, US-1.3, US-6.1, US-6.2) |
+| 2026-07-27 | 1.2 | **Sprint 1 closed** — 5 US `🔄 in-sprint` → `✔️ done`. Mở 4 US cho Sprint 2: US-2.1 (dependency đã thoả) + US-2.2/US-3.1/US-4.1 (`🚫 blocked` → `🆕 ready`, dependency chuyển xuống tầng task). Thêm section Completed. |
